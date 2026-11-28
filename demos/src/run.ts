@@ -32,16 +32,16 @@ import { runFlow } from './runner.ts';
 import { muxWithAudio, audioDelayMs, defaultPaths, probeDurationSec } from './postprocess.ts';
 import { postProcessWithDemoClip } from './democlip.ts';
 import { buildHandoffPlan, handoffInstructions } from './handoff.ts';
+import { parseArgs } from './cli.ts';
 import { artifactKey, discoverFlows } from './flows.ts';
-import type { DiscoveredFlow, Lang } from './flows.ts';
+import type { DiscoveredFlow } from './flows.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(ROOT, '..');
 const OUT_DIR = path.join(ROOT, 'out');
 const BASE = process.env.DEMO_BASE_URL || 'http://localhost:5174';
 
-/** Which variants one run captures. */
-type LangChoice = Lang | 'all';
+// Arguments are parsed in `./cli.ts`, so the parsing can be tested without a browser.
 
 async function reachable(url: string): Promise<boolean> {
   try {
@@ -67,20 +67,6 @@ async function ensureServer(): Promise<ChildProcess | null> {
     if (child.exitCode !== null) break;
   }
   throw new Error('the dev server did not come up');
-}
-
-/** Split the argv into flags, demo ids and the language choice (`--lang`). */
-function parseArgs(argv: string[]): { flags: Set<string>; ids: string[]; lang: LangChoice } {
-  const langIdx = argv.indexOf('--lang');
-  const value = langIdx >= 0 ? argv[langIdx + 1] : undefined;
-  const rest = argv.filter((_, i) => i !== langIdx && i !== langIdx + 1);
-  const flags = new Set(rest.filter((a) => a.startsWith('--')));
-  const ids = rest.filter((a) => !a.startsWith('--'));
-  const lang = (value ?? 'en') as LangChoice;
-  if (lang !== 'en' && lang !== 'es' && lang !== 'all') {
-    throw new Error(`--lang must be en, es or all (got "${value}")`);
-  }
-  return { flags, ids, lang };
 }
 
 /** The catalog listing: grouped by category, each variant with its language. */
