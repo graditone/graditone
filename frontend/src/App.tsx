@@ -686,6 +686,7 @@ function App() {
               type="button"
               aria-label={t('header.plugins_button_label')}
               title={t('header.plugins_button_label')}
+              data-testid="plugin-manage-btn"
               onClick={() => setShowPluginManager(true)}
               className="plugin-manage-btn"
             >

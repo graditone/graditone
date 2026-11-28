@@ -17,8 +17,13 @@ export type I18n = Record<string, string>;
 
 /** Components that hold demo-relevant controls (annotation-contract.md §2). */
 export const DEMO_FILES: { file: string; screen: string }[] = [
+  { file: 'frontend/src/App.tsx', screen: 'shell' },
   { file: 'frontend/src/components/LandingScreen.tsx', screen: 'landing' },
   { file: 'frontend/src/components/DesignNavbar.tsx', screen: 'landing-themes' },
+  { file: 'frontend/src/components/ProfileIcon.tsx', screen: 'profiles' },
+  { file: 'frontend/src/components/ProfilePanel.tsx', screen: 'profiles' },
+  { file: 'frontend/src/components/plugins/PluginManagerDialog.tsx', screen: 'plugins' },
+  { file: 'frontend/src/components/plugins/ListDialog.tsx', screen: 'plugins' },
   { file: 'frontend/src/components/TempoMetronomeControl.tsx', screen: 'tempo' },
   { file: 'frontend/src/components/plugins/PluginNavEntry.tsx', screen: 'nav' },
   { file: 'frontend/src/components/plugins/ScoreSelectorPlugin.tsx', screen: 'score-selector' },
@@ -83,6 +88,11 @@ export const ALIASES: Record<string, string[]> = {
   'score-selector-free-practice': ['practise freely', 'practice freely'],
   'user-score-list': ['my scores', 'uploaded scores'],
   'saved-practice-list': ['saved practices', 'my practices'],
+  'profile-icon-btn': ['profiles', 'open profiles', 'profile management', 'switch profile'],
+  'profile-panel': ['profile panel', 'profiles panel'],
+  'plugin-manage-btn': ['plugins', 'manage plugins', 'open plugins', 'plugin manager', 'plugins manager'],
+  'plugin-manager-import-btn': ['import a plugin', 'import plugin', 'install a plugin', 'add a plugin'],
+  'list-dialog': ['plugin list', 'installed plugins'],
 };
 
 const TAG_RE = /<([A-Za-z][\w.]*)((?:[^<>"']|"[^"]*"|'[^']*'|`[^`]*`)*?)\/?>/gs;

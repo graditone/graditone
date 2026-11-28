@@ -147,6 +147,7 @@ export function PluginManagerDialog({
         accept=".zip"
         onChange={handleFileChange}
         className="plugin-manager-dialog__file-input--hidden"
+        data-testid="plugin-manager-file-input"
         aria-label={t('plugin_manager.file_input_aria')}
         tabIndex={-1}
       />
@@ -154,7 +155,7 @@ export function PluginManagerDialog({
       {importPhase === 'idle' && (
         <button
           type="button"
-          className="plugin-manager-dialog__import-btn"
+          className="plugin-manager-dialog__import-btn" data-testid="plugin-manager-import-btn"
           onClick={() => inputRef.current?.click()}
           aria-label={t('plugin_manager.import_aria')}
         >
@@ -171,7 +172,7 @@ export function PluginManagerDialog({
           <p role="alert" className="plugin-manager-dialog__error">{importError}</p>
           <button
             type="button"
-            className="plugin-manager-dialog__import-btn"
+            className="plugin-manager-dialog__import-btn" data-testid="plugin-manager-import-btn"
             onClick={() => { setImportPhase('idle'); setImportError(null); inputRef.current?.click(); }}
             aria-label={t('plugin_manager.import_aria')}
           >
