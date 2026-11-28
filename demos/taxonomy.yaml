@@ -1,0 +1,358 @@
+# The Graditone demo catalog: the features taxonomy and the traceability matrix.
+#
+# Hand-maintained (see specs/103-demos-feature-catalog/contracts/taxonomy.schema.md).
+# `npm run coverage:report` reconciles this file against the flows on disk: every
+# demo named below must exist, and every demo on disk must be named by a capability.
+#
+# A demo `id` is a *demo* (an English + Spanish pair of files under
+# `demos/flows/<category dir>/<id>.en.yaml` and `<id>.es.yaml`).
+
+version: 1
+
+# The shared brand. Every clip wears these; a flow may not override them.
+branding:
+  logo: graditone
+  annotationColour: '#ff6c23'
+  titleCard: true
+
+# The sub-minute rule: a flow's step holds plus the title-card allowance must stay
+# under maxClipMs.
+budget:
+  maxClipMs: 60000
+  titleCardAllowanceMs: 2000
+  # A per-action allowance for the pointer glide, the settle and the press. The
+  # static upper bound is deliberately conservative; the runner's duration probe is
+  # the real measure of a produced clip.
+  actionOverheadMs: 800
+
+categories:
+  - code: A
+    name: Getting Started
+    dir: getting-started
+    surface: landing
+    description: Land in the app, choose a mode, make it yours.
+  - code: B
+    name: Play
+    dir: play
+    surface: play-score plugin
+    description: Load a score and listen, with full transport control.
+  - code: C
+    name: Train
+    dir: train
+    surface: train-view plugin
+    description: Guided note-reading exercises with scoring.
+  - code: D
+    name: Practice
+    dir: practice
+    surface: practice-view-plugin
+    description: Note-by-note score practice with timing feedback.
+  - code: E
+    name: Score Library
+    dir: library
+    surface: load dialog (shared)
+    description: Get scores in and find them again.
+  - code: F
+    name: More Views & Extensibility
+    dir: more-views
+    surface: Guide / Virtual Keyboard / Settings
+    description: Docs, on-screen keyboard, third-party plugins.
+
+capabilities:
+  # ---- A Getting Started ---------------------------------------------------
+  - code: A-1
+    category: A
+    description: Landing screen and plugin launcher (Play / Train / Practice / Guide)
+    deferred: false
+    demos: [get-started-tour]
+  - code: A-2
+    category: A
+    description: Ten warm landing themes, live switching, deep links
+    deferred: false
+    demos: []
+  - code: A-3
+    category: A
+    description: Install as an app and use it offline
+    deferred: false
+    demos: []
+  - code: A-4
+    category: A
+    description: Interface language (English / Spanish)
+    deferred: false
+    demos: []
+  - code: A-5
+    category: A
+    description: User profiles
+    deferred: false
+    demos: []
+  - code: A-6
+    category: A
+    description: Display settings (dark mode, volume)
+    deferred: false
+    demos: []
+  - code: A-7
+    category: A
+    description: About and project links
+    deferred: false
+    demos: []
+
+  # ---- B Play --------------------------------------------------------------
+  - code: B-1
+    category: B
+    description: Open a bundled score and play it
+    deferred: false
+    demos: [play-a-score]
+  - code: B-2
+    category: B
+    description: 'Transport: play / pause / stop and elapsed time'
+    deferred: false
+    demos: []
+  - code: B-3
+    category: B
+    description: Current-note highlight and auto-scroll
+    deferred: false
+    demos: []
+  - code: B-4
+    category: B
+    description: 'Tempo control: slider, ± steps, tap vs hold, snap to score tempo'
+    deferred: false
+    demos: [play-a-score-tempo, play-score-slow-down]
+  - code: B-5
+    category: B
+    description: 'Phrases: show, step through, reproduce a phrase'
+    deferred: false
+    demos: [play-score-third-phrase, play-score-tenth-phrase]
+  - code: B-6
+    category: B
+    description: 'Seek: tap a note, or tap the score to toggle playback'
+    deferred: false
+    demos: []
+  - code: B-7
+    category: B
+    description: 'Pin and loop: long-press to set and clear a loop region'
+    deferred: false
+    demos: []
+  - code: B-8
+    category: B
+    description: Return to start
+    deferred: false
+    demos: []
+  - code: B-9
+    category: B
+    description: Jump to a measure and repeat navigation
+    deferred: false
+    demos: [play-third-score-tenth-measure]
+  - code: B-10
+    category: B
+    description: 'Display settings: dark mode for the score'
+    deferred: false
+    demos: []
+  - code: B-11
+    category: B
+    description: Multi-instrument playback
+    deferred: false
+    demos: []
+  - code: B-12
+    category: B
+    description: Score-defined tempo and dynamic volume
+    deferred: false
+    demos: []
+
+  # ---- C Train -------------------------------------------------------------
+  - code: C-1
+    category: C
+    description: Start a session with the on-screen keyboard
+    deferred: false
+    demos: [train-a-session, train-stop-and-restart, train-on-screen-keyboard]
+  - code: C-2
+    category: C
+    description: Complexity levels (Low / Mid / High), remembered
+    deferred: false
+    demos: []
+  - code: C-3
+    category: C
+    description: 'Exercise presets: Random, C-major scale, Score'
+    deferred: false
+    demos: []
+  - code: C-4
+    category: C
+    description: Step mode vs Flow mode
+    deferred: false
+    demos: []
+  - code: C-5
+    category: C
+    description: Microphone pitch input
+    deferred: false
+    demos: []
+  - code: C-6
+    category: C
+    description: MIDI keyboard input
+    deferred: false
+    demos: []
+  - code: C-7
+    category: C
+    description: Countdown to Playing to Results lifecycle
+    deferred: false
+    demos: []
+  - code: C-8
+    category: C
+    description: Scoring and grade messages
+    deferred: false
+    demos: []
+  - code: C-9
+    category: C
+    description: Replay and Retry
+    deferred: false
+    demos: []
+  - code: C-10
+    category: C
+    description: Note durations and holds (early release)
+    deferred: false
+    demos: []
+  - code: C-11
+    category: C
+    description: Tied notes in exercises
+    deferred: false
+    demos: []
+
+  # ---- D Practice ----------------------------------------------------------
+  - code: D-1
+    category: D
+    description: 'Score step practice: play the highlighted note to advance'
+    deferred: false
+    demos: []
+  - code: D-2
+    category: D
+    description: Free practice without a score
+    deferred: false
+    demos: []
+  - code: D-3
+    category: D
+    description: Metronome, including the armed / deferred start
+    deferred: false
+    demos: []
+  - code: D-4
+    category: D
+    description: Strict tempo mode (badge, ±ms flash, three-miss stop, tempo banner)
+    deferred: false
+    demos: []
+  - code: D-5
+    category: D
+    description: Live timing-feedback overlay
+    deferred: false
+    demos: []
+  - code: D-6
+    category: D
+    description: Hold durations with a progress indicator
+    deferred: false
+    demos: []
+  - code: D-7
+    category: D
+    description: 'Results report: per-note table, timing deviation, chart'
+    deferred: false
+    demos: []
+  - code: D-8
+    category: D
+    description: 'Saved practice: save, repractice, session actions'
+    deferred: false
+    demos: []
+  - code: D-9
+    category: D
+    description: Loop a section
+    deferred: false
+    demos: []
+  - code: D-10
+    category: D
+    description: Accompaniment
+    deferred: false
+    demos: []
+  - code: D-11
+    category: D
+    description: MIDI connectivity indicator
+    deferred: false
+    demos: []
+  - code: D-12
+    category: D
+    description: Tempo control inside practice
+    deferred: false
+    demos: []
+
+  # ---- E Score Library -----------------------------------------------------
+  - code: E-1
+    category: E
+    description: Browse the bundled scores
+    deferred: false
+    demos: [library-preloaded-scores]
+  - code: E-2
+    category: E
+    description: Import a MusicXML file from the device
+    deferred: false
+    demos: []
+  - code: E-3
+    category: E
+    description: 'My Scores: persistence, delete with undo'
+    deferred: false
+    demos: []
+  - code: E-4
+    category: E
+    description: Scales library
+    deferred: false
+    demos: []
+  - code: E-5
+    category: E
+    description: Load dialog structure (collapsible groups, sources)
+    deferred: false
+    demos: []
+  - code: E-6
+    category: E
+    description: Import warnings and error handling
+    deferred: false
+    demos: []
+  - code: E-7
+    category: E
+    description: Offline persistence across reloads
+    deferred: false
+    demos: []
+
+  # ---- F More Views & Extensibility ---------------------------------------
+  - code: F-1
+    category: F
+    description: 'Guide: the built-in documentation view'
+    deferred: false
+    demos: []
+  - code: F-2
+    category: F
+    description: 'Virtual Keyboard: play, staff render, octave shift'
+    deferred: false
+    demos: []
+  - code: F-3
+    category: F
+    description: Import a third-party plugin package
+    deferred: false
+    demos: []
+  - code: F-4
+    category: F
+    description: Plugin theming (a plugin follows the active theme)
+    deferred: false
+    demos: []
+  - code: F-5
+    category: F
+    description: Sessions & Goals (external plugin, not in this checkout)
+    deferred: true
+    demos: []
+
+milestones:
+  - id: M0
+    name: Foundation & Branding
+    minDemosPerCategory: 0
+    minDemosTotal: 0
+    coverage: none
+  - id: M1
+    name: Category Baselines
+    minDemosPerCategory: 3
+    minDemosTotal: 18
+    coverage: none
+  - id: M2
+    name: Feature Coverage
+    minDemosPerCategory: 3
+    minDemosTotal: 53
+    coverage: all-non-deferred

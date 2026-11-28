@@ -1,0 +1,69 @@
+# Cambia el tempo mientras suena
+# Demo: play-a-score-tempo · category play · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: play-a-score-tempo
+title: Cambia el tempo mientras suena
+description: Abre Reproducir, elige Für Elise, empieza la reproducción y cambia el tempo mientras suena.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Graditone se abre con su colección de plugins. Escuchemos una pieza.
+    hold: 1200
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: "Elige una pieza: Für Elise de Beethoven."
+  - action: click
+    selector: '[data-testid="score-selector-item-beethoven-fur-elise"]'
+  - action: waitFor
+    selector: '[role="toolbar"]'
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="play-score-play"]'
+    caption: Pulsa ▶ Reproducir.
+    hold: 3500
+  - action: click
+    selector: '[data-testid="tempo-plus"]'
+    caption: "Toca + para subir el tempo: un BPM por toque."
+    hold: 250
+  - action: click
+    selector: '[data-testid="tempo-plus"]'
+    hold: 250
+  - action: click
+    selector: '[data-testid="tempo-plus"]'
+    hold: 250
+  - action: click
+    selector: '[data-testid="tempo-plus"]'
+    hold: 250
+  - action: click
+    selector: '[data-testid="tempo-plus"]'
+    hold: 1200
+  - action: click
+    selector: '[data-testid="tempo-plus"]'
+    caption: "Mantén + para acelerar rápido: cada repetición suma 5 BPM."
+    hold: 3000
+    pressMs: 2500
+  - action: click
+    selector: '[data-testid="tempo-minus"]'
+    caption: Mantén − para volver a bajar la velocidad.
+    hold: 3000
+    pressMs: 2500
+  - action: click
+    selector: '[data-testid="tempo-minus"]'
+    caption: Toca − para pasos de 1 BPM, o mantén para bajar más rápido.
+    hold: 250
+  - action: click
+    selector: '[data-testid="tempo-minus"]'
+    hold: 250
+  - action: click
+    selector: '[data-testid="tempo-minus"]'
+    hold: 1200
+  - action: click
+    selector: '[data-testid="play-score-stop"]'
+    caption: Pulsa ■ Detener cuando termines.
+    hold: 1500
+audience: first-time user

@@ -11,6 +11,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { isUsable, makeEntryId, sortEntries } from './schema.ts';
 import type { Catalog, CatalogEntry, CatalogSource } from './schema.ts';
+import { discoverFlows } from '../flows.ts';
 
 export type I18n = Record<string, string>;
 
@@ -244,10 +245,12 @@ export async function buildCatalog(options: BuildOptions): Promise<Catalog> {
     collected.push(...parseReferences(await readFile(path.join(e2eDir, f), 'utf8'), 'e2e', 'e2e'));
   }
 
-  const flowsDir = path.join(root, 'demos/flows');
-  for (const f of await listMatching(flowsDir, /\.ya?ml$/)) {
-    const screen = f.replace(/\.ya?ml$/, '');
-    collected.push(...parseReferences(await readFile(path.join(flowsDir, f), 'utf8'), screen, 'e2e'));
+  // The demo flows are the second authored source. Since feature 103 they live one
+  // directory per category, so the scan walks them through the shared discovery
+  // module instead of reading a flat `flows/*.yaml`.
+  for (const discovered of await discoverFlows(path.join(root, 'demos/flows'))) {
+    const screen = `${discovered.category}/${discovered.id}`;
+    collected.push(...parseReferences(await readFile(discovered.path, 'utf8'), screen, 'e2e'));
   }
 
   const entries = mergeEntries(collected);
@@ -255,7 +258,7 @@ export async function buildCatalog(options: BuildOptions): Promise<Catalog> {
   if (entries.length === 0) {
     throw new Error(
       'No demo-relevant controls could be read.\n' +
-        'Checked the demo components, frontend/e2e/*.spec.ts and demos/flows/*.yaml.\n' +
+        'Checked the demo components, frontend/e2e/*.spec.ts and demos/flows/<category>/<id>.<lang>.yaml.\n' +
         `Expected annotated controls in: ${DEMO_FILES.map((f) => f.file).join(', ')}.\n` +
         'Annotate a control (role + accessible name + data-testid) or restore the sources, then rerun `npm run catalog:build`.',
     );

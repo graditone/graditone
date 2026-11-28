@@ -290,3 +290,37 @@ improves their screen-reader semantics.
 
 **Spec**: `specs/102-demo-flow-generation/`  
 **Updated**: November 2026
+
+---
+
+## Demo Feature Catalog — Feature 103
+
+A catalogued set of short (< 1 min) demo videos covering Graditone's features: a
+six-category taxonomy, a bilingual flow file per demo, and milestones gated by the
+number of demos produced.
+
+### Capabilities
+
+- **Features taxonomy** — six categories (Getting Started, Play, Train, Practice,
+  Score Library, More Views & Extensibility) with 54 capabilities (Sessions & Goals
+  catalogued as deferred; its plugin is external)
+- **Committed catalog** — `demos/taxonomy.yaml` is both the human-readable
+  taxonomy and the machine-readable traceability matrix; `npm run coverage:report`
+  reconciles it against the flows on disk and evaluates the milestones
+- **One directory per category, one file per language** — a demo is
+  `demos/flows/<category>/<id>.en.yaml` + `<id>.es.yaml`, sharing the id and the
+  steps and differing only in their text
+- **Shared branding** — every clip wears the Graditone logo and the Graditone-orange
+  annotations, inherited from the project defaults and not overridable
+- **Sub-minute guarantee** — a static budget check (step holds plus the title card
+  and a per-action allowance) keeps every demo under 60 s
+- **`npm run catalog:check`** — fails on a broken pair, a branding override, an
+  over-budget flow or a duplicate id
+- **`npm run flows:list`** — the whole catalog grouped by category, producing no video
+- **Bilingual authoring** — `npm run flow:author` turns one plan into both language
+  variants of a demo, in its category directory
+- **Milestone gates** — M1 = 3 demos per category (18 demos / 36 files); M2 = every
+  non-deferred capability covered
+
+**Spec**: `specs/103-demos-feature-catalog/`  
+**Updated**: November 2026

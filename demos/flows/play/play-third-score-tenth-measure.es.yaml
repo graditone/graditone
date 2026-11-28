@@ -1,0 +1,29 @@
+# Salta a un compás
+# Demo: play-third-score-tenth-measure · category play · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: play-third-score-tenth-measure
+title: Salta a un compás
+description: Abre la tercera partitura incluida (Arabesque de Burgmüller) y reproduce su décimo compás.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Abre el plugin Reproducir.
+    hold: 900
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: "Elige la tercera partitura incluida: Arabesque de Burgmüller."
+  - action: click
+    selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
+  - action: waitFor
+    selector: '[role="toolbar"]'
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-measure="10"]'
+    caption: "Toca el décimo compás: la reproducción empieza ahí."
+    hold: 6000
+audience: first-time user

@@ -1,0 +1,20 @@
+{
+  "goal": {
+    "text": "Train a session, stop it and start again",
+    "id": "train-stop-and-restart",
+    "category": "train",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Stop and start the session again", "description": "Start a training session, stop it whenever you like, and start a fresh one." },
+      "es": { "title": "Detén y reinicia la sesión", "description": "Empieza una sesión de entrenamiento, deténla cuando quieras y empieza otra nueva." }
+    }
+  },
+  "steps": [
+    { "selector": "[data-testid=\"plugin-launch-train-view\"]", "action": "click", "hold": 900, "waitForContent": { "script": "!!document.querySelector('[data-testid=\"train-view\"]')", "timeout": 30000 }, "captions": { "en": "Open the Train View plugin.", "es": "Abre el plugin Entrenar." } },
+    { "selector": "[data-testid=\"train-play-btn\"]", "action": "click", "hold": 1800, "captions": { "en": "Start a training session.", "es": "Empieza una sesión de entrenamiento." } },
+    { "selector": "[data-testid=\"train-stop-btn\"]", "action": "click", "hold": 1400, "captions": { "en": "Stop it whenever you like.", "es": "Deténla cuando quieras." } },
+    { "selector": "[data-testid=\"train-play-btn\"]", "action": "click", "hold": 2000, "captions": { "en": "Start again and the exercise restarts.", "es": "Empieza otra vez y el ejercicio se reinicia." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

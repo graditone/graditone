@@ -1,0 +1,25 @@
+# Explora las partituras incluidas
+# Demo: library-preloaded-scores · category library · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: library-preloaded-scores
+title: Explora las partituras incluidas
+description: Abre el diálogo de carga y explora las piezas incluidas con Graditone.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Abre el plugin Reproducir para elegir una pieza.
+    hold: 1400
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: El diálogo de carga se abre en las partituras incluidas.
+  - action: hold
+    caption: Graditone incluye seis piezas listas para tocar.
+    hold: 2600
+  - action: click
+    selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
+    caption: Elige una y se carga en el reproductor.
+    hold: 1800
+audience: first-time user

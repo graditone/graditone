@@ -198,13 +198,18 @@ export interface DemoClipOptions {
   out: string;
   /** The recorded step marks — their captions become DemoClip text annotations. */
   marks?: StepMark[];
+  /**
+   * The artifact key that names the outputs (`<id>` for English, `<id>.es` for
+   * Spanish). Defaults to the flow's id, which is the English key.
+   */
+  key?: string;
 }
 
 /** Run the flow's post-processing in DemoClip. Returns the exported file, or null. */
 export async function postProcessWithDemoClip(
   flow: Flow,
   paths: FlowPaths,
-  { out, marks = [] }: DemoClipOptions,
+  { out, marks = [], key }: DemoClipOptions,
 ): Promise<string | null> {
   if (!existsSync(paths.muxed)) {
     console.warn('  ! DemoClip: no muxed recording to post-process');
@@ -289,7 +294,7 @@ export async function postProcessWithDemoClip(
 
     // 5. Export the finished MP4 with its annotations drawn in — that is the
     //    clip to send out.
-    const target = path.join(out, `${flow.id}.mp4`);
+    const target = path.join(out, `${key ?? flow.id}.mp4`);
     await exportClip(page, call, 'mp4', 'drawn', [target]);
     console.log(`  ✓ DemoClip → ${path.basename(target)}`);
 
@@ -301,7 +306,7 @@ export async function postProcessWithDemoClip(
     if (!process.env.DEMO_NO_EDITABLE) {
       const editDir = path.join(out, 'edit');
       await mkdir(editDir, { recursive: true });
-      const editVideo = path.join(editDir, `${flow.id}.mp4`);
+      const editVideo = path.join(editDir, `${key ?? flow.id}.mp4`);
       await exportClip(page, call, 'mp4', 'carried', [editVideo, sidecarPathFor(editVideo)]);
       console.log(`  ✓ DemoClip editable → ${path.relative(process.cwd(), editVideo)}`);
     }

@@ -85,6 +85,11 @@ export interface RunOptions {
   base: string;
   out: string;
   headless?: boolean;
+  /**
+   * The artifact key naming this take (`<id>` for English, `<id>.es` for Spanish),
+   * so a demo's two variants never share a raw directory. Defaults to the flow id.
+   */
+  key?: string;
 }
 
 /**
@@ -93,10 +98,10 @@ export interface RunOptions {
  */
 export async function runFlow(
   flow: Flow,
-  { base, out, headless = true }: RunOptions,
+  { base, out, headless = true, key }: RunOptions,
 ): Promise<CaptureResult> {
   const viewport = flow.viewport ?? DEFAULT_VIEWPORT;
-  const rawDir = path.join(out, 'raw', flow.id);
+  const rawDir = path.join(out, 'raw', key ?? flow.id);
   await rm(rawDir, { recursive: true, force: true });
   await mkdir(rawDir, { recursive: true });
 

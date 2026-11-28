@@ -1,0 +1,30 @@
+# Detén y reinicia la sesión
+# Demo: train-stop-and-restart · category train · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: train-stop-and-restart
+title: Detén y reinicia la sesión
+description: Empieza una sesión de entrenamiento, deténla cuando quieras y empieza otra nueva.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: waitForFunction
+    script: "!!document.querySelector('[data-testid=\"train-view\"]')"
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="plugin-launch-train-view"]'
+    caption: Abre el plugin Entrenar.
+    hold: 900
+  - action: click
+    selector: '[data-testid="train-play-btn"]'
+    caption: Empieza una sesión de entrenamiento.
+    hold: 1800
+  - action: click
+    selector: '[data-testid="train-stop-btn"]'
+    caption: Deténla cuando quieras.
+    hold: 1400
+  - action: click
+    selector: '[data-testid="train-play-btn"]'
+    caption: Empieza otra vez y el ejercicio se reinicia.
+    hold: 2000
+audience: first-time user

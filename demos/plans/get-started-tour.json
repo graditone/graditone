@@ -1,0 +1,20 @@
+{
+  "goal": {
+    "text": "See the three modes Graditone opens with",
+    "id": "get-started-tour",
+    "category": "getting-started",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Meet the three modes", "description": "Graditone opens on its landing screen with three modes to choose from." },
+      "es": { "title": "Conoce los tres modos", "description": "Graditone se abre en su pantalla de inicio con tres modos entre los que elegir." }
+    }
+  },
+  "steps": [
+    { "action": "hold", "hold": 1600, "captions": { "en": "Graditone opens on its landing screen: Play, Train and Practice.", "es": "Graditone se abre en su pantalla de inicio: Reproducir, Entrenar y Practicar." } },
+    { "selector": "[data-testid=\"plugin-launch-play-score\"]", "action": "click", "hold": 2000, "captions": { "en": "Play loads a score and performs it.", "es": "Reproducir carga una partitura y la interpreta." } },
+    { "selector": "[data-testid=\"play-score-back\"]", "action": "click", "hold": 1200, "captions": { "en": "Back returns to the shelf of plugins.", "es": "Atrás vuelve a la colección de plugins." } },
+    { "selector": "[data-testid=\"plugin-launch-train-view\"]", "action": "click", "hold": 2000, "captions": { "en": "Train sets you a note-reading exercise.", "es": "Entrenar te propone un ejercicio de lectura de notas." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

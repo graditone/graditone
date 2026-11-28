@@ -1,0 +1,20 @@
+{
+  "goal": {
+    "text": "Play notes on the on-screen keyboard while Train scores you",
+    "id": "train-on-screen-keyboard",
+    "category": "train",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Play along on the on-screen keyboard", "description": "Train can score your playing from the on-screen keyboard, with no hardware needed." },
+      "es": { "title": "Toca con el teclado en pantalla", "description": "Entrenar puede puntuar tu interpretación desde el teclado en pantalla, sin hardware." }
+    }
+  },
+  "steps": [
+    { "selector": "[data-testid=\"plugin-launch-train-view\"]", "action": "click", "hold": 900, "waitForContent": { "script": "!!document.querySelector('[data-testid=\"train-view\"]')", "timeout": 30000 }, "captions": { "en": "Open the Train View plugin.", "es": "Abre el plugin Entrenar." } },
+    { "selector": "[data-testid=\"train-play-btn\"]", "action": "click", "hold": 1200, "waitForContent": { "script": "!!document.querySelector('[data-testid=\"train-vkb\"], [data-testid=\"vkb-panel\"]')", "timeout": 30000 }, "captions": { "en": "Start a session — the exercise waits for you.", "es": "Empieza una sesión: el ejercicio te espera." } },
+    { "selector": "[data-testid=\"vkb-key-60\"]", "action": "click", "hold": 1800, "captions": { "en": "Play a note on the on-screen keyboard to answer.", "es": "Toca una nota en el teclado en pantalla para responder." } },
+    { "action": "hold", "hold": 1600, "captions": { "en": "Train scores every note you play.", "es": "Entrenar puntúa cada nota que tocas." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

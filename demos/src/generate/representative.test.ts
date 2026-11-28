@@ -33,11 +33,11 @@ test('every representative goal authors within the time budget and meets its exp
   for (const f of files) {
     const plan = await loadPlan(f);
     const started = Date.now();
-    const { flow, report } = authorFromPlan(catalog, plan, EXISTING, started);
+    const { flows, id, report } = authorFromPlan(catalog, plan, EXISTING, started);
     const elapsed = Date.now() - started;
 
     assert.ok(elapsed < 10_000, `${f}: authored in ${elapsed} ms (< 10 000) — SC-001`);
-    assert.ok(flow.id.length > 0 && !EXISTING.includes(flow.id), `${f}: non-colliding id`);
+    assert.ok(id.length > 0 && !EXISTING.includes(id), `${f}: non-colliding id`);
     if (plan.expect?.resolved !== undefined) {
       assert.equal(report.resolved.length, plan.expect.resolved, `${f}: resolved count`);
     }
@@ -45,8 +45,9 @@ test('every representative goal authors within the time budget and meets its exp
       assert.equal(report.unresolved.length, plan.expect.unresolved, `${f}: unresolved count`);
     }
     if (plan.expect?.steps !== undefined) {
-      assert.equal(flow.steps.length, plan.expect.steps, `${f}: steps produced`);
+      assert.equal(flows[0].steps.length, plan.expect.steps, `${f}: steps produced`);
     }
+    assert.equal(flows.length, plan.goal.locales?.length ?? 1, `${f}: one flow per language`);
     // Every unresolved step is flagged and produces a gap, never a selector (SC-003).
     for (const u of report.unresolved) {
       assert.ok(report.gaps.some((g) => g.includes(u.step)), `${f}: gap recorded for "${u.step}"`);
@@ -63,12 +64,12 @@ test('the set spans a resolved, a wait-heavy and an unresolved journey', async (
 
   assert.equal(resolved.report.unresolved.length, 0, 'resolved journey: no gaps');
   assert.ok(
-    waitHeavy.flow.steps.some((s) => s.action === 'waitForFunction'),
+    waitHeavy.flows[0].steps.some((s) => s.action === 'waitForFunction'),
     'wait-heavy journey: a content wait was inserted',
   );
   assert.ok(unresolved.report.unresolved.length > 0, 'unresolved journey: at least one step flagged');
   assert.equal(
-    unresolved.flow.steps.length,
+    unresolved.flows[0].steps.length,
     unresolved.report.resolved.length,
     'unresolved journey: only resolved steps are written into the flow',
   );

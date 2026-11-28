@@ -1,0 +1,40 @@
+# Play a Score
+# Demo: play-a-score · category play · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: play-a-score
+title: Play a Score
+description: Open Play Score, pick a bundled piece and listen to it while the current note lights up.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: hold
+    caption: Graditone opens on its home screen — Play, Train and Practice.
+    hold: 1400
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Tap Play to open the Play Score plugin.
+    hold: 800
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+  - action: click
+    selector: '[data-testid="score-selector-item-beethoven-fur-elise"]'
+    caption: Pick a bundled piece — Beethoven's Für Elise.
+    hold: 400
+  - action: waitFor
+    selector: '[role="toolbar"]'
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="play-score-play"]'
+    caption: Press Play to start the music.
+    hold: 3400
+  - action: hold
+    caption: Follow along — the current note lights up as the page scrolls.
+    hold: 14000
+  - action: click
+    selector: '[data-testid="play-score-stop"]'
+    caption: Press Stop when you're done.
+    hold: 1500
+audience: first-time user

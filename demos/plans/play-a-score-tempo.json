@@ -2,69 +2,31 @@
   "goal": {
     "text": "Open Play Score, choose Für Elise, start playback and change the tempo while it plays",
     "id": "play-a-score-tempo",
-    "audience": "first-time user"
+    "category": "play",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Change the tempo while it plays", "description": "Open Play Score, choose Für Elise, start playback and change the tempo while it plays." },
+      "es": { "title": "Cambia el tempo mientras suena", "description": "Abre Reproducir, elige Für Elise, empieza la reproducción y cambia el tempo mientras suena." }
+    }
   },
   "steps": [
-    {
-      "phrase": "open play score",
-      "action": "click",
-      "caption": "Graditone opens on a shelf of plugins. Let's hear a piece.",
-      "hold": 1200
-    },
-    { "phrase": "score chooser", "action": "waitFor", "caption": "Choose a piece — Beethoven's Für Elise." },
-    {
-      "selector": "[data-testid=\"score-selector-item-beethoven-fur-elise\"]",
-      "action": "click"
-    },
+    { "phrase": "open play score", "action": "click", "hold": 1200, "captions": { "en": "Graditone opens on a shelf of plugins. Let's hear a piece.", "es": "Graditone se abre con su colección de plugins. Escuchemos una pieza." } },
+    { "phrase": "score chooser", "action": "waitFor", "captions": { "en": "Choose a piece — Beethoven's Für Elise.", "es": "Elige una pieza: Für Elise de Beethoven." } },
+    { "selector": "[data-testid=\"score-selector-item-beethoven-fur-elise\"]", "action": "click" },
     { "selector": "[role=\"toolbar\"]", "action": "waitFor" },
-    {
-      "phrase": "press play",
-      "action": "click",
-      "waitForContent": {
-        "script": "document.querySelectorAll('svg line, svg path').length > 40",
-        "timeout": 30000
-      },
-      "caption": "Press ▶ Play.",
-      "hold": 3500
-    },
-    {
-      "phrase": "raise the tempo",
-      "action": "click",
-      "caption": "Tap + to nudge the tempo up — one BPM per tap.",
-      "hold": 250
-    },
+    { "phrase": "press play", "action": "click", "hold": 3500, "waitForContent": { "script": "document.querySelectorAll('svg line, svg path').length > 40", "timeout": 30000 }, "captions": { "en": "Press ▶ Play.", "es": "Pulsa ▶ Reproducir." } },
+    { "phrase": "raise the tempo", "action": "click", "hold": 250, "captions": { "en": "Tap + to nudge the tempo up — one BPM per tap.", "es": "Toca + para subir el tempo: un BPM por toque." } },
     { "phrase": "raise the tempo", "action": "click", "hold": 250 },
     { "phrase": "raise the tempo", "action": "click", "hold": 250 },
     { "phrase": "raise the tempo", "action": "click", "hold": 250 },
     { "phrase": "raise the tempo", "action": "click", "hold": 1200 },
-    {
-      "phrase": "raise the tempo",
-      "action": "click",
-      "caption": "Hold + to speed up quickly — each repeat adds 5 BPM.",
-      "pressMs": 2500,
-      "hold": 3000
-    },
-    {
-      "phrase": "lower the tempo",
-      "action": "click",
-      "caption": "Hold − to slow the playback back down.",
-      "pressMs": 2500,
-      "hold": 3000
-    },
-    {
-      "phrase": "lower the tempo",
-      "action": "click",
-      "caption": "Tap − for 1 BPM steps, or hold it to slow down faster.",
-      "hold": 250
-    },
+    { "phrase": "raise the tempo", "action": "click", "pressMs": 2500, "hold": 3000, "captions": { "en": "Hold + to speed up quickly — each repeat adds 5 BPM.", "es": "Mantén + para acelerar rápido: cada repetición suma 5 BPM." } },
+    { "phrase": "lower the tempo", "action": "click", "pressMs": 2500, "hold": 3000, "captions": { "en": "Hold − to slow the playback back down.", "es": "Mantén − para volver a bajar la velocidad." } },
+    { "phrase": "lower the tempo", "action": "click", "hold": 250, "captions": { "en": "Tap − for 1 BPM steps, or hold it to slow down faster.", "es": "Toca − para pasos de 1 BPM, o mantén para bajar más rápido." } },
     { "phrase": "lower the tempo", "action": "click", "hold": 250 },
     { "phrase": "lower the tempo", "action": "click", "hold": 1200 },
-    {
-      "phrase": "press stop",
-      "action": "click",
-      "caption": "Press ■ Stop when you're done.",
-      "hold": 1500
-    }
+    { "phrase": "press stop", "action": "click", "hold": 1500, "captions": { "en": "Press ■ Stop when you're done.", "es": "Pulsa ■ Detener cuando termines." } }
   ],
-  "expect": { "resolved": 16, "unresolved": 0, "steps": 17 }
+  "expect": { "unresolved": 0 }
 }

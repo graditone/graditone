@@ -2,36 +2,46 @@
 /**
  * graditone-demos — turn a flow into a demo video.
  *
- *   node src/run.ts play-a-score      # one flow, by id
- *   node src/run.ts --all             # every flow in flows/
- *   node src/run.ts --list            # list the catalog
- *   DEMO_HEADFUL=1 node src/run.ts    # watch it happen in a real window
- *   node src/run.ts --handoff <id>    # capture only; write the DemoClip plan
+ *   node src/run.ts play-a-score              # one demo, English (the default)
+ *   node src/run.ts play-a-score --lang es    # the Spanish variant
+ *   node src/run.ts play-a-score --lang all   # both variants of the demo
+ *   node src/run.ts --all                     # every demo, English
+ *   node src/run.ts --list                    # list the catalog, grouped by category
+ *   DEMO_HEADFUL=1 node src/run.ts            # watch it happen in a real window
+ *   node src/run.ts --handoff <id>            # capture only; write the DemoClip plan
+ *
+ * A **demo** is an English + Spanish pair of flows under
+ * `flows/<category>/<id>.en.yaml` and `<id>.es.yaml` (feature 103), so a run has to
+ * say which variant to capture — `--lang` defaults to English. The **artifact key**
+ * is the demo id for English and `<id>.es` for Spanish, so the two variants of a
+ * demo can never collide in `out/`.
  *
  * It makes sure the app is served, records the flow and muxes in the audio. Then,
  * unless --handoff / DEMO_HANDOFF=1 asks it to stop at the recording, it finishes
  * the clip in DemoClip. `--handoff` is the agent path: the recording and a
- * `<id>.democlip-plan.json` are left for the DemoClip **MCP** to apply in the
+ * `<key>.democlip-plan.json` are left for the DemoClip **MCP** to apply in the
  * window the person can see, so the clip stays open for them to evolve by hand.
  * (DEMO_SKIP_DEMOCLIP=1 also stops at the recording, but writes no plan.)
  */
 
-import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse as parseYaml } from 'yaml';
 import { runFlow } from './runner.ts';
 import { muxWithAudio, audioDelayMs, defaultPaths, probeDurationSec } from './postprocess.ts';
 import { postProcessWithDemoClip } from './democlip.ts';
 import { buildHandoffPlan, handoffInstructions } from './handoff.ts';
-import type { Flow } from './types.ts';
+import { artifactKey, discoverFlows } from './flows.ts';
+import type { DiscoveredFlow, Lang } from './flows.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(ROOT, '..');
-const FLOWS_DIR = path.join(ROOT, 'flows');
 const OUT_DIR = path.join(ROOT, 'out');
 const BASE = process.env.DEMO_BASE_URL || 'http://localhost:5174';
+
+/** Which variants one run captures. */
+type LangChoice = Lang | 'all';
 
 async function reachable(url: string): Promise<boolean> {
   try {
@@ -59,33 +69,51 @@ async function ensureServer(): Promise<ChildProcess | null> {
   throw new Error('the dev server did not come up');
 }
 
-async function loadFlows(): Promise<Flow[]> {
-  const files = (await readdir(FLOWS_DIR))
-    .filter((f) => f.endsWith('.yaml') || f.endsWith('.yml'))
-    .sort();
-  return Promise.all(
-    files.map(async (f) => parseYaml(await readFile(path.join(FLOWS_DIR, f), 'utf8')) as Flow),
-  );
+/** Split the argv into flags, demo ids and the language choice (`--lang`). */
+function parseArgs(argv: string[]): { flags: Set<string>; ids: string[]; lang: LangChoice } {
+  const langIdx = argv.indexOf('--lang');
+  const value = langIdx >= 0 ? argv[langIdx + 1] : undefined;
+  const rest = argv.filter((_, i) => i !== langIdx && i !== langIdx + 1);
+  const flags = new Set(rest.filter((a) => a.startsWith('--')));
+  const ids = rest.filter((a) => !a.startsWith('--'));
+  const lang = (value ?? 'en') as LangChoice;
+  if (lang !== 'en' && lang !== 'es' && lang !== 'all') {
+    throw new Error(`--lang must be en, es or all (got "${value}")`);
+  }
+  return { flags, ids, lang };
+}
+
+/** The catalog listing: grouped by category, each variant with its language. */
+function printCatalog(flows: DiscoveredFlow[]): void {
+  let category = '';
+  for (const f of flows) {
+    if (f.category !== category) {
+      category = f.category;
+      console.log(`\n${category}/`);
+    }
+    console.log(`  ${f.id.padEnd(32)} ${f.lang}  ${f.flow.title}`);
+  }
 }
 
 async function main(): Promise<void> {
-  const args = process.argv.slice(2);
-  const flags = new Set(args.filter((a) => a.startsWith('--')));
-  const ids = args.filter((a) => !a.startsWith('--'));
+  const { flags, ids, lang } = parseArgs(process.argv.slice(2));
   // Capture only and leave a plan for the DemoClip MCP: the agent applies it in
   // the visible window, which then stays open for the person to edit by hand.
   const handoff = flags.has('--handoff') || process.env.DEMO_HANDOFF === '1';
 
-  const flows = await loadFlows();
+  const flows = await discoverFlows();
 
   if (flags.has('--list')) {
-    for (const f of flows) console.log(`${f.id.padEnd(24)} ${f.title}`);
+    printCatalog(flows);
     return;
   }
 
-  const selected = flows.filter((f) => flags.has('--all') || ids.includes(f.id));
+  const selected = flows.filter(
+    (f) => (flags.has('--all') || ids.includes(f.id)) && (lang === 'all' || f.lang === lang),
+  );
   if (selected.length === 0) {
-    console.error(`no flow matched. Known ids: ${flows.map((f) => f.id).join(', ')}`);
+    const known = [...new Set(flows.map((f) => f.id))].join(', ');
+    console.error(`no flow matched. Known demos: ${known}`);
     process.exitCode = 1;
     return;
   }
@@ -94,15 +122,18 @@ async function main(): Promise<void> {
   const server = await ensureServer();
 
   try {
-    for (const flow of selected) {
-      console.log(`\n▶ ${flow.id} — ${flow.title}`);
+    for (const discovered of selected) {
+      const key = artifactKey(discovered);
+      const flow = discovered.flow;
+      console.log(`\n▶ ${key} — ${flow.title}`);
       const started = Date.now();
       const capture = await runFlow(flow, {
         base: BASE,
         out: OUT_DIR,
         headless: !process.env.DEMO_HEADFUL,
+        key,
       });
-      const paths = defaultPaths(OUT_DIR, flow.id);
+      const paths = defaultPaths(OUT_DIR, key);
 
       if (capture.pageErrors.length) {
         console.warn(`  ! ${capture.pageErrors.length} page error(s): ${capture.pageErrors[0]}`);
@@ -127,12 +158,12 @@ async function main(): Promise<void> {
         // Stop at the recording. The DemoClip MCP finishes the clip in the window
         // the person can see, from this plan, and leaves it open to evolve by hand.
         const seconds = await probeDurationSec(paths.muxed).catch(() => 0);
-        const plan = buildHandoffPlan(flow, capture.marks, seconds);
-        const planPath = path.join(OUT_DIR, `${flow.id}.democlip-plan.json`);
+        const plan = buildHandoffPlan(flow, capture.marks, seconds, key);
+        const planPath = path.join(OUT_DIR, `${key}.democlip-plan.json`);
         await writeFile(planPath, `${JSON.stringify(plan, null, 2)}\n`);
         console.log(handoffInstructions(plan, paths.muxed, planPath));
       } else if (!process.env.DEMO_SKIP_DEMOCLIP) {
-        await postProcessWithDemoClip(flow, paths, { out: OUT_DIR, marks: capture.marks });
+        await postProcessWithDemoClip(flow, paths, { out: OUT_DIR, marks: capture.marks, key });
       }
 
       console.log(`  · done in ${((Date.now() - started) / 1000).toFixed(1)}s`);

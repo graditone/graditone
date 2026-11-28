@@ -140,10 +140,15 @@ export function actionCueAnnotations(
   return cues;
 }
 
-/** The plan for one flow and its capture. */
-export function buildHandoffPlan(flow: Flow, marks: StepMark[], durationSec: number): HandoffPlan {
+/** The plan for one flow and its capture. `key` names the outputs (see democlip.ts). */
+export function buildHandoffPlan(
+  flow: Flow,
+  marks: StepMark[],
+  durationSec: number,
+  key?: string,
+): HandoffPlan {
   return {
-    id: flow.id,
+    id: key ?? flow.id,
     title: flow.title,
     description: typeof flow.description === 'string' ? flow.description.trim() : '',
     clipSeconds: Math.round(durationSec * 1000) / 1000,

@@ -1,0 +1,24 @@
+{
+  "goal": {
+    "text": "Open Play Score, pick a bundled piece and listen while the note lights up",
+    "id": "play-a-score",
+    "category": "play",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Play a Score", "description": "Open Play Score, pick a bundled piece and listen to it while the current note lights up." },
+      "es": { "title": "Reproduce una partitura", "description": "Abre Reproducir, elige una pieza incluida y escúchala mientras se ilumina la nota actual." }
+    }
+  },
+  "steps": [
+    { "action": "hold", "hold": 1400, "captions": { "en": "Graditone opens on its home screen — Play, Train and Practice.", "es": "Graditone se abre en su pantalla de inicio: Reproducir, Entrenar y Practicar." } },
+    { "phrase": "open play score", "action": "click", "hold": 800, "captions": { "en": "Tap Play to open the Play Score plugin.", "es": "Toca Reproducir para abrir el plugin." } },
+    { "selector": "[data-testid=\"score-selector-dialog\"]", "action": "waitFor" },
+    { "selector": "[data-testid=\"score-selector-item-beethoven-fur-elise\"]", "action": "click", "hold": 400, "captions": { "en": "Pick a bundled piece — Beethoven's Für Elise.", "es": "Elige una pieza incluida: Für Elise de Beethoven." } },
+    { "selector": "[role=\"toolbar\"]", "action": "waitFor" },
+    { "phrase": "press play", "action": "click", "hold": 3400, "waitForContent": { "script": "document.querySelectorAll('svg line, svg path').length > 40", "timeout": 30000 }, "captions": { "en": "Press Play to start the music.", "es": "Pulsa Reproducir para empezar la música." } },
+    { "action": "hold", "hold": 14000, "captions": { "en": "Follow along — the current note lights up as the page scrolls.", "es": "Sigue la música: la nota actual se ilumina y la página avanza." } },
+    { "phrase": "press stop", "action": "click", "hold": 1500, "captions": { "en": "Press Stop when you're done.", "es": "Pulsa Detener cuando termines." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

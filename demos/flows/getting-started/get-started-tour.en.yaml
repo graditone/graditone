@@ -1,0 +1,26 @@
+# Meet the three modes
+# Demo: get-started-tour · category getting-started · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: get-started-tour
+title: Meet the three modes
+description: Graditone opens on its landing screen with three modes to choose from.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: hold
+    caption: "Graditone opens on its landing screen: Play, Train and Practice."
+    hold: 1600
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Play loads a score and performs it.
+    hold: 2000
+  - action: click
+    selector: '[data-testid="play-score-back"]'
+    caption: Back returns to the shelf of plugins.
+    hold: 1200
+  - action: click
+    selector: '[data-testid="plugin-launch-train-view"]'
+    caption: Train sets you a note-reading exercise.
+    hold: 2000
+audience: first-time user
