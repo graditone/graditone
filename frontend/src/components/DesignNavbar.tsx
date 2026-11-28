@@ -30,6 +30,7 @@ export function DesignNavbar({ themes, activeThemeId, onThemeChange }: DesignNav
   return (
     <nav
       className="design-navbar"
+      data-testid="landing-themes"
       role="tablist"
       aria-label="Design variants"
     >
@@ -40,6 +41,7 @@ export function DesignNavbar({ themes, activeThemeId, onThemeChange }: DesignNav
             <button
               key={theme.id}
               role="tab"
+              data-testid={`landing-theme-${theme.id}`}
               aria-selected={isActive}
               aria-label={theme.name}
               className={`design-navbar__tab${isActive ? ' active' : ''}`}

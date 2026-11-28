@@ -15,6 +15,8 @@ import type { GenerationReport, UnresolvedRef } from './report.ts';
 export interface PlanStep {
   phrase?: string;
   selector?: string;
+  /** A URL, for a `goto` step (a deep link, for example `/#saffron`). */
+  url?: string;
   action: StepInput['action'];
   /** A single-language caption; prefer `captions` for a bilingual demo. */
   caption?: string;
@@ -64,7 +66,22 @@ export function authorFromPlan(
       const result = lookup(catalog, s.phrase);
       lookupMs += Date.now() - t0;
       if (result.resolved && result.entry) {
-        selector = result.entry.selectorHints?.[0] ?? `[data-testid="${result.entry.testid}"]`;
+        const hint = result.entry.selectorHints?.[0];
+        if (hint) {
+          selector = hint;
+        } else if (result.entry.testid) {
+          selector = `[data-testid="${result.entry.testid}"]`;
+        } else {
+          // A role + accessible name is not a usable target: the name is localized,
+          // so one selector could not serve both language variants. Refuse it rather
+          // than emit a selector that cannot match (FR-010, and the parity rule).
+          unresolved.push({
+            step: s.phrase,
+            reason: 'no-stable-selector',
+            candidates: [describeCandidate(result.entry)],
+          });
+          continue;
+        }
       } else {
         unresolved.push({
           step: s.phrase,
@@ -82,6 +99,7 @@ export function authorFromPlan(
 
     const step: StepInput = { phrase: s.phrase ?? selector ?? s.action, action: s.action };
     if (selector) step.selector = selector;
+    if (s.url !== undefined) step.url = s.url;
     if (s.caption !== undefined) step.caption = s.caption;
     if (s.captions !== undefined) step.captions = s.captions;
     if (s.hold !== undefined) step.hold = s.hold;

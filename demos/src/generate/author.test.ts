@@ -86,3 +86,49 @@ test('a colliding id is made unique, but only against other demos', () => {
   assert.equal(result.id, 'open-play-score-2');
   assert.deepEqual(result.locales, ['en'], 'no locales named means English only');
 });
+
+test('a goto step keeps its URL, in both variants', () => {
+  const result = authorFromPlan(
+    CATALOG,
+    {
+      goal: { text: 'Show the themes', id: 'show-themes', category: 'getting-started', locales: ['en', 'es'] },
+      steps: [{ url: '/#saffron', action: 'goto', hold: 2000 }],
+    },
+    [],
+  );
+  assert.equal(result.flows[0].steps[0].action, 'goto');
+  assert.equal(result.flows[0].steps[0].url, '/#saffron');
+  assert.deepEqual(result.flows[1].steps[0], result.flows[0].steps[0], 'the deep link is shared');
+});
+
+test('a control with a name but no testid is refused, not given a broken selector (FR-010)', () => {
+  // A localized accessible name cannot serve both language variants, so a control
+  // without a stable handle must be reported, never turned into a selector.
+  const withNamedOnly: Catalog = {
+    ...CATALOG,
+    entries: [
+      ...CATALOG.entries,
+      {
+        id: 'play-score/pause/button/Pause',
+        role: 'button',
+        name: 'Pause',
+        testid: null,
+        screen: 'play-score',
+        source: 'e2e',
+      },
+    ],
+  };
+  const result = authorFromPlan(
+    withNamedOnly,
+    {
+      goal: { text: 'Pause the music', locales: ['en', 'es'] },
+      steps: [{ phrase: 'pause', action: 'click' }],
+    },
+    [],
+  );
+  assert.equal(result.report.resolved.length, 0, 'nothing is resolved');
+  assert.equal(result.report.unresolved.length, 1, 'the step is flagged');
+  assert.equal(result.report.unresolved[0].reason, 'no-stable-selector');
+  assert.equal(result.flows[0].steps.length, 0, 'no step is written with a fake selector');
+  assert.equal(result.flows[1].steps.length, 0, 'nor for Spanish');
+});

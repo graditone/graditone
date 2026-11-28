@@ -1,0 +1,25 @@
+# Cambia el tema de inicio
+# Demo: get-started-themes · category getting-started · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: get-started-themes
+title: Cambia el tema de inicio
+description: La pantalla de inicio de Graditone trae diez temas cálidos; un enlace de tema abre la tira y un toque cambia toda la pantalla.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: goto
+    url: /#saffron
+    caption: "Graditone incluye diez temas cálidos: este es Saffron."
+    hold: 2500
+  - action: waitFor
+    selector: '[data-testid="landing-themes"]'
+    caption: La tira de temas lista todas las variantes de diseño.
+  - action: click
+    selector: '[data-testid="landing-theme-rust"]'
+    caption: Toca otra variante y toda la pantalla —títulos, colores y notas— la sigue.
+    hold: 2600
+  - action: hold
+    caption: Todos los temas están verificados en contraste, así que la app sigue siendo legible.
+    hold: 2200
+audience: first-time user

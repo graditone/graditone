@@ -1,0 +1,19 @@
+{
+  "goal": {
+    "text": "Read the built-in Guide",
+    "id": "view-guide",
+    "category": "more-views",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Read the built-in Guide", "description": "The Guide is a built-in plugin: one scrollable page covering every Graditone feature, offline." },
+      "es": { "title": "Lee la Guía integrada", "description": "La Guía es un plugin integrado: una página con desplazamiento que cubre todas las funciones, sin conexión." }
+    }
+  },
+  "steps": [
+    { "phrase": "open the guide", "action": "click", "hold": 1800, "captions": { "en": "The Guide opens from the plugin bar, like any other view.", "es": "La Guía se abre desde la barra de plugins, como cualquier otra vista." } },
+    { "action": "hold", "hold": 2800, "captions": { "en": "It covers playing a score, practice, train, and loading your own MusicXML.", "es": "Cubre reproducir una partitura, practicar, entrenar y cargar tu propio MusicXML." } },
+    { "action": "hold", "hold": 2000, "captions": { "en": "It is fully static, so it works with no connection at all.", "es": "Es totalmente estática, así que funciona sin ninguna conexión." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

@@ -68,7 +68,7 @@ capabilities:
     category: A
     description: Ten warm landing themes, live switching, deep links
     deferred: false
-    demos: []
+    demos: [get-started-themes]
   - code: A-3
     category: A
     description: Install as an app and use it offline
@@ -105,12 +105,12 @@ capabilities:
     category: B
     description: 'Transport: play / pause / stop and elapsed time'
     deferred: false
-    demos: []
+    demos: [play-transport-controls]
   - code: B-3
     category: B
     description: Current-note highlight and auto-scroll
     deferred: false
-    demos: []
+    demos: [play-note-highlight]
   - code: B-4
     category: B
     description: 'Tempo control: slider, ± steps, tap vs hold, snap to score tempo'
@@ -155,7 +155,7 @@ capabilities:
     category: B
     description: Score-defined tempo and dynamic volume
     deferred: false
-    demos: []
+    demos: [play-score-defined-tempo]
 
   # ---- C Train -------------------------------------------------------------
   - code: C-1
@@ -224,7 +224,7 @@ capabilities:
     category: D
     description: Free practice without a score
     deferred: false
-    demos: []
+    demos: [practice-open-view]
   - code: D-3
     category: D
     description: Metronome, including the armed / deferred start
@@ -318,7 +318,7 @@ capabilities:
     category: F
     description: 'Guide: the built-in documentation view'
     deferred: false
-    demos: []
+    demos: [view-guide]
   - code: F-2
     category: F
     description: 'Virtual Keyboard: play, staff render, octave shift'

@@ -79,6 +79,8 @@ test.describe('Feature 102: landing — plugin launcher cards', () => {
 const SCORE_ROWS = [
   { testid: 'score-selector-item-bach-invention-1', name: 'Bach — Invention No. 1' },
   { testid: 'score-selector-item-beethoven-fur-elise', name: 'Beethoven — Für Elise' },
+  { testid: 'score-selector-item-burgmuller-arabesque', name: 'Burgmüller — Arabesque' },
+  { testid: 'score-selector-item-chopin-nocturne-op9-2', name: 'Chopin — Nocturne Op. 9 No. 2' },
 ] as const;
 
 test.describe('Feature 102: score selector — dialog and rows', () => {
@@ -104,6 +106,15 @@ test.describe('Feature 102: score selector — dialog and rows', () => {
       await expect(page.getByRole('button', { name: row.name })).toHaveCount(1);
     });
   }
+
+  test('the bundled rows the demo catalog uses are reachable by testid', async ({ page }) => {
+    // Written as literals on purpose: `demos/src/catalog/build.ts` reads the
+    // concrete handles out of this file, and a handle held in a variable (as in
+    // SCORE_ROWS above) is invisible to it.
+    await expect(page.getByTestId('score-selector-item-beethoven-fur-elise')).toBeVisible();
+    await expect(page.getByTestId('score-selector-item-burgmuller-arabesque')).toBeVisible();
+    await expect(page.getByTestId('score-selector-item-chopin-nocturne-op9-2')).toBeVisible();
+  });
 });
 
 // ─── Play Score toolbar — Play / Stop ─────────────────────────────────────────
@@ -183,9 +194,67 @@ test.describe('Feature 102: tempo widget', () => {
   });
 });
 
+// ─── Feature 104 — the demo catalog's annotation coverage ────────────────────
+//
+// The catalog can only write a demo for a control the derived index can resolve
+// (`demos/src/catalog/build.ts`). Every handle asserted here is also read from this
+// file by that build, so these tests double as the index's source for the surfaces
+// whose testids are templated.
+
+test.describe('Feature 104: core mode launchers, landing themes, plugin nav entries', () => {
+  test('every core mode has a launcher card, Practice included', async ({ page }) => {
+    await openLanding(page);
+
+    // Written as literals on purpose: `demos/src/catalog/build.ts` reads the
+    // concrete handles out of this file, and the catalog can only demo a control
+    // the derived index can resolve.
+    const modes = [
+      { card: page.getByTestId('plugin-launch-play-score'), name: 'Play' },
+      { card: page.getByTestId('plugin-launch-train-view'), name: 'Train' },
+      { card: page.getByTestId('plugin-launch-practice-view-plugin'), name: 'Practice' },
+    ];
+
+    for (const mode of modes) {
+      await expect(mode.card).toBeVisible();
+      await expect(mode.card).toHaveRole('button');
+      await expect(mode.card).toHaveAccessibleName(mode.name);
+    }
+  });
+
+  test('the theme strip and its tabs are reachable on a theme deep link', async ({ page }) => {
+    // The strip mounts only when the URL names a theme (`isThemeInHash`), which is
+    // the documented deep-link path of the landing redesign.
+    await page.goto('/#saffron');
+    await page.waitForLoadState('domcontentloaded');
+
+    const strip = page.getByTestId('landing-themes');
+    await expect(strip).toBeVisible();
+    await expect(strip).toHaveRole('tablist');
+
+    const saffron = page.getByTestId('landing-theme-saffron');
+    await expect(saffron).toHaveRole('tab');
+    await expect(saffron).toHaveAccessibleName('Saffron');
+    await expect(saffron).toHaveAttribute('aria-selected', 'true');
+
+    // Switching variant is one tap, and the selection follows it.
+    const rust = page.getByTestId('landing-theme-rust');
+    await expect(rust).toBeVisible();
+    await rust.click();
+    await expect(rust).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('the Guide nav entry is a reachable button in the plugin navigation', async ({ page }) => {
+    await openLanding(page);
+    const guide = page.getByTestId('plugin-nav-guide');
+    await expect(guide).toHaveCount(1);
+    await expect(guide).toHaveRole('button');
+    await expect(guide).toHaveAccessibleName(/\S/);
+  });
+});
+
 // NOTE: the score-viewer phrase controls (`score-phrases-toggle`,
 // `score-phrases-prev`, `score-phrases-next`) mount only once a score is parsed
 // and engraved, which needs a built WASM engine — as unavailable here as the
 // capture step (see quickstart.md). They are therefore guarded statically in
-// `scripts/check-demo-annotations.mjs` and via the derived index, not at runtime
+// `scripts/check-demo-annotations.ts` and via the derived index, not at runtime
 // here. When a WASM build is present, add them to a Play Score guard above.

@@ -1,0 +1,25 @@
+{
+  "goal": {
+    "text": "Play, pause and stop a score",
+    "id": "play-transport-controls",
+    "category": "play",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Play, pause and stop", "description": "The transport controls hold your place: pause, carry on, and stop." },
+      "es": { "title": "Reproducir, pausar y detener", "description": "Los controles de reproducción guardan tu sitio: pausa, continúa y detén." }
+    }
+  },
+  "steps": [
+    { "phrase": "open play score", "action": "click", "hold": 1000, "captions": { "en": "Open Play Score and load a piece.", "es": "Abre Reproducir y carga una pieza." } },
+    { "phrase": "score chooser", "action": "waitFor", "captions": { "en": "Choose Beethoven's Für Elise.", "es": "Elige Für Elise de Beethoven." } },
+    { "selector": "[data-testid=\"score-selector-item-beethoven-fur-elise\"]", "action": "click" },
+    { "selector": "[role=\"toolbar\"]", "action": "waitFor" },
+    { "phrase": "press play", "action": "click", "hold": 3000, "waitForContent": { "script": "document.querySelectorAll('svg line, svg path').length > 40", "timeout": 30000 }, "captions": { "en": "Play starts the music and the elapsed time starts counting.", "es": "Reproducir empieza la música y el tiempo transcurrido empieza a contar." } },
+    { "phrase": "pause the playback", "action": "click", "hold": 2400, "captions": { "en": "Pause holds your place — the music stops, the position does not.", "es": "Pausa guarda tu sitio: la música para, la posición no." } },
+    { "phrase": "press play", "action": "click", "hold": 2600, "captions": { "en": "Play again and it carries on from the same note.", "es": "Pulsa Reproducir otra vez y continúa desde la misma nota." } },
+    { "action": "hold", "hold": 2000, "captions": { "en": "The toolbar shows the elapsed time as it plays.", "es": "La barra muestra el tiempo transcurrido mientras suena." } },
+    { "phrase": "press stop", "action": "click", "hold": 1600, "captions": { "en": "Stop returns to the beginning, ready for another run.", "es": "Detener vuelve al principio, listo para otra pasada." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

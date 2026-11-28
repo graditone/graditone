@@ -1,0 +1,36 @@
+# Sigue la nota actual
+# Demo: play-note-highlight · category play · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: play-note-highlight
+title: Sigue la nota actual
+description: Mientras suena una partitura, la nota actual se ilumina y la página avanza para mantenerla a la vista.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Abre Reproducir.
+    hold: 1000
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: Elige Arabesque de Burgmüller.
+  - action: click
+    selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
+  - action: waitFor
+    selector: '[role="toolbar"]'
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="play-score-play"]'
+    caption: Pulsa ▶ Reproducir.
+    hold: 4000
+  - action: hold
+    caption: "La nota actual se ilumina y la página avanza para mantenerla a la vista: toca sin perderte."
+    hold: 13000
+  - action: click
+    selector: '[data-testid="play-score-stop"]'
+    caption: Detén cuando termines.
+    hold: 1400
+audience: first-time user
