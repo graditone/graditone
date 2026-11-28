@@ -81,7 +81,7 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
   }
 
   return (
-    <div className="profile-panel" role="dialog" aria-label="Profile management" style={style}>
+    <div className="profile-panel" role="dialog" data-testid="profile-panel" aria-label="Profile management" style={style}>
       <div className="profile-panel-header">
         <span className="profile-panel-title">Profiles</span>
       </div>
@@ -115,6 +115,7 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
               <>
                 <button
                   className="profile-panel-name"
+                  data-testid={`profile-panel-row-${p.id}`}
                   onClick={() => handleSwitch(p.id)}
                   title={p.id === activeProfile.id ? 'Active profile' : `Switch to ${p.name}`}
                 >
@@ -146,6 +147,7 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
       {creating ? (
         <div className="profile-panel-create">
           <input
+            data-testid="profile-panel-name-input"
             className="profile-panel-input"
             value={newName}
             onChange={e => { setNewName(e.target.value); setCreateError(null); }}
@@ -154,7 +156,7 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
             autoFocus
             maxLength={50}
           />
-          <button className="profile-panel-btn" onClick={handleCreate}>Create</button>
+          <button className="profile-panel-btn" data-testid="profile-panel-create" onClick={handleCreate}>Create</button>
           <button className="profile-panel-btn" onClick={() => { setCreating(false); setCreateError(null); }}>Cancel</button>
           {createError && <span className="profile-panel-error">{createError}</span>}
         </div>

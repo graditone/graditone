@@ -1,0 +1,26 @@
+# Un perfil para cada persona
+# Demo: get-started-profiles · category getting-started · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: get-started-profiles
+title: Un perfil para cada persona
+description: Una tablet compartida puede tener varios perfiles, cada uno con sus partituras, prácticas y ajustes.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="profile-icon-btn"]'
+    caption: Graditone guarda un perfil por cada persona que usa la tablet.
+    hold: 1600
+  - action: waitFor
+    selector: '[data-testid="profile-panel"]'
+    caption: Toca el icono de perfil en la barra para abrir Perfiles.
+    hold: 2000
+  - action: hold
+    caption: Cambia de perfil, renómbralos o elimina los que ya no necesites.
+    hold: 2600
+  - action: waitFor
+    selector: '[data-testid="profile-panel-name-input"]'
+    caption: Escribe otro nombre para dar a alguien sus propias partituras, prácticas y ajustes.
+    hold: 2400
+audience: first-time user

@@ -1,0 +1,26 @@
+# Plugins follow the theme
+# Demo: view-plugin-theming · category more-views · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: view-plugin-theming
+title: Plugins follow the theme
+description: Plugins read the theme's colours and typography, so every view — built in or installed — matches the one you picked.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: goto
+    url: /#saffron
+    caption: Graditone ships ten warm themes — this is Saffron.
+    hold: 2400
+  - action: click
+    selector: '[data-testid="landing-theme-rust"]'
+    caption: Switch the theme and the whole app repaints.
+    hold: 2600
+  - action: click
+    selector: '[data-testid="plugin-nav-guide"]'
+    caption: Open a plugin — the Guide here — and it inherits the active theme.
+    hold: 2400
+  - action: hold
+    caption: Plugins are built on the theme's tokens, so third-party views match it too.
+    hold: 2600
+audience: first-time user

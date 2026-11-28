@@ -62,6 +62,7 @@ export function ListDialog({
     <div
       role="dialog"
       aria-modal="true"
+      data-testid="list-dialog"
       aria-label={title}
       className="list-dialog"
       onClick={handleBackdropClick}
@@ -86,13 +87,14 @@ export function ListDialog({
         ) : (
           <ul className="list-dialog__body">
             {items.map((item) => (
-              <li key={item.id} className="list-dialog__item">
+              <li key={item.id} className="list-dialog__item" data-testid={`list-dialog-item-${item.id}`}>
                 {item.icon && (
                   <span className="list-dialog__item-icon" aria-hidden="true">{item.icon}</span>
                 )}
                 <span className="list-dialog__item-label">{item.label}</span>
                 <button
                   type="button"
+                  data-testid={`list-dialog-action-${item.id}`}
                   aria-label={`${item.actionLabel} ${item.label}`}
                   onClick={() => onAction(item.id)}
                   className="list-dialog__action-btn"

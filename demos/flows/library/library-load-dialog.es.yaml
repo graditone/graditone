@@ -1,0 +1,36 @@
+# El diálogo de carga y la biblioteca de escalas
+# Demo: library-load-dialog · category library · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: library-load-dialog
+title: El diálogo de carga y la biblioteca de escalas
+description: "El diálogo de carga agrupa lo que puedes tocar: las partituras incluidas, la biblioteca de escalas y tus propias importaciones."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Abre Reproducir para elegir qué tocar.
+    hold: 1400
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: El diálogo de carga lista las partituras incluidas…
+    hold: 1400
+  - action: hold
+    caption: …y un grupo de Escalas, cerrado hasta que lo abras.
+    hold: 2200
+  - action: click
+    selector: '[data-testid="score-group-summary-scales"]'
+    caption: Toca Escalas y se despliegan 48 escalas de práctica.
+    hold: 2600
+  - action: hold
+    caption: 24 mayores y 24 menores naturales, en orden de quintas.
+    hold: 2200
+  - action: waitForFunction
+    script: "!!document.querySelector('[role=\"toolbar\"]')"
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="score-group-item-c-major"]'
+    caption: Elige Do Mayor y se carga en el reproductor como cualquier partitura.
+    hold: 2600
+audience: first-time user

@@ -1,0 +1,26 @@
+# Los plugins siguen el tema
+# Demo: view-plugin-theming · category more-views · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: view-plugin-theming
+title: Los plugins siguen el tema
+description: Los plugins leen los colores y la tipografía del tema, así que cada vista —propia o instalada— coincide con la que elegiste.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: goto
+    url: /#saffron
+    caption: "Graditone incluye diez temas cálidos: este es Saffron."
+    hold: 2400
+  - action: click
+    selector: '[data-testid="landing-theme-rust"]'
+    caption: Cambia el tema y toda la app se repinta.
+    hold: 2600
+  - action: click
+    selector: '[data-testid="plugin-nav-guide"]'
+    caption: Abre un plugin —aquí la Guía— y hereda el tema activo.
+    hold: 2400
+  - action: hold
+    caption: Los plugins se apoyan en los tokens del tema, así que las vistas de terceros también coinciden.
+    hold: 2600
+audience: first-time user

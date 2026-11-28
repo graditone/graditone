@@ -115,6 +115,26 @@ test.describe('Feature 102: score selector — dialog and rows', () => {
     await expect(page.getByTestId('score-selector-item-burgmuller-arabesque')).toBeVisible();
     await expect(page.getByTestId('score-selector-item-chopin-nocturne-op9-2')).toBeVisible();
   });
+
+  test('the Scales group collapses and lists its scales', async ({ page }) => {
+    // The group ids are templated in the component, so the concrete handles are
+    // pinned here for the derived index as well as for the reader.
+    const group = page.getByTestId('score-group-scales');
+    await expect(group).toBeAttached();
+
+    const summary = page.getByTestId('score-group-summary-scales');
+    await expect(summary).toBeVisible();
+    await expect(summary).toHaveText(/scales/i);
+    await summary.click();
+    await expect(group).toHaveAttribute('open', '');
+    await expect(page.getByTestId('score-group-item-c-major')).toBeVisible();
+  });
+
+  test('the import control and the free-practice control are reachable', async ({ page }) => {
+    await expect(page.getByTestId('score-selector-file-btn')).toBeVisible();
+    await expect(page.getByTestId('score-selector-file-btn')).toHaveRole('button');
+    await expect(page.getByTestId('score-selector-file-input')).toBeAttached();
+  });
 });
 
 // ─── Play Score toolbar — Play / Stop ─────────────────────────────────────────

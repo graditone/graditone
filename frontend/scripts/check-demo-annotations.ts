@@ -77,6 +77,53 @@ const CHECKS: FileCheck[] = [
         pattern: /data-testid=\{`score-selector-item-\$\{entry\.id\}`\}/,
       },
       { label: 'score rows keep an accessible name = score title (entry.displayName)', pattern: /aria-label=\{entry\.displayName\}/ },
+      { label: 'the import button keeps data-testid="score-selector-file-btn"', pattern: /data-testid="score-selector-file-btn"/ },
+      { label: 'the file input keeps data-testid="score-selector-file-input"', pattern: /data-testid="score-selector-file-input"/ },
+      {
+        label: 'the free-practice control keeps data-testid="score-selector-free-practice"',
+        pattern: /data-testid="score-selector-free-practice"/,
+      },
+    ],
+  },
+  {
+    file: 'src/components/load-score/ScoreGroupList.tsx',
+    requirements: [
+      {
+        label: 'the group keeps data-testid={`score-group-${group.id}`}',
+        pattern: /data-testid=\{`score-group-\$\{group\.id\}`\}/,
+      },
+      {
+        label: 'its summary keeps data-testid={`score-group-summary-${group.id}`}',
+        pattern: /data-testid=\{`score-group-summary-\$\{group\.id\}`\}/,
+      },
+      {
+        label: 'its scales keep data-testid={`score-group-item-${score.id}`}',
+        pattern: /data-testid=\{`score-group-item-\$\{score\.id\}`\}/,
+      },
+    ],
+  },
+  {
+    file: 'src/components/load-score/UserScoreList.tsx',
+    requirements: [
+      { label: 'the section keeps data-testid="user-score-list"', pattern: /data-testid="user-score-list"/ },
+      {
+        label: 'each row keeps data-testid={`user-score-item-${score.id}`}',
+        pattern: /data-testid=\{`user-score-item-\$\{score\.id\}`\}/,
+      },
+      {
+        label: 'each delete keeps data-testid={`user-score-delete-${score.id}`}',
+        pattern: /data-testid=\{`user-score-delete-\$\{score\.id\}`\}/,
+      },
+    ],
+  },
+  {
+    file: 'src/components/load-score/SavedPracticeList.tsx',
+    requirements: [
+      { label: 'the section keeps data-testid="saved-practice-list"', pattern: /data-testid="saved-practice-list"/ },
+      {
+        label: 'each row keeps data-testid={`saved-practice-item-${practice.id}`}',
+        pattern: /data-testid=\{`saved-practice-item-\$\{practice\.id\}`\}/,
+      },
     ],
   },
   {
@@ -179,6 +226,50 @@ const CHECKS: FileCheck[] = [
       {
         label: 'the overlay keeps data-testid="timing-feedback" and role="status"',
         pattern: /data-testid="timing-feedback"[\s\S]*role="status"/,
+      },
+    ],
+  },
+  {
+    file: 'src/components/ProfileIcon.tsx',
+    requirements: [
+      { label: 'the profile button keeps data-testid="profile-icon-btn"', pattern: /data-testid="profile-icon-btn"/ },
+      { label: 'it keeps an accessible name with the profile (Profile: <name>)', pattern: /aria-label=\{`Profile: \$\{activeProfile\.name\}`\}/ },
+    ],
+  },
+  {
+    file: 'src/components/ProfilePanel.tsx',
+    requirements: [
+      { label: 'the panel keeps data-testid="profile-panel"', pattern: /data-testid="profile-panel"/ },
+      { label: 'the panel keeps role="dialog"', pattern: /role="dialog"/ },
+      { label: 'each row keeps data-testid={`profile-panel-row-${p.id}`}', pattern: /data-testid=\{`profile-panel-row-\$\{p\.id\}`\}/ },
+      { label: 'the name field keeps data-testid="profile-panel-name-input"', pattern: /data-testid="profile-panel-name-input"/ },
+      { label: 'Create keeps data-testid="profile-panel-create"', pattern: /data-testid="profile-panel-create"/ },
+    ],
+  },
+  {
+    file: 'src/components/plugins/PluginManagerDialog.tsx',
+    requirements: [
+      {
+        label: 'the file input keeps data-testid="plugin-manager-file-input"',
+        pattern: /data-testid="plugin-manager-file-input"/,
+      },
+      {
+        label: 'the import button keeps data-testid="plugin-manager-import-btn"',
+        pattern: /data-testid="plugin-manager-import-btn"/,
+      },
+    ],
+  },
+  {
+    file: 'src/components/plugins/ListDialog.tsx',
+    requirements: [
+      { label: 'the dialog keeps data-testid="list-dialog"', pattern: /data-testid="list-dialog"/ },
+      {
+        label: 'each item keeps data-testid={`list-dialog-item-${item.id}`}',
+        pattern: /data-testid=\{`list-dialog-item-\$\{item\.id\}`\}/,
+      },
+      {
+        label: 'each item action keeps data-testid={`list-dialog-action-${item.id}`}',
+        pattern: /data-testid=\{`list-dialog-action-\$\{item\.id\}`\}/,
       },
     ],
   },

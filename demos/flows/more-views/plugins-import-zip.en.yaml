@@ -1,0 +1,26 @@
+# Plugins, and importing your own
+# Demo: plugins-import-zip · category more-views · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: plugins-import-zip
+title: Plugins, and importing your own
+description: The plugin manager lists what Graditone ships and takes third-party plugin packages.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-manage-btn"]'
+    caption: The Plugins button opens the plugin manager.
+    hold: 1600
+  - action: waitFor
+    selector: '[data-testid="list-dialog"]'
+    caption: It lists the views Graditone ships, and the ones you have installed.
+    hold: 2200
+  - action: waitFor
+    selector: '[data-testid="plugin-manager-import-btn"]'
+    caption: Import Plugin takes a third-party package — a ZIP with its manifest and its code.
+    hold: 2800
+  - action: hold
+    caption: An imported plugin joins the navigation bar, and is kept between sessions.
+    hold: 2400
+audience: first-time user

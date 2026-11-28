@@ -1,0 +1,26 @@
+# Give each person a profile
+# Demo: get-started-profiles · category getting-started · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: get-started-profiles
+title: Give each person a profile
+description: A shared tablet can hold several profiles, each with its own scores, practices and settings.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="profile-icon-btn"]'
+    caption: Graditone keeps a profile per person using the tablet.
+    hold: 1600
+  - action: waitFor
+    selector: '[data-testid="profile-panel"]'
+    caption: Tap the profile icon in the toolbar to open Profiles.
+    hold: 2000
+  - action: hold
+    caption: Switch between profiles, rename them, or delete the ones you no longer need.
+    hold: 2600
+  - action: waitFor
+    selector: '[data-testid="profile-panel-name-input"]'
+    caption: Type another name to give someone their own scores, practices and settings.
+    hold: 2400
+audience: first-time user

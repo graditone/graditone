@@ -1,0 +1,29 @@
+# Import your own MusicXML
+# Demo: library-import-musicxml · category library · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: library-import-musicxml
+title: Import your own MusicXML
+description: "Load your own scores from the device: any .mxl, .musicxml or .xml file, kept offline in My Scores."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Open the Play Score plugin.
+    hold: 1400
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: Graditone ships with scores — and takes yours too.
+    hold: 1600
+  - action: waitFor
+    selector: '[data-testid="score-selector-file-btn"]'
+    caption: Load from file takes MusicXML — the format MuseScore, Sibelius, Finale and Dorico export.
+    hold: 2800
+  - action: hold
+    caption: Imported scores are kept on the device and appear under My Scores.
+    hold: 2600
+  - action: hold
+    caption: They stay there across reloads, and work with no connection at all.
+    hold: 2200
+audience: first-time user

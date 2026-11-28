@@ -1,0 +1,21 @@
+{
+  "goal": {
+    "text": "Import your own MusicXML into Graditone",
+    "id": "library-import-musicxml",
+    "category": "library",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Import your own MusicXML", "description": "Load your own scores from the device: any .mxl, .musicxml or .xml file, kept offline in My Scores." },
+      "es": { "title": "Importa tu propio MusicXML", "description": "Carga tus propias partituras desde el dispositivo: archivos .mxl, .musicxml o .xml, guardados sin conexión en Mis partituras." }
+    }
+  },
+  "steps": [
+    { "selector": "[data-testid=\"plugin-launch-play-score\"]", "action": "click", "hold": 1400, "captions": { "en": "Open the Play Score plugin.", "es": "Abre el plugin Reproducir." } },
+    { "selector": "[data-testid=\"score-selector-dialog\"]", "action": "waitFor", "hold": 1600, "captions": { "en": "Graditone ships with scores — and takes yours too.", "es": "Graditone incluye partituras, y también acepta las tuyas." } },
+    { "selector": "[data-testid=\"score-selector-file-btn\"]", "action": "waitFor", "hold": 2800, "captions": { "en": "Load from file takes MusicXML — the format MuseScore, Sibelius, Finale and Dorico export.", "es": "Cargar desde archivo acepta MusicXML, el formato que exportan MuseScore, Sibelius, Finale y Dorico." } },
+    { "action": "hold", "hold": 2600, "captions": { "en": "Imported scores are kept on the device and appear under My Scores.", "es": "Las partituras importadas se guardan en el dispositivo y aparecen en Mis partituras." } },
+    { "action": "hold", "hold": 2200, "captions": { "en": "They stay there across reloads, and work with no connection at all.", "es": "Siguen ahí tras recargar, y funcionan sin ninguna conexión." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

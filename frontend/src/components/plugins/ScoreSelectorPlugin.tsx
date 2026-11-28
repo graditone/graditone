@@ -169,6 +169,7 @@ export function ScoreSelectorPlugin({
           <div className="score-selector-file-row">
             <button
               className="score-selector-file-btn"
+              data-testid="score-selector-file-btn"
               type="button"
               onClick={() => fileInputRef.current?.click()}
             >
@@ -176,6 +177,7 @@ export function ScoreSelectorPlugin({
             </button>
             <input
               ref={fileInputRef}
+              data-testid="score-selector-file-input"
               type="file"
               accept=".mxl,.xml,.musicxml"
               style={{ display: 'none' }}
@@ -190,6 +192,7 @@ export function ScoreSelectorPlugin({
           <div className="score-selector-free-row">
             <button
               className="score-selector-free-btn"
+              data-testid="score-selector-free-practice"
               type="button"
               onClick={onFreePractice}
             >
