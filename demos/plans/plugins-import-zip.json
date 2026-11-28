@@ -1,0 +1,20 @@
+{
+  "goal": {
+    "text": "See the plugins Graditone ships and import your own",
+    "id": "plugins-import-zip",
+    "category": "more-views",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Plugins, and importing your own", "description": "The plugin manager lists what Graditone ships and takes third-party plugin packages." },
+      "es": { "title": "Plugins e importar los tuyos", "description": "El gestor de plugins lista lo que incluye Graditone y acepta paquetes de plugins de terceros." }
+    }
+  },
+  "steps": [
+    { "selector": "[data-testid=\"plugin-manage-btn\"]", "action": "click", "hold": 1600, "captions": { "en": "The Plugins button opens the plugin manager.", "es": "El botón Plugins abre el gestor de plugins." } },
+    { "selector": "[data-testid=\"list-dialog\"]", "action": "waitFor", "hold": 2200, "captions": { "en": "It lists the views Graditone ships, and the ones you have installed.", "es": "Lista las vistas que incluye Graditone y las que hayas instalado." } },
+    { "selector": "[data-testid=\"plugin-manager-import-btn\"]", "action": "waitFor", "hold": 2800, "captions": { "en": "Import Plugin takes a third-party package — a ZIP with its manifest and its code.", "es": "Importar plugin acepta un paquete de terceros: un ZIP con su manifiesto y su código." } },
+    { "action": "hold", "hold": 2400, "captions": { "en": "An imported plugin joins the navigation bar, and is kept between sessions.", "es": "Un plugin importado se suma a la barra de navegación y se conserva entre sesiones." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

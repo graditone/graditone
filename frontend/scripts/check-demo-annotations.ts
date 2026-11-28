@@ -229,6 +229,50 @@ const CHECKS: FileCheck[] = [
       },
     ],
   },
+  {
+    file: 'src/components/ProfileIcon.tsx',
+    requirements: [
+      { label: 'the profile button keeps data-testid="profile-icon-btn"', pattern: /data-testid="profile-icon-btn"/ },
+      { label: 'it keeps an accessible name with the profile (Profile: <name>)', pattern: /aria-label=\{`Profile: \$\{activeProfile\.name\}`\}/ },
+    ],
+  },
+  {
+    file: 'src/components/ProfilePanel.tsx',
+    requirements: [
+      { label: 'the panel keeps data-testid="profile-panel"', pattern: /data-testid="profile-panel"/ },
+      { label: 'the panel keeps role="dialog"', pattern: /role="dialog"/ },
+      { label: 'each row keeps data-testid={`profile-panel-row-${p.id}`}', pattern: /data-testid=\{`profile-panel-row-\$\{p\.id\}`\}/ },
+      { label: 'the name field keeps data-testid="profile-panel-name-input"', pattern: /data-testid="profile-panel-name-input"/ },
+      { label: 'Create keeps data-testid="profile-panel-create"', pattern: /data-testid="profile-panel-create"/ },
+    ],
+  },
+  {
+    file: 'src/components/plugins/PluginManagerDialog.tsx',
+    requirements: [
+      {
+        label: 'the file input keeps data-testid="plugin-manager-file-input"',
+        pattern: /data-testid="plugin-manager-file-input"/,
+      },
+      {
+        label: 'the import button keeps data-testid="plugin-manager-import-btn"',
+        pattern: /data-testid="plugin-manager-import-btn"/,
+      },
+    ],
+  },
+  {
+    file: 'src/components/plugins/ListDialog.tsx',
+    requirements: [
+      { label: 'the dialog keeps data-testid="list-dialog"', pattern: /data-testid="list-dialog"/ },
+      {
+        label: 'each item keeps data-testid={`list-dialog-item-${item.id}`}',
+        pattern: /data-testid=\{`list-dialog-item-\$\{item\.id\}`\}/,
+      },
+      {
+        label: 'each item action keeps data-testid={`list-dialog-action-${item.id}`}',
+        pattern: /data-testid=\{`list-dialog-action-\$\{item\.id\}`\}/,
+      },
+    ],
+  },
 ];
 
 /** i18n keys the accessible names bind to; they must exist in both locales. */

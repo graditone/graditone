@@ -83,7 +83,7 @@ capabilities:
     category: A
     description: User profiles
     deferred: false
-    demos: []
+    demos: [get-started-profiles]
   - code: A-6
     category: A
     description: Display settings (dark mode, volume)
@@ -328,12 +328,12 @@ capabilities:
     category: F
     description: Import a third-party plugin package
     deferred: false
-    demos: []
+    demos: [plugins-import-zip]
   - code: F-4
     category: F
     description: Plugin theming (a plugin follows the active theme)
     deferred: false
-    demos: []
+    demos: [view-plugin-theming]
   - code: F-5
     category: F
     description: Sessions & Goals (external plugin, not in this checkout)

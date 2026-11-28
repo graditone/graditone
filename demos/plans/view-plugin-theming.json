@@ -1,0 +1,20 @@
+{
+  "goal": {
+    "text": "See a plugin follow the active theme",
+    "id": "view-plugin-theming",
+    "category": "more-views",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Plugins follow the theme", "description": "Plugins read the theme's colours and typography, so every view — built in or installed — matches the one you picked." },
+      "es": { "title": "Los plugins siguen el tema", "description": "Los plugins leen los colores y la tipografía del tema, así que cada vista —propia o instalada— coincide con la que elegiste." }
+    }
+  },
+  "steps": [
+    { "url": "/#saffron", "action": "goto", "hold": 2400, "captions": { "en": "Graditone ships ten warm themes — this is Saffron.", "es": "Graditone incluye diez temas cálidos: este es Saffron." } },
+    { "selector": "[data-testid=\"landing-theme-rust\"]", "action": "click", "hold": 2600, "captions": { "en": "Switch the theme and the whole app repaints.", "es": "Cambia el tema y toda la app se repinta." } },
+    { "selector": "[data-testid=\"plugin-nav-guide\"]", "action": "click", "hold": 2400, "captions": { "en": "Open a plugin — the Guide here — and it inherits the active theme.", "es": "Abre un plugin —aquí la Guía— y hereda el tema activo." } },
+    { "action": "hold", "hold": 2600, "captions": { "en": "Plugins are built on the theme's tokens, so third-party views match it too.", "es": "Los plugins se apoyan en los tokens del tema, así que las vistas de terceros también coinciden." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

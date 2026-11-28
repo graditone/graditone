@@ -46,6 +46,7 @@ export function ProfileIcon({ onProfileChange, className }: ProfileIconProps) {
       <button
         ref={btnRef}
         type="button"
+        data-testid="profile-icon-btn"
         className="profile-icon-btn"
         onClick={() => {
           if (!open) updatePanelPosition();

@@ -1,0 +1,20 @@
+{
+  "goal": {
+    "text": "Give each person their own profile",
+    "id": "get-started-profiles",
+    "category": "getting-started",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Give each person a profile", "description": "A shared tablet can hold several profiles, each with its own scores, practices and settings." },
+      "es": { "title": "Un perfil para cada persona", "description": "Una tablet compartida puede tener varios perfiles, cada uno con sus partituras, prácticas y ajustes." }
+    }
+  },
+  "steps": [
+    { "selector": "[data-testid=\"profile-icon-btn\"]", "action": "click", "hold": 1600, "captions": { "en": "Graditone keeps a profile per person using the tablet.", "es": "Graditone guarda un perfil por cada persona que usa la tablet." } },
+    { "selector": "[data-testid=\"profile-panel\"]", "action": "waitFor", "hold": 2000, "captions": { "en": "Tap the profile icon in the toolbar to open Profiles.", "es": "Toca el icono de perfil en la barra para abrir Perfiles." } },
+    { "action": "hold", "hold": 2600, "captions": { "en": "Switch between profiles, rename them, or delete the ones you no longer need.", "es": "Cambia de perfil, renómbralos o elimina los que ya no necesites." } },
+    { "selector": "[data-testid=\"profile-panel-name-input\"]", "action": "waitFor", "hold": 2400, "captions": { "en": "Type another name to give someone their own scores, practices and settings.", "es": "Escribe otro nombre para dar a alguien sus propias partituras, prácticas y ajustes." } }
+  ],
+  "expect": { "unresolved": 0 }
+}
