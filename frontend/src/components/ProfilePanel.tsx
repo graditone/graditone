@@ -148,6 +148,7 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
         <div className="profile-panel-create">
           <input
             data-testid="profile-panel-name-input"
+            aria-label="New profile name"
             className="profile-panel-input"
             value={newName}
             onChange={e => { setNewName(e.target.value); setCreateError(null); }}

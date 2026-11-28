@@ -103,3 +103,24 @@ test('every curated landing theme is a tab with a stable testid', () => {
     assert.deepEqual(theme.selectorHints, [`[data-testid="${theme.testid}"]`]);
   }
 });
+
+test('an attribute after an arrow function is still read (a tag does not end at =>)', () => {
+  // Regression: the old tag pattern ended at the first `>`, so everything after an
+  // `onClick={() => …}` was invisible — both the testid and the accessible name
+  // Feature 102 relies on as the secondary handle.
+  const jsx = [
+    '<button',
+    '  className="import-btn"',
+    '  data-testid="import-btn"',
+    '  onClick={() => inputRef.current?.click()}',
+    '  aria-label="Import plugin"',
+    '>',
+    '  Import',
+    '</button>',
+  ].join('\n');
+
+  const entry = parseElements(jsx, 'plugins', {}).find((e) => e.testid === 'import-btn');
+  assert.ok(entry, 'the testid is read');
+  assert.equal(entry?.role, 'button', 'its role is read');
+  assert.equal(entry?.name, 'Import plugin', 'and the name written after the arrow function');
+});
