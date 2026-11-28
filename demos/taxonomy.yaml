@@ -105,22 +105,22 @@ capabilities:
     category: B
     description: 'Transport: play / pause / stop and elapsed time'
     deferred: false
-    demos: [play-transport-controls]
+    demos: []
   - code: B-3
     category: B
     description: Current-note highlight and auto-scroll
     deferred: false
-    demos: [play-note-highlight]
+    demos: []
   - code: B-4
     category: B
     description: 'Tempo control: slider, ± steps, tap vs hold, snap to score tempo'
     deferred: false
-    demos: [play-a-score-tempo, play-score-slow-down]
+    demos: [play-a-score-tempo]
   - code: B-5
     category: B
     description: 'Phrases: show, step through, reproduce a phrase'
     deferred: false
-    demos: [play-score-third-phrase, play-score-tenth-phrase]
+    demos: [play-score-third-phrase]
   - code: B-6
     category: B
     description: 'Seek: tap a note, or tap the score to toggle playback'
@@ -140,7 +140,7 @@ capabilities:
     category: B
     description: Jump to a measure and repeat navigation
     deferred: false
-    demos: [play-third-score-tenth-measure]
+    demos: []
   - code: B-10
     category: B
     description: 'Display settings: dark mode for the score'
@@ -155,7 +155,7 @@ capabilities:
     category: B
     description: Score-defined tempo and dynamic volume
     deferred: false
-    demos: [play-score-defined-tempo]
+    demos: []
 
   # ---- C Train -------------------------------------------------------------
   - code: C-1
