@@ -1,0 +1,41 @@
+# Tempo y metrónomo en Practicar
+# Demo: practice-tempo-metronome · category practice · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: practice-tempo-metronome
+title: Tempo y metrónomo en Practicar
+description: "Practica a tu tempo y con metrónomo: toca el indicador para armarlo y esperará tu primera nota antes de arrancar."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-practice-view-plugin"]'
+    caption: Abre Practicar y carga una pieza.
+    hold: 1500
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
+    caption: Arabesque de Burgmüller.
+    hold: 2200
+  - action: waitFor
+    selector: '[data-testid="practice-toolbar"]'
+    caption: Practicar lleva el mismo control de tempo que Reproducir.
+    hold: 1400
+  - action: click
+    selector: '[data-testid="tempo-plus"]'
+    caption: Sube el tempo poco a poco, o bájalo mucho para aprender un pasaje.
+    hold: 2400
+  - action: click
+    selector: '[data-testid="tempo-display"]'
+    caption: "Toca el indicador para armar el metrónomo: espera tu primera nota y arranca contigo."
+    hold: 2800
+  - action: click
+    selector: '[data-testid="metronome-subdivision"]'
+    caption: "Elige una subdivisión: negras, corcheas y más."
+    hold: 2600
+  - action: hold
+    caption: Con el metrónomo activo, una sesión puntuada puede exigir el pulso como tempo estricto.
+    hold: 2200
+audience: first-time user

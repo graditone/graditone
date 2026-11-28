@@ -1,0 +1,32 @@
+# Practica una partitura nota a nota
+# Demo: practice-score-step · category practice · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: practice-score-step
+title: Practica una partitura nota a nota
+description: Carga una partitura en Practicar, pulsa Empezar práctica y toca la nota resaltada para avanzar, con un teclado MIDI o el micrófono.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-practice-view-plugin"]'
+    caption: "Practicar es el tercer modo: avanza por la partitura, nota a nota."
+    hold: 1600
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
+    caption: "Elige una partitura: su barra de práctica se abre con ella."
+    hold: 2400
+  - action: waitFor
+    selector: '[data-testid="practice-toolbar"]'
+    caption: La barra contiene los controles de práctica.
+  - action: waitFor
+    selector: '[data-testid="practice-toggle"]'
+    caption: Pulsa Empezar práctica y se resalta la primera nota objetivo.
+    hold: 2800
+  - action: hold
+    caption: Toca esa nota en un teclado MIDI —o con el micrófono— y la sesión avanza a la siguiente.
+    hold: 3000
+audience: first-time user

@@ -219,7 +219,7 @@ capabilities:
     category: D
     description: 'Score step practice: play the highlighted note to advance'
     deferred: false
-    demos: []
+    demos: [practice-score-step]
   - code: D-2
     category: D
     description: Free practice without a score
@@ -229,7 +229,7 @@ capabilities:
     category: D
     description: Metronome, including the armed / deferred start
     deferred: false
-    demos: []
+    demos: [practice-tempo-metronome]
   - code: D-4
     category: D
     description: Strict tempo mode (badge, ±ms flash, three-miss stop, tempo banner)
@@ -274,7 +274,7 @@ capabilities:
     category: D
     description: Tempo control inside practice
     deferred: false
-    demos: []
+    demos: [practice-tempo-metronome]
 
   # ---- E Score Library -----------------------------------------------------
   - code: E-1

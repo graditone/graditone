@@ -78,4 +78,32 @@ test.describe('Feature 076: Practice View Plugin E2E', () => {
     await expect(practiceBtn).toBeVisible();
     await expect(practiceBtn).toBeDisabled();
   });
+
+  // ─── Feature 105: the toolbar's stable handles ────────────────────────────
+  //
+  // A demo file needs one selector that works in both languages, so the catalog
+  // targets `data-testid`, never a localized name. These pin the handles — and
+  // `demos/src/catalog/build.ts` reads the literals below out of this file.
+
+  test('Feature 105: the practice toolbar exposes stable handles', async ({ page }) => {
+    await page.getByTestId(PRACTICE_LAUNCH_TESTID).click();
+    await page.getByRole('button', { name: /Arabesque/ }).click();
+
+    const toolbar = page.getByTestId('practice-toolbar');
+    await expect(toolbar).toBeVisible({ timeout: 15_000 });
+    await expect(toolbar).toHaveRole('toolbar');
+
+    await expect(page.getByTestId('practice-toggle')).toBeVisible();
+    await expect(page.getByTestId('practice-back')).toBeVisible();
+    await expect(page.getByTestId('practice-elapsed')).toBeVisible();
+    await expect(page.getByTestId('practice-play')).toBeVisible();
+    await expect(page.getByTestId('practice-stop')).toBeVisible();
+
+    // The tempo and metronome controls are the shared widget, so their handles are
+    // the same ones the Play Score toolbar exposes.
+    await expect(page.getByTestId('tempo-display')).toBeVisible();
+    await expect(page.getByTestId('tempo-plus')).toBeVisible();
+    await expect(page.getByTestId('tempo-minus')).toBeVisible();
+    await expect(page.getByTestId('metronome-subdivision')).toBeVisible();
+  });
 });

@@ -24,6 +24,11 @@ export const DEMO_FILES: { file: string; screen: string }[] = [
   { file: 'frontend/src/components/plugins/ScoreSelectorPlugin.tsx', screen: 'score-selector' },
   { file: 'frontend/src/components/plugins/ScoreRendererPlugin.tsx', screen: 'play-score' },
   { file: 'frontend/plugins/play-score/playbackToolbar.tsx', screen: 'play-score' },
+  { file: 'frontend/plugins/practice-view-plugin/practiceToolbar.tsx', screen: 'practice' },
+  { file: 'frontend/plugins/practice-view-plugin/PracticeViewPlugin.tsx', screen: 'practice' },
+  { file: 'frontend/plugins/practice-view-plugin/ResultsOverlay.tsx', screen: 'practice-results' },
+  { file: 'frontend/plugins/practice-view-plugin/PracticeTimingDetails.tsx', screen: 'practice-results' },
+  { file: 'frontend/plugins/practice-view-plugin/TimingFeedbackOverlay.tsx', screen: 'practice' },
 ];
 
 /**
@@ -59,6 +64,17 @@ export const ALIASES: Record<string, string[]> = {
     'practice plugin',
   ],
   'landing-themes': ['themes', 'design variants', 'theme switcher', 'theme strip'],
+  'practice-toggle': ['start practice', 'practice this score', 'begin practice', 'practice mode'],
+  'practice-elapsed': ['practice elapsed', 'practice timer'],
+  'practice-midi-badge': ['midi badge', 'midi connected', 'midi device'],
+  'practice-results': ['practice results', 'results overlay', 'see the results'],
+  'practice-results-repractice': ['repractice', 'practice it again'],
+  'practice-results-save': ['save the practice', 'save this practice'],
+  'practice-results-session': ['back to the session', 'return to the session'],
+  'practice-results-replay': ['replay the performance'],
+  'timing-feedback': ['timing feedback', 'timing deviation'],
+  'practice-note-table': ['per note table', 'note table', 'per note results'],
+  'strict-tempo-indicator': ['strict tempo', 'strict tempo badge'],
 };
 
 const TAG_RE = /<([A-Za-z][\w.]*)((?:[^<>"']|"[^"]*"|'[^']*'|`[^`]*`)*?)\/?>/gs;

@@ -50,12 +50,12 @@ export function PracticeTimingDetails({ results }: PracticeTimingDetailsProps) {
   return (
     <>
       {/* Collapsible per-note details */}
-      <details className="practice-results__details">
+      <details className="practice-results__details" data-testid="practice-timing-details">
         <summary className="practice-results__details-summary">
           {t('train.results.details')}
         </summary>
         <div className="practice-results__table-wrapper">
-          <table className="practice-results__table" aria-label="Per-note results">
+          <table className="practice-results__table" aria-label="Per-note results" data-testid="practice-note-table">
             <thead>
               <tr>
                 <th>#</th>
