@@ -13,6 +13,9 @@
     "demo:list": "node src/run.ts --list",
     "catalog:build": "node src/tools/build-index.ts",
     "catalog:find": "node src/tools/find-element.ts",
+    "catalog:check": "node src/tools/check-flows.ts",
+    "coverage:report": "node src/tools/coverage.ts",
+    "flows:list": "node src/tools/list-flows.ts",
     "flow:author": "node src/tools/author-flow.ts",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"

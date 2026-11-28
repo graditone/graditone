@@ -5,9 +5,9 @@
  * and never starts a capture — the agent supplies the ordering and presentation.
  */
 import { describeCandidate, lookup } from '../catalog/lookup.ts';
-import { assembleFlow } from './flow.ts';
+import { assembleVariants } from './flow.ts';
 import { buildReport } from './report.ts';
-import type { Goal, StepInput } from './flow.ts';
+import type { Goal, Locale, StepInput } from './flow.ts';
 import type { Catalog } from '../catalog/schema.ts';
 import type { Flow } from '../types.ts';
 import type { GenerationReport, UnresolvedRef } from './report.ts';
@@ -16,7 +16,10 @@ export interface PlanStep {
   phrase?: string;
   selector?: string;
   action: StepInput['action'];
+  /** A single-language caption; prefer `captions` for a bilingual demo. */
   caption?: string;
+  /** The caption per language (FR-023). */
+  captions?: StepInput['captions'];
   hold?: number;
   pressMs?: number;
   waitForContent?: { script: string; timeout?: number };
@@ -30,7 +33,14 @@ export interface Plan {
 }
 
 export interface AuthorResult {
-  flow: Flow;
+  /** The demo id, shared by the variants (L3). */
+  id: string;
+  /** The category `dir` to write into; empty when the plan names none. */
+  category: string;
+  /** The languages emitted, in order. */
+  locales: Locale[];
+  /** One flow per language. */
+  flows: Flow[];
   report: GenerationReport;
 }
 
@@ -73,6 +83,7 @@ export function authorFromPlan(
     const step: StepInput = { phrase: s.phrase ?? selector ?? s.action, action: s.action };
     if (selector) step.selector = selector;
     if (s.caption !== undefined) step.caption = s.caption;
+    if (s.captions !== undefined) step.captions = s.captions;
     if (s.hold !== undefined) step.hold = s.hold;
     if (s.pressMs !== undefined) step.pressMs = s.pressMs;
     if (s.waitForContent) step.waitForContent = s.waitForContent;
@@ -80,14 +91,14 @@ export function authorFromPlan(
     resolved.push({ step: s.phrase ?? selector ?? s.action, target: selector ?? '(script)' });
   }
 
-  const flow = assembleFlow(plan.goal, steps, existingIds);
+  const assembled = assembleVariants(plan.goal, steps, existingIds);
   const report = buildReport({
-    flowId: flow.id,
+    flowId: assembled.id,
     elapsedMs: Date.now() - startedAt,
     lookupMs,
-    stepsProduced: flow.steps.length,
+    stepsProduced: assembled.flows[0]?.steps.length ?? 0,
     resolved,
     unresolved,
   });
-  return { flow, report };
+  return { ...assembled, report };
 }

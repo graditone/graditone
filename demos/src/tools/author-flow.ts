@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 /**
- * Author a flow from a plan: `npm run flow:author -- <plan.json>`.
+ * Author a demo from a plan: `npm run flow:author -- <plan.json>`.
  *
- * Resolves each step's phrase against the derived index, assembles the Flow,
- * writes `demos/flows/<id>.yaml`, and prints the Generation Report. It never
- * starts a capture (research D7, FR-004). See `demos/src/generate/author.ts`.
+ * Resolves each step's phrase against the derived index, writes **both** language
+ * variants of the demo into its category directory
+ * (`demos/flows/<category>/<id>.en.yaml` and `<id>.es.yaml`), and prints the
+ * Generation Report. It never starts a capture (FR-013). See
+ * `demos/src/generate/author.ts` and specs/103-demos-feature-catalog/contracts/cli.md.
  */
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
 import { authorFromPlan } from '../generate/author.ts';
 import { slug } from '../generate/flow.ts';
 import { formatReport } from '../generate/report.ts';
+import { discoverFlows } from '../flows.ts';
 import type { Plan } from '../generate/author.ts';
 import type { Catalog } from '../catalog/schema.ts';
 
@@ -22,14 +25,10 @@ const REPO = path.resolve(DEMOS, '..');
 const FLOWS_DIR = path.join(DEMOS, 'flows');
 const INDEX = path.join(DEMOS, 'catalog', 'elements.json');
 
+/** Every demo id already on disk, so a new plan cannot collide with one. */
 async function existingFlowIds(): Promise<string[]> {
-  const files = (await readdir(FLOWS_DIR)).filter((f) => /\.ya?ml$/.test(f));
-  const ids: string[] = [];
-  for (const f of files) {
-    const m = (await readFile(path.join(FLOWS_DIR, f), 'utf8')).match(/^id:\s*(.+)$/m);
-    if (m) ids.push(m[1].trim());
-  }
-  return ids;
+  const ids = new Set((await discoverFlows(FLOWS_DIR)).map((f) => f.id));
+  return [...ids].sort();
 }
 
 async function main(): Promise<void> {
@@ -43,20 +42,39 @@ async function main(): Promise<void> {
   const catalog = JSON.parse(await readFile(INDEX, 'utf8')) as Catalog;
   const plan = JSON.parse(await readFile(planPath, 'utf8')) as Plan;
 
-  const { flow, report } = authorFromPlan(
+  const result = authorFromPlan(
     catalog,
     plan,
-    // Re-authoring a plan may replace its own flow, but never another one.
+    // Re-authoring a plan may replace its own demo, but never another one.
     (await existingFlowIds()).filter((id) => id !== (plan.goal.id ? slug(plan.goal.id) : null)),
     started,
   );
 
-  const out = path.join(FLOWS_DIR, `${flow.id}.yaml`);
-  await writeFile(out, stringify(flow, { lineWidth: 0 }), 'utf8');
-  console.log(`✓ wrote ${path.relative(REPO, out)}`);
-  console.log(formatReport(report));
-  if (report.unresolved.length) {
-    console.error(`\n${report.unresolved.length} unresolved step(s) — the flow has a gap to close.`);
+  if (!result.category) {
+    console.error(
+      'the plan\'s goal needs a `category` (a taxonomy dir such as `play`) before a demo can be written.',
+    );
+    process.exit(2);
+  }
+
+  const dir = path.join(FLOWS_DIR, result.category);
+  await mkdir(dir, { recursive: true });
+
+  for (let i = 0; i < result.flows.length; i += 1) {
+    const lang = result.locales[i];
+    const out = path.join(dir, `${result.id}.${lang}.yaml`);
+    const header =
+      `# ${result.flows[i].title}\n` +
+      `# Demo: ${result.id} · category ${result.category} · language ${lang}\n` +
+      '# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.\n';
+    await writeFile(out, header + stringify(result.flows[i], { lineWidth: 0 }), 'utf8');
+    console.log(`✓ wrote ${path.relative(REPO, out)}`);
+  }
+
+  console.log(formatReport(result.report));
+  if (result.report.unresolved.length) {
+    console.error(`\n${result.report.unresolved.length} unresolved step(s) — the demo has a gap to close.`);
+    process.exitCode = 1;
   }
 }
 

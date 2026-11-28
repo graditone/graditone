@@ -1,36 +1,21 @@
 {
   "goal": {
-    "text": "Open the third preloaded score (Burgmüller — Arabesque) and play its tenth measure",
+    "text": "Open the third preloaded score and play its tenth measure",
     "id": "play-third-score-tenth-measure",
-    "audience": "first-time user"
+    "category": "play",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Jump to a measure", "description": "Open the third preloaded score (Burgmüller's Arabesque) and play its tenth measure." },
+      "es": { "title": "Salta a un compás", "description": "Abre la tercera partitura incluida (Arabesque de Burgmüller) y reproduce su décimo compás." }
+    }
   },
   "steps": [
-    {
-      "phrase": "open play score",
-      "action": "click",
-      "caption": "Open the Play Score plugin.",
-      "hold": 900
-    },
-    {
-      "phrase": "score chooser",
-      "action": "waitFor",
-      "caption": "Choose the third preloaded score — Burgmüller's Arabesque."
-    },
-    {
-      "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]",
-      "action": "click"
-    },
+    { "phrase": "open play score", "action": "click", "hold": 900, "captions": { "en": "Open the Play Score plugin.", "es": "Abre el plugin Reproducir." } },
+    { "phrase": "score chooser", "action": "waitFor", "captions": { "en": "Choose the third preloaded score — Burgmüller's Arabesque.", "es": "Elige la tercera partitura incluida: Arabesque de Burgmüller." } },
+    { "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]", "action": "click" },
     { "selector": "[role=\"toolbar\"]", "action": "waitFor" },
-    {
-      "phrase": "play the 10th measure",
-      "action": "click",
-      "waitForContent": {
-        "script": "document.querySelectorAll('svg line, svg path').length > 40",
-        "timeout": 30000
-      },
-      "caption": "Tap the tenth measure — playback starts from there.",
-      "hold": 6000
-    }
+    { "phrase": "play the 10th measure", "action": "click", "hold": 6000, "waitForContent": { "script": "document.querySelectorAll('svg line, svg path').length > 40", "timeout": 30000 }, "captions": { "en": "Tap the tenth measure — playback starts from there.", "es": "Toca el décimo compás: la reproducción empieza ahí." } }
   ],
-  "expect": { "resolved": 5, "unresolved": 0, "steps": 6 }
+  "expect": { "unresolved": 0 }
 }

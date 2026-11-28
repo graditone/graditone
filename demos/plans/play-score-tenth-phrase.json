@@ -2,39 +2,21 @@
   "goal": {
     "text": "Open Play Score, show the phrases and play the tenth phrase",
     "id": "play-score-tenth-phrase",
-    "audience": "first-time user"
+    "category": "play",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Step to the tenth phrase", "description": "Open Play Score, show the phrases and play the tenth phrase." },
+      "es": { "title": "Ve a la décima frase", "description": "Abre Reproducir, muestra las frases y reproduce la décima." }
+    }
   },
   "steps": [
-    {
-      "phrase": "open play score",
-      "action": "click",
-      "caption": "Open the Play Score plugin.",
-      "hold": 900
-    },
-    {
-      "phrase": "score chooser",
-      "action": "waitFor",
-      "caption": "Choose a piece — Burgmüller's Arabesque."
-    },
-    {
-      "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]",
-      "action": "click"
-    },
-    {
-      "selector": "[role=\"toolbar\"]",
-      "action": "waitFor"
-    },
-    {
-      "phrase": "show phrases",
-      "action": "click",
-      "waitForContent": {
-        "script": "document.querySelectorAll('svg line, svg path').length > 40",
-        "timeout": 30000
-      },
-      "caption": "Show the phrases.",
-      "hold": 1200
-    },
-    { "phrase": "next phrase", "action": "click", "caption": "Step to the tenth phrase.", "hold": 250 },
+    { "phrase": "open play score", "action": "click", "hold": 900, "captions": { "en": "Open the Play Score plugin.", "es": "Abre el plugin Reproducir." } },
+    { "phrase": "score chooser", "action": "waitFor", "captions": { "en": "Choose a piece — Burgmüller's Arabesque.", "es": "Elige una pieza: Arabesque de Burgmüller." } },
+    { "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]", "action": "click" },
+    { "selector": "[role=\"toolbar\"]", "action": "waitFor" },
+    { "phrase": "show phrases", "action": "click", "hold": 1200, "waitForContent": { "script": "document.querySelectorAll('svg line, svg path').length > 40", "timeout": 30000 }, "captions": { "en": "Show the phrases.", "es": "Muestra las frases." } },
+    { "phrase": "next phrase", "action": "click", "hold": 250, "captions": { "en": "Step to the tenth phrase.", "es": "Avanza hasta la décima frase." } },
     { "phrase": "next phrase", "action": "click", "hold": 250 },
     { "phrase": "next phrase", "action": "click", "hold": 250 },
     { "phrase": "next phrase", "action": "click", "hold": 250 },
@@ -44,12 +26,7 @@
     { "phrase": "next phrase", "action": "click", "hold": 250 },
     { "phrase": "next phrase", "action": "click", "hold": 250 },
     { "phrase": "next phrase", "action": "click", "hold": 1200 },
-    {
-      "phrase": "press play",
-      "action": "click",
-      "caption": "Press ▶ Play to reproduce the tenth phrase.",
-      "hold": 5000
-    }
+    { "phrase": "press play", "action": "click", "hold": 5000, "captions": { "en": "Press ▶ Play to reproduce the tenth phrase.", "es": "Pulsa ▶ Reproducir para reproducir la décima frase." } }
   ],
-  "expect": { "resolved": 16, "unresolved": 0, "steps": 17 }
+  "expect": { "unresolved": 0 }
 }

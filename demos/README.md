@@ -25,14 +25,27 @@ npm ci
 # Let the runner start the app, or start it yourself:
 #   (cd ../frontend && PLAYWRIGHT_TEST=1 npm run dev -- --port 5174)
 
-node src/run.ts play-a-score      # one flow by id
-node src/run.ts --all             # every flow
-node src/run.ts --list            # list the catalogue
-node src/run.ts --handoff play-a-score   # capture + a plan for the DemoClip MCP
-DEMO_HEADFUL=1 node src/run.ts    # watch it happen in a real window
+node src/run.ts play-a-score              # one demo, English (the default)
+node src/run.ts play-a-score --lang es    # the Spanish variant
+node src/run.ts play-a-score --lang all   # both variants of the demo
+node src/run.ts --all                     # every demo, English
+node src/run.ts --list                    # the catalog, grouped by category
+node src/run.ts --handoff play-a-score    # capture + a plan for the DemoClip MCP
+DEMO_HEADFUL=1 node src/run.ts            # watch it happen in a real window
 DEMO_SKIP_DEMOCLIP=1 node src/run.ts play-a-score   # capture only
 DEMO_DEBUG=1 node src/run.ts play-a-score           # step + audio timings
+
+# The catalog itself — no video is produced by any of these:
+npm run flows:list                        # every demo, grouped by category
+npm run catalog:check                     # parity, branding, budget, ids, layout
+npm run coverage:report [--expect M1]     # the capability matrix and the milestones
 ```
+
+The catalog is **data**: `demos/taxonomy.yaml` (the features taxonomy and the
+traceability matrix) plus the flows under `demos/flows/<category>/<id>.<lang>.yaml`.
+Every demo ships **English and Spanish** and wears the **same** Graditone logo and
+annotation colour, so the whole set reads as one series. `npm run catalog:check`
+fails if either of those drifts.
 
 Outputs land in `demos/out/` (git-ignored): the muxed `<id>.webm`, the finished
 `<id>.mp4` from DemoClip, the **editable pair** in `out/edit/` (the same clip,
@@ -57,6 +70,12 @@ Agent sessions: load the **`graditone-demo-videos`** skill for the runbook and
 traps (selectors, the port collision, verification).
 
 ## Writing a flow
+
+A flow lives at `demos/flows/<category>/<id>.<lang>.yaml`: `<category>` is one of
+the taxonomy dirs (`getting-started`, `play`, `train`, `practice`, `library`,
+`more-views`), `<id>` is the demo's id, and `<lang>` is `en` or `es`. A demo's two
+variants share the id and differ **only** in their text (`title`, `description`,
+each step's `caption`).
 
 ```yaml
 id: play-a-score
@@ -102,20 +121,63 @@ is fast and records no video.
 cd demos
 npm run catalog:build                       # scan the app's annotations → catalog/elements.json
 npm run catalog:find -- "raise the tempo"   # resolve one phrase (exit 0) or flag it (exit 1)
-npm run flow:author -- ../plan.json         # goal + steps → flows/<id>.yaml + a generation report
+npm run flow:author -- plans/play-a-score-tempo.json
 ```
 
-`catalog/elements.json` is generated and git-ignored; rebuild it after the app's
-annotations change. See the **`graditone-demo-authoring`** skill for the full
-workflow — the plan format, the `--screen` filter, and how unresolved steps
-become gaps to close.
+`flow:author` writes **both** language variants of the demo into its category
+directory and prints a generation report (`Unresolved: 0` is the goal — an
+unresolved step is a gap to close, never a guessed selector). The plan is the
+single source: it carries the category, the languages, the per-language title and
+description, and each step's captions.
+
+```json
+{
+  "goal": {
+    "text": "Open Play Score, choose Für Elise and change the tempo",
+    "id": "play-a-score-tempo",
+    "category": "play",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Change the tempo", "description": "…" },
+      "es": { "title": "Cambia el tempo", "description": "…" }
+    }
+  },
+  "steps": [
+    { "phrase": "open play score", "action": "click", "hold": 1200,
+      "captions": { "en": "…", "es": "…" } }
+  ]
+}
+```
+
+Regenerate a flow rather than hand-editing it: re-running `flow:author` for the
+same plan replaces the demo's two files and leaves the rest of the catalog alone.
+Then `npm run catalog:check` and `npm run coverage:report` say whether the catalog
+still holds. `catalog/elements.json` is generated and git-ignored; rebuild it after
+the app's annotations change. See the **`graditone-demo-authoring`** skill for the
+full workflow — the `--screen` filter and how unresolved steps become gaps.
+
+### The catalog's own rules
+
+- **One demo, two files.** A demo counts toward a milestone only when both
+  `<id>.en.yaml` and `<id>.es.yaml` exist and are in parity.
+- **One brand.** `democlip.logo` and `democlip.annotationColour` are inherited
+  (Graditone, `#ff6c23`); a flow that overrides them fails `catalog:check`.
+- **Under a minute.** `hold`s plus the title card and a per-action allowance must
+  stay under `budget.maxClipMs` in `taxonomy.yaml`; `catalog:check` enforces it.
+- **Coverage is declared.** A capability in `taxonomy.yaml` lists the demos that
+  cover it; `coverage:report` reconciles that against the files and evaluates the
+  milestones.
 
 ## Pieces
 
 | File | What it is |
 |------|------------|
 | `src/types.ts` | the flow / capture / path types, and the page globals |
-| `src/run.ts` | CLI: pick flows, ensure the app is served, orchestrate |
+| `src/flows.ts` | catalog discovery: the `<category>/<id>.<lang>.yaml` layout and the artifact key |
+| `src/taxonomy.ts` | the taxonomy, the capability coverage matrix and the milestone gates |
+| `src/check.ts` | the per-flow invariants: parity, branding, the clip budget, ids |
+| `src/run.ts` | CLI: pick the variant to capture (`--lang`), serve the app, orchestrate |
 | `src/runner.ts` | the generic Playwright driver (no flow-specific code) |
 | `src/pageChrome.ts` | injected pointer + click ripple (captions are DemoClip annotations, not drawn here) |
 | `src/audioCapture.ts` | injects an AudioContext tap recorded with `MediaRecorder` |

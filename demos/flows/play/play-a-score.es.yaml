@@ -1,0 +1,40 @@
+# Reproduce una partitura
+# Demo: play-a-score · category play · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: play-a-score
+title: Reproduce una partitura
+description: Abre Reproducir, elige una pieza incluida y escúchala mientras se ilumina la nota actual.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: hold
+    caption: "Graditone se abre en su pantalla de inicio: Reproducir, Entrenar y Practicar."
+    hold: 1400
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Toca Reproducir para abrir el plugin.
+    hold: 800
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+  - action: click
+    selector: '[data-testid="score-selector-item-beethoven-fur-elise"]'
+    caption: "Elige una pieza incluida: Für Elise de Beethoven."
+    hold: 400
+  - action: waitFor
+    selector: '[role="toolbar"]'
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="play-score-play"]'
+    caption: Pulsa Reproducir para empezar la música.
+    hold: 3400
+  - action: hold
+    caption: "Sigue la música: la nota actual se ilumina y la página avanza."
+    hold: 14000
+  - action: click
+    selector: '[data-testid="play-score-stop"]'
+    caption: Pulsa Detener cuando termines.
+    hold: 1500
+audience: first-time user

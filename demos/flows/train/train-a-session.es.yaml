@@ -1,0 +1,27 @@
+# Empieza una sesión de entrenamiento
+# Demo: train-a-session · category train · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: train-a-session
+title: Empieza una sesión de entrenamiento
+description: Abre Entrenar, empieza una sesión y sigue las notas en el teclado en pantalla.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: waitForFunction
+    script: "!!document.querySelector('[data-testid=\"train-view\"]')"
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="plugin-launch-train-view"]'
+    caption: Abre el plugin Entrenar.
+    hold: 700
+  - action: waitForFunction
+    script: "!!document.querySelector('[data-testid=\"train-vkb\"], [data-testid=\"vkb-panel\"]')"
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="train-play-btn"]'
+    caption: Empieza una sesión de entrenamiento.
+  - action: hold
+    caption: "El teclado en pantalla está listo: sigue las notas."
+    hold: 2000
+audience: first-time user

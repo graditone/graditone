@@ -1,0 +1,20 @@
+{
+  "goal": {
+    "text": "Browse the scores that ship with Graditone",
+    "id": "library-preloaded-scores",
+    "category": "library",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Browse the bundled scores", "description": "Open the load dialog and browse the pieces that ship with Graditone." },
+      "es": { "title": "Explora las partituras incluidas", "description": "Abre el diálogo de carga y explora las piezas incluidas con Graditone." }
+    }
+  },
+  "steps": [
+    { "selector": "[data-testid=\"plugin-launch-play-score\"]", "action": "click", "hold": 1400, "captions": { "en": "Open the Play Score plugin to choose a piece.", "es": "Abre el plugin Reproducir para elegir una pieza." } },
+    { "selector": "[data-testid=\"score-selector-dialog\"]", "action": "waitFor", "captions": { "en": "The load dialog opens on the bundled scores.", "es": "El diálogo de carga se abre en las partituras incluidas." } },
+    { "action": "hold", "hold": 2600, "captions": { "en": "Six pieces ship with Graditone, ready to play.", "es": "Graditone incluye seis piezas listas para tocar." } },
+    { "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]", "action": "click", "hold": 1800, "captions": { "en": "Pick one and it loads into the player.", "es": "Elige una y se carga en el reproductor." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

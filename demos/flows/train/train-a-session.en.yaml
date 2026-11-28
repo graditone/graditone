@@ -1,6 +1,9 @@
+# Start a training session
+# Demo: train-a-session · category train · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
 id: train-a-session
-title: Open Train View, start a training session and wait for the on…
-description: Open Train View, start a training session and wait for the on-screen keyboard
+title: Start a training session
+description: Open Train View, start a training session and follow the notes on the on-screen keyboard.
 viewport:
   width: 1440
   height: 900

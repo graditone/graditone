@@ -1,0 +1,25 @@
+# Browse the bundled scores
+# Demo: library-preloaded-scores · category library · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: library-preloaded-scores
+title: Browse the bundled scores
+description: Open the load dialog and browse the pieces that ship with Graditone.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Open the Play Score plugin to choose a piece.
+    hold: 1400
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: The load dialog opens on the bundled scores.
+  - action: hold
+    caption: Six pieces ship with Graditone, ready to play.
+    hold: 2600
+  - action: click
+    selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
+    caption: Pick one and it loads into the player.
+    hold: 1800
+audience: first-time user

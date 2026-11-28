@@ -1,0 +1,32 @@
+# Toca con el teclado en pantalla
+# Demo: train-on-screen-keyboard · category train · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: train-on-screen-keyboard
+title: Toca con el teclado en pantalla
+description: Entrenar puede puntuar tu interpretación desde el teclado en pantalla, sin hardware.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: waitForFunction
+    script: "!!document.querySelector('[data-testid=\"train-view\"]')"
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="plugin-launch-train-view"]'
+    caption: Abre el plugin Entrenar.
+    hold: 900
+  - action: waitForFunction
+    script: "!!document.querySelector('[data-testid=\"train-vkb\"], [data-testid=\"vkb-panel\"]')"
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="train-play-btn"]'
+    caption: "Empieza una sesión: el ejercicio te espera."
+    hold: 1200
+  - action: click
+    selector: '[data-testid="vkb-key-60"]'
+    caption: Toca una nota en el teclado en pantalla para responder.
+    hold: 1800
+  - action: hold
+    caption: Entrenar puntúa cada nota que tocas.
+    hold: 1600
+audience: first-time user
