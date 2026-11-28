@@ -1,0 +1,25 @@
+# Switch the landing theme
+# Demo: get-started-themes · category getting-started · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: get-started-themes
+title: Switch the landing theme
+description: Graditone's landing screen ships ten warm themes; a theme deep link opens the strip and one tap switches the whole screen.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: goto
+    url: /#saffron
+    caption: Ten warm themes ship with Graditone — this is Saffron.
+    hold: 2500
+  - action: waitFor
+    selector: '[data-testid="landing-themes"]'
+    caption: The theme strip lists every design variant.
+  - action: click
+    selector: '[data-testid="landing-theme-rust"]'
+    caption: Tap another variant and the whole screen — headings, colours and notes — follows.
+    hold: 2600
+  - action: hold
+    caption: Every theme is contrast-checked, so the app stays readable.
+    hold: 2200
+audience: first-time user

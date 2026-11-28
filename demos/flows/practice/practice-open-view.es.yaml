@@ -1,0 +1,21 @@
+# Abre la vista Practicar
+# Demo: practice-open-view · category practice · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: practice-open-view
+title: Abre la vista Practicar
+description: "Practicar es el tercer modo: toca una partitura nota a nota, o practica libremente sobre el pentagrama."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-practice-view-plugin"]'
+    caption: Practicar es el tercer modo con el que se abre Graditone.
+    hold: 1800
+  - action: waitFor
+    selector: '[data-testid="practice-plugin-root"]'
+    caption: La vista de práctica espera tu primera nota.
+  - action: hold
+    caption: Conecta un teclado MIDI —o usa el micrófono— y cada nota que toques avanza la partitura.
+    hold: 2800
+audience: first-time user

@@ -21,6 +21,7 @@ export function PluginNavEntry({ plugin, isActive, onSelect }: PluginNavEntryPro
   return (
     <button
       className={`plugin-nav-entry${isActive ? ' plugin-nav-entry--active' : ''}`}
+      data-testid={`plugin-nav-${plugin.id}`}
       onClick={onSelect}
       aria-pressed={isActive}
       aria-label={t('nav.open_plugin_aria', { name: translatedName })}

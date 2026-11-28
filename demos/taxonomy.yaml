@@ -68,7 +68,7 @@ capabilities:
     category: A
     description: Ten warm landing themes, live switching, deep links
     deferred: false
-    demos: []
+    demos: [get-started-themes]
   - code: A-3
     category: A
     description: Install as an app and use it offline
@@ -224,7 +224,7 @@ capabilities:
     category: D
     description: Free practice without a score
     deferred: false
-    demos: []
+    demos: [practice-open-view]
   - code: D-3
     category: D
     description: Metronome, including the armed / deferred start
@@ -318,7 +318,7 @@ capabilities:
     category: F
     description: 'Guide: the built-in documentation view'
     deferred: false
-    demos: []
+    demos: [view-guide]
   - code: F-2
     category: F
     description: 'Virtual Keyboard: play, staff render, octave shift'

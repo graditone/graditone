@@ -1,0 +1,20 @@
+{
+  "goal": {
+    "text": "Switch the landing theme and watch the whole screen follow",
+    "id": "get-started-themes",
+    "category": "getting-started",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Switch the landing theme", "description": "Graditone's landing screen ships ten warm themes; a theme deep link opens the strip and one tap switches the whole screen." },
+      "es": { "title": "Cambia el tema de inicio", "description": "La pantalla de inicio de Graditone trae diez temas cálidos; un enlace de tema abre la tira y un toque cambia toda la pantalla." }
+    }
+  },
+  "steps": [
+    { "url": "/#saffron", "action": "goto", "hold": 2500, "captions": { "en": "Ten warm themes ship with Graditone — this is Saffron.", "es": "Graditone incluye diez temas cálidos: este es Saffron." } },
+    { "selector": "[data-testid=\"landing-themes\"]", "action": "waitFor", "captions": { "en": "The theme strip lists every design variant.", "es": "La tira de temas lista todas las variantes de diseño." } },
+    { "selector": "[data-testid=\"landing-theme-rust\"]", "action": "click", "hold": 2600, "captions": { "en": "Tap another variant and the whole screen — headings, colours and notes — follows.", "es": "Toca otra variante y toda la pantalla —títulos, colores y notas— la sigue." } },
+    { "action": "hold", "hold": 2200, "captions": { "en": "Every theme is contrast-checked, so the app stays readable.", "es": "Todos los temas están verificados en contraste, así que la app sigue siendo legible." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

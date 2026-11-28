@@ -114,11 +114,32 @@ const CHECKS: FileCheck[] = [
       { label: "Stop keeps its i18n name (t('play_score.toolbar.stop_aria'))", pattern: /aria-label=\{t\('play_score\.toolbar\.stop_aria'\)\}/ },
     ],
   },
+  {
+    file: 'src/components/DesignNavbar.tsx',
+    requirements: [
+      { label: 'the theme strip keeps data-testid="landing-themes"', pattern: /data-testid="landing-themes"/ },
+      { label: 'the theme strip keeps role="tablist"', pattern: /role="tablist"/ },
+      { label: 'each theme tab keeps data-testid={`landing-theme-${theme.id}`}', pattern: /data-testid=\{`landing-theme-\$\{theme\.id\}`\}/ },
+      { label: 'each theme tab keeps role="tab"', pattern: /role="tab"/ },
+      { label: 'each theme tab keeps aria-label={theme.name}', pattern: /aria-label=\{theme\.name\}/ },
+    ],
+  },
+  {
+    file: 'src/components/plugins/PluginNavEntry.tsx',
+    requirements: [
+      { label: 'each nav entry keeps data-testid={`plugin-nav-${plugin.id}`}', pattern: /data-testid=\{`plugin-nav-\$\{plugin\.id\}`\}/ },
+      {
+        label: "each nav entry keeps an i18n accessible name (t('nav.open_plugin_aria'))",
+        pattern: /aria-label=\{t\('nav\.open_plugin_aria'/,
+      },
+    ],
+  },
 ];
 
 /** i18n keys the accessible names bind to; they must exist in both locales. */
 const REQUIRED_I18N_KEYS: string[] = [
   'plugin.name.play-score',
+  'nav.open_plugin_aria',
   'score_selector.title',
   'play_score.toolbar.play_aria',
   'play_score.toolbar.stop_aria',

@@ -1,0 +1,21 @@
+# Read the built-in Guide
+# Demo: view-guide · category more-views · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: view-guide
+title: Read the built-in Guide
+description: "The Guide is a built-in plugin: one scrollable page covering every Graditone feature, offline."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-nav-guide"]'
+    caption: The Guide opens from the plugin bar, like any other view.
+    hold: 1800
+  - action: hold
+    caption: It covers playing a score, practice, train, and loading your own MusicXML.
+    hold: 2800
+  - action: hold
+    caption: It is fully static, so it works with no connection at all.
+    hold: 2000
+audience: first-time user

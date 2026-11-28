@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseElements, parseReferences, mergeEntries, DEMO_FILES } from './build.ts';
+import { parseElements, parseReferences, mergeEntries, dynamicEntries, DEMO_FILES, THEME_IDS } from './build.ts';
 import { sortEntries, makeEntryId, isUsable } from './schema.ts';
 
 const I18N = {
@@ -80,4 +80,26 @@ test('makeEntryId and isUsable', () => {
 test('DEMO_FILES covers the annotated surfaces', () => {
   assert.ok(DEMO_FILES.some((f) => f.file.endsWith('LandingScreen.tsx')));
   assert.ok(DEMO_FILES.some((f) => f.file.endsWith('playbackToolbar.tsx')));
+});
+
+test('a dynamic family member referenced elsewhere is merged, not duplicated', () => {
+  // Regression (feature 104): appending dynamicEntries() after mergeEntries() left
+  // two entries with the same testid, so the lookup refused the phrase as
+  // ambiguous. A curated member must merge like any other entry.
+  const referenced = parseReferences('await page.getByTestId("landing-theme-rust").click()', 'e2e', 'e2e');
+  const entries = mergeEntries([...referenced, ...dynamicEntries()]);
+  const rust = entries.filter((e) => e.testid === 'landing-theme-rust');
+  assert.equal(rust.length, 1, 'one entry per testid');
+  assert.equal(rust[0].source, 'annotation', 'the curated annotation wins over the e2e reference');
+  assert.equal(rust[0].name, 'Rust', 'and keeps its accessible name');
+});
+
+test('every curated landing theme is a tab with a stable testid', () => {
+  const themes = dynamicEntries().filter((e) => e.screen === 'landing-themes');
+  assert.equal(themes.length, THEME_IDS.length, 'one entry per theme');
+  for (const theme of themes) {
+    assert.equal(theme.role, 'tab');
+    assert.match(theme.testid ?? '', /^landing-theme-/);
+    assert.deepEqual(theme.selectorHints, [`[data-testid="${theme.testid}"]`]);
+  }
 });

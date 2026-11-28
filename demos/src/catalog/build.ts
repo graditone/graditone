@@ -18,7 +18,9 @@ export type I18n = Record<string, string>;
 /** Components that hold demo-relevant controls (annotation-contract.md §2). */
 export const DEMO_FILES: { file: string; screen: string }[] = [
   { file: 'frontend/src/components/LandingScreen.tsx', screen: 'landing' },
+  { file: 'frontend/src/components/DesignNavbar.tsx', screen: 'landing-themes' },
   { file: 'frontend/src/components/TempoMetronomeControl.tsx', screen: 'tempo' },
+  { file: 'frontend/src/components/plugins/PluginNavEntry.tsx', screen: 'nav' },
   { file: 'frontend/src/components/plugins/ScoreSelectorPlugin.tsx', screen: 'score-selector' },
   { file: 'frontend/src/components/plugins/ScoreRendererPlugin.tsx', screen: 'play-score' },
   { file: 'frontend/plugins/play-score/playbackToolbar.tsx', screen: 'play-score' },
@@ -40,6 +42,22 @@ export const ALIASES: Record<string, string[]> = {
   'score-phrases-next': ['next phrase', 'go to next phrase', 'next'],
   'score-phrases-prev': ['previous phrase', 'go to previous phrase', 'prev'],
   'score-selector-dialog': ['score chooser', 'select a score', 'score list', 'choose a piece'],
+  'plugin-nav-guide': ['guide', 'docs', 'documentation', 'open guide', 'open the guide', 'help'],
+  'plugin-nav-virtual-keyboard': [
+    'virtual keyboard',
+    'keyboard',
+    'on-screen keyboard',
+    'open keyboard',
+    'open the virtual keyboard',
+  ],
+  'plugin-launch-practice-view-plugin': [
+    'practice',
+    'open practice',
+    'practice view',
+    'practice mode',
+    'practice plugin',
+  ],
+  'landing-themes': ['themes', 'design variants', 'theme switcher', 'theme strip'],
 };
 
 const TAG_RE = /<([A-Za-z][\w.]*)((?:[^<>"']|"[^"]*"|'[^']*'|`[^`]*`)*?)\/?>/gs;
@@ -161,7 +179,44 @@ export function dynamicEntries(): CatalogEntry[] {
       selectorTemplate: '[data-measure="<n>"]',
       aliases: ['measure', 'bar'],
     },
+    ...themeEntries(),
   ];
+}
+
+/**
+ * The landing theme ids, from `frontend/src/themes/landing-themes.ts`. The theme
+ * strip's tabs carry a template testid (`landing-theme-${theme.id}`), which the
+ * static scan cannot read, so the family is enumerated here — the same reason the
+ * measures are templated above. `frontend/scripts/check-demo-annotations.ts` pins
+ * the template on the component side, and `e2e/annotation-coverage.spec.ts` checks
+ * two of the tabs at run time.
+ */
+export const THEME_IDS = [
+  'ember',
+  'saffron',
+  'sienna',
+  'terracotta',
+  'paprika',
+  'honey',
+  'coral',
+  'marigold',
+  'blush',
+  'rust',
+] as const;
+
+const capitalise = (id: string): string => id.charAt(0).toUpperCase() + id.slice(1);
+
+function themeEntries(): CatalogEntry[] {
+  return THEME_IDS.map((theme) => ({
+    id: `landing-theme-${theme}`,
+    role: 'tab',
+    name: capitalise(theme),
+    testid: `landing-theme-${theme}`,
+    screen: 'landing-themes',
+    source: 'annotation' as const,
+    selectorHints: [`[data-testid="landing-theme-${theme}"]`],
+    aliases: [`${theme} theme`, `theme ${theme}`],
+  }));
 }
 
 /** Merge entries by identity, preferring the higher-ranked source's fields. */
@@ -253,8 +308,11 @@ export async function buildCatalog(options: BuildOptions): Promise<Catalog> {
     collected.push(...parseReferences(await readFile(discovered.path, 'utf8'), screen, 'e2e'));
   }
 
-  const entries = mergeEntries(collected);
-  entries.push(...dynamicEntries());
+  // The dynamic families are merged with the scanned entries, not appended after
+  // the merge: a curated member (a theme tab, a templated measure) that is also
+  // referenced by an e2e spec would otherwise become a second entry with the same
+  // testid, and the lookup would refuse it as ambiguous.
+  const entries = mergeEntries([...collected, ...dynamicEntries()]);
   if (entries.length === 0) {
     throw new Error(
       'No demo-relevant controls could be read.\n' +

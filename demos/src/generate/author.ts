@@ -15,6 +15,8 @@ import type { GenerationReport, UnresolvedRef } from './report.ts';
 export interface PlanStep {
   phrase?: string;
   selector?: string;
+  /** A URL, for a `goto` step (a deep link, for example `/#saffron`). */
+  url?: string;
   action: StepInput['action'];
   /** A single-language caption; prefer `captions` for a bilingual demo. */
   caption?: string;
@@ -82,6 +84,7 @@ export function authorFromPlan(
 
     const step: StepInput = { phrase: s.phrase ?? selector ?? s.action, action: s.action };
     if (selector) step.selector = selector;
+    if (s.url !== undefined) step.url = s.url;
     if (s.caption !== undefined) step.caption = s.caption;
     if (s.captions !== undefined) step.captions = s.captions;
     if (s.hold !== undefined) step.hold = s.hold;

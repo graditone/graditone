@@ -1,0 +1,21 @@
+# Open the Practice view
+# Demo: practice-open-view · category practice · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: practice-open-view
+title: Open the Practice view
+description: "Practice is the third mode: play a loaded score note by note, or practise freely on the staff."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-practice-view-plugin"]'
+    caption: Practice is the third mode Graditone opens with.
+    hold: 1800
+  - action: waitFor
+    selector: '[data-testid="practice-plugin-root"]'
+    caption: The practice view waits for your first note.
+  - action: hold
+    caption: Connect a MIDI keyboard — or use the microphone — and each note you play advances the score.
+    hold: 2800
+audience: first-time user

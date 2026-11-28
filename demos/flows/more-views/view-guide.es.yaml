@@ -1,0 +1,21 @@
+# Lee la Guía integrada
+# Demo: view-guide · category more-views · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: view-guide
+title: Lee la Guía integrada
+description: "La Guía es un plugin integrado: una página con desplazamiento que cubre todas las funciones, sin conexión."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-nav-guide"]'
+    caption: La Guía se abre desde la barra de plugins, como cualquier otra vista.
+    hold: 1800
+  - action: hold
+    caption: Cubre reproducir una partitura, practicar, entrenar y cargar tu propio MusicXML.
+    hold: 2800
+  - action: hold
+    caption: Es totalmente estática, así que funciona sin ninguna conexión.
+    hold: 2000
+audience: first-time user
