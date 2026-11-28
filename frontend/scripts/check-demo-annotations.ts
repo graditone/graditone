@@ -343,6 +343,91 @@ for (const localeFile of LOCALES) {
   }
 }
 
+// ── Every listed control must be more than a data-testid ─────────────────────
+
+/**
+ * The annotation contract (annotation-contract.md §2) asks for a correct role, a
+ * non-empty accessible name **and** a stable `data-testid`. A testid on its own
+ * makes the catalog work and tells a screen reader nothing, so the controls below —
+ * including the ones whose name the index cannot read, because it is templated or
+ * built at run time — are checked for a real annotation on the element itself.
+ */
+interface NamedControl {
+  file: string;
+  /** A distinctive fragment identifying the element's tag. */
+  needle: string;
+  label: string;
+}
+
+/** Tags whose accessible name comes from their content or their native semantics. */
+const NAME_BEARING_TAGS = ['button', 'a', 'summary', 'details', 'input', 'select', 'textarea', 'table'];
+
+const NAMED_CONTROLS: NamedControl[] = [
+  { file: 'src/components/LandingScreen.tsx', needle: 'plugin-launch-', label: 'the plugin launcher card' },
+  { file: 'src/components/plugins/PluginNavEntry.tsx', needle: 'plugin-nav-', label: 'the plugin nav entry' },
+  { file: 'src/App.tsx', needle: 'plugin-manage-btn', label: 'the Plugins button' },
+  { file: 'plugins/practice-view-plugin/practiceToolbar.tsx', needle: 'practice-toggle', label: 'the Practice toggle' },
+  { file: 'plugins/practice-view-plugin/practiceToolbar.tsx', needle: 'practice-progress', label: 'the progress readout' },
+  { file: 'plugins/practice-view-plugin/practiceToolbar.tsx', needle: 'practice-elapsed', label: 'the elapsed readout' },
+  { file: 'plugins/practice-view-plugin/practiceToolbar.tsx', needle: 'practice-midi-badge', label: 'the MIDI badge' },
+  { file: 'src/components/plugins/ScoreSelectorPlugin.tsx', needle: 'score-selector-file-btn', label: 'the import button' },
+  { file: 'src/components/load-score/ScoreGroupList.tsx', needle: 'score-group-summary-', label: 'the score-group summary' },
+  { file: 'src/components/ProfileIcon.tsx', needle: 'profile-icon-btn', label: 'the profile button' },
+  { file: 'src/components/ProfilePanel.tsx', needle: 'profile-panel-name-input', label: 'the profile name field' },
+  { file: 'src/components/plugins/PluginManagerDialog.tsx', needle: 'plugin-manager-import-btn', label: 'the Import plugin button' },
+  { file: 'src/components/plugins/ListDialog.tsx', needle: 'list-dialog-action-', label: 'the list item action' },
+];
+
+/**
+ * The tag containing `needle`, tolerating `{…}` blocks — an arrow function's `=>`
+ * contains a `>`, which a naive scan would mistake for the end of the tag.
+ */
+function tagAround(source: string, needle: string): string | null {
+  const at = source.indexOf(needle);
+  if (at < 0) return null;
+  const start = source.lastIndexOf('<', at);
+  if (start < 0) return null;
+
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = start; i < source.length; i += 1) {
+    const ch = source[i];
+    if (quote) {
+      if (ch === quote && source[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') quote = ch;
+    else if (ch === '{') depth += 1;
+    else if (ch === '}') depth -= 1;
+    else if (ch === '>' && depth === 0) return source.slice(start, i + 1);
+  }
+  return null;
+}
+
+for (const { file, needle, label } of NAMED_CONTROLS) {
+  let source: string;
+  try {
+    source = readFileSync(join(FRONTEND_ROOT, file), 'utf8');
+  } catch {
+    problems.push(`${file}: file not found (expected a demo-relevant component).`);
+    continue;
+  }
+  const tag = tagAround(source, needle);
+  if (!tag) {
+    problems.push(`${file}: no element carries ${label} (looked for "${needle}")`);
+    continue;
+  }
+  const tagName = tag.match(/^<([A-Za-z][\w.]*)/)?.[1].toLowerCase() ?? '';
+  const hasRole = /\brole=/.test(tag);
+  const hasName = /\baria-label=/.test(tag);
+  if (!hasRole && !hasName && !NAME_BEARING_TAGS.includes(tagName)) {
+    problems.push(
+      `${file}: ${label} carries a data-testid but no role and no accessible name — ` +
+        'a testid alone is not an annotation (annotation-contract.md §2).',
+    );
+  }
+}
+
 // ── Report ───────────────────────────────────────────────────────────────────
 
 if (problems.length > 0) {
