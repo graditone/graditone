@@ -79,6 +79,8 @@ test.describe('Feature 102: landing — plugin launcher cards', () => {
 const SCORE_ROWS = [
   { testid: 'score-selector-item-bach-invention-1', name: 'Bach — Invention No. 1' },
   { testid: 'score-selector-item-beethoven-fur-elise', name: 'Beethoven — Für Elise' },
+  { testid: 'score-selector-item-burgmuller-arabesque', name: 'Burgmüller — Arabesque' },
+  { testid: 'score-selector-item-chopin-nocturne-op9-2', name: 'Chopin — Nocturne Op. 9 No. 2' },
 ] as const;
 
 test.describe('Feature 102: score selector — dialog and rows', () => {
@@ -104,6 +106,15 @@ test.describe('Feature 102: score selector — dialog and rows', () => {
       await expect(page.getByRole('button', { name: row.name })).toHaveCount(1);
     });
   }
+
+  test('the bundled rows the demo catalog uses are reachable by testid', async ({ page }) => {
+    // Written as literals on purpose: `demos/src/catalog/build.ts` reads the
+    // concrete handles out of this file, and a handle held in a variable (as in
+    // SCORE_ROWS above) is invisible to it.
+    await expect(page.getByTestId('score-selector-item-beethoven-fur-elise')).toBeVisible();
+    await expect(page.getByTestId('score-selector-item-burgmuller-arabesque')).toBeVisible();
+    await expect(page.getByTestId('score-selector-item-chopin-nocturne-op9-2')).toBeVisible();
+  });
 });
 
 // ─── Play Score toolbar — Play / Stop ─────────────────────────────────────────

@@ -1,0 +1,23 @@
+{
+  "goal": {
+    "text": "Hear a score start at the tempo its composer marked",
+    "id": "play-score-defined-tempo",
+    "category": "play",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Start at the score's own tempo", "description": "Graditone plays a score at the tempo it marks — Chopin's Nocturne starts at its own BPM, not a fixed default — and follows the dynamics written in it." },
+      "es": { "title": "Empieza al tempo de la partitura", "description": "Graditone reproduce cada partitura al tempo que marca —el Nocturno de Chopin empieza a su propio BPM, no a un valor fijo— y sigue las dinámicas escritas." }
+    }
+  },
+  "steps": [
+    { "phrase": "open play score", "action": "click", "hold": 1000, "captions": { "en": "Open Play Score.", "es": "Abre Reproducir." } },
+    { "phrase": "score chooser", "action": "waitFor", "captions": { "en": "Choose Chopin's Nocturne, whose tempo is marked in the score.", "es": "Elige el Nocturno de Chopin, cuyo tempo está marcado en la partitura." } },
+    { "selector": "[data-testid=\"score-selector-item-chopin-nocturne-op9-2\"]", "action": "click" },
+    { "selector": "[role=\"toolbar\"]", "action": "waitFor" },
+    { "selector": "[data-testid=\"tempo-display\"]", "action": "waitFor", "hold": 2600, "waitForContent": { "script": "document.querySelectorAll('svg line, svg path').length > 40", "timeout": 30000 }, "captions": { "en": "Playback starts at the tempo the score carries, not a fixed 120 BPM.", "es": "La reproducción empieza al tempo que trae la partitura, no a un 120 BPM fijo." } },
+    { "phrase": "press play", "action": "click", "hold": 8000, "captions": { "en": "The marked tempo and the score's own dynamics — pp to ff — are honoured as it plays.", "es": "Se respetan el tempo marcado y las dinámicas de la partitura —de pp a ff— mientras suena." } },
+    { "phrase": "press stop", "action": "click", "hold": 1400, "captions": { "en": "Stop when you are done.", "es": "Detén cuando termines." } }
+  ],
+  "expect": { "unresolved": 0 }
+}

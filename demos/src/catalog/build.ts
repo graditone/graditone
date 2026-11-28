@@ -37,6 +37,7 @@ export const ALIASES: Record<string, string[]> = {
   'plugin-launch-play-score': ['play score', 'open play score', 'play score plugin', 'start play score'],
   'plugin-launch-train-view': ['train view', 'open train view', 'start training', 'train a score'],
   'play-score-play': ['press play', 'start playback', 'start the music', 'begin playback'],
+  'play-score-pause': ['pause', 'pause playback', 'pause the playback', 'pause the music'],
   'play-score-stop': ['press stop', 'stop playback', 'stop the music'],
   'score-phrases-toggle': ['show phrases', 'phrases', 'toggle phrases', 'show the phrases', 'phrases view'],
   'score-phrases-next': ['next phrase', 'go to next phrase', 'next'],

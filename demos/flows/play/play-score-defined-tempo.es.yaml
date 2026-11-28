@@ -1,0 +1,37 @@
+# Empieza al tempo de la partitura
+# Demo: play-score-defined-tempo · category play · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: play-score-defined-tempo
+title: Empieza al tempo de la partitura
+description: Graditone reproduce cada partitura al tempo que marca —el Nocturno de Chopin empieza a su propio BPM, no a un valor fijo— y sigue las dinámicas escritas.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Abre Reproducir.
+    hold: 1000
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: Elige el Nocturno de Chopin, cuyo tempo está marcado en la partitura.
+  - action: click
+    selector: '[data-testid="score-selector-item-chopin-nocturne-op9-2"]'
+  - action: waitFor
+    selector: '[role="toolbar"]'
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: waitFor
+    selector: '[data-testid="tempo-display"]'
+    caption: La reproducción empieza al tempo que trae la partitura, no a un 120 BPM fijo.
+    hold: 2600
+  - action: click
+    selector: '[data-testid="play-score-play"]'
+    caption: Se respetan el tempo marcado y las dinámicas de la partitura —de pp a ff— mientras suena.
+    hold: 8000
+  - action: click
+    selector: '[data-testid="play-score-stop"]'
+    caption: Detén cuando termines.
+    hold: 1400
+audience: first-time user

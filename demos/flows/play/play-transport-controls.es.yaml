@@ -1,0 +1,44 @@
+# Reproducir, pausar y detener
+# Demo: play-transport-controls · category play · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: play-transport-controls
+title: Reproducir, pausar y detener
+description: "Los controles de reproducción guardan tu sitio: pausa, continúa y detén."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Abre Reproducir y carga una pieza.
+    hold: 1000
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: Elige Für Elise de Beethoven.
+  - action: click
+    selector: '[data-testid="score-selector-item-beethoven-fur-elise"]'
+  - action: waitFor
+    selector: '[role="toolbar"]'
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="play-score-play"]'
+    caption: Reproducir empieza la música y el tiempo transcurrido empieza a contar.
+    hold: 3000
+  - action: click
+    selector: '[data-testid="play-score-pause"]'
+    caption: "Pausa guarda tu sitio: la música para, la posición no."
+    hold: 2400
+  - action: click
+    selector: '[data-testid="play-score-play"]'
+    caption: Pulsa Reproducir otra vez y continúa desde la misma nota.
+    hold: 2600
+  - action: hold
+    caption: La barra muestra el tiempo transcurrido mientras suena.
+    hold: 2000
+  - action: click
+    selector: '[data-testid="play-score-stop"]'
+    caption: Detener vuelve al principio, listo para otra pasada.
+    hold: 1600
+audience: first-time user

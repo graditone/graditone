@@ -1,0 +1,23 @@
+{
+  "goal": {
+    "text": "Follow the current note as the score plays",
+    "id": "play-note-highlight",
+    "category": "play",
+    "audience": "first-time user",
+    "locales": ["en", "es"],
+    "texts": {
+      "en": { "title": "Follow the current note", "description": "While a score plays, the current note lights up and the page scrolls to keep it in view." },
+      "es": { "title": "Sigue la nota actual", "description": "Mientras suena una partitura, la nota actual se ilumina y la página avanza para mantenerla a la vista." }
+    }
+  },
+  "steps": [
+    { "phrase": "open play score", "action": "click", "hold": 1000, "captions": { "en": "Open Play Score.", "es": "Abre Reproducir." } },
+    { "phrase": "score chooser", "action": "waitFor", "captions": { "en": "Choose Burgmüller's Arabesque.", "es": "Elige Arabesque de Burgmüller." } },
+    { "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]", "action": "click" },
+    { "selector": "[role=\"toolbar\"]", "action": "waitFor" },
+    { "phrase": "press play", "action": "click", "hold": 4000, "waitForContent": { "script": "document.querySelectorAll('svg line, svg path').length > 40", "timeout": 30000 }, "captions": { "en": "Press ▶ Play.", "es": "Pulsa ▶ Reproducir." } },
+    { "action": "hold", "hold": 13000, "captions": { "en": "The current note lights up, and the page scrolls to keep it in view — play along without losing your place.", "es": "La nota actual se ilumina y la página avanza para mantenerla a la vista: toca sin perderte." } },
+    { "phrase": "press stop", "action": "click", "hold": 1400, "captions": { "en": "Stop when you are done.", "es": "Detén cuando termines." } }
+  ],
+  "expect": { "unresolved": 0 }
+}
