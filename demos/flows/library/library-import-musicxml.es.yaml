@@ -1,0 +1,29 @@
+# Importa tu propio MusicXML
+# Demo: library-import-musicxml · category library · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: library-import-musicxml
+title: Importa tu propio MusicXML
+description: "Carga tus propias partituras desde el dispositivo: archivos .mxl, .musicxml o .xml, guardados sin conexión en Mis partituras."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Abre el plugin Reproducir.
+    hold: 1400
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: Graditone incluye partituras, y también acepta las tuyas.
+    hold: 1600
+  - action: waitFor
+    selector: '[data-testid="score-selector-file-btn"]'
+    caption: Cargar desde archivo acepta MusicXML, el formato que exportan MuseScore, Sibelius, Finale y Dorico.
+    hold: 2800
+  - action: hold
+    caption: Las partituras importadas se guardan en el dispositivo y aparecen en Mis partituras.
+    hold: 2600
+  - action: hold
+    caption: Siguen ahí tras recargar, y funcionan sin ninguna conexión.
+    hold: 2200
+audience: first-time user

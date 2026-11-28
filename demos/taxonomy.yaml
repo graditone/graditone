@@ -286,7 +286,7 @@ capabilities:
     category: E
     description: Import a MusicXML file from the device
     deferred: false
-    demos: []
+    demos: [library-import-musicxml]
   - code: E-3
     category: E
     description: 'My Scores: persistence, delete with undo'
@@ -296,12 +296,12 @@ capabilities:
     category: E
     description: Scales library
     deferred: false
-    demos: []
+    demos: [library-load-dialog]
   - code: E-5
     category: E
     description: Load dialog structure (collapsible groups, sources)
     deferred: false
-    demos: []
+    demos: [library-load-dialog]
   - code: E-6
     category: E
     description: Import warnings and error handling

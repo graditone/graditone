@@ -30,8 +30,13 @@ export function ScoreGroupList({
   if (group.scores.length === 0) return null;
 
   return (
-    <details className="score-group">
-      <summary className="score-group__summary">{tDynamic(`score_group.${group.id}`, group.displayName)}</summary>
+    <details className="score-group" data-testid={`score-group-${group.id}`}>
+      <summary
+        className="score-group__summary"
+        data-testid={`score-group-summary-${group.id}`}
+      >
+        {tDynamic(`score_group.${group.id}`, group.displayName)}
+      </summary>
       <ul className="score-group__list" role="list">
         {group.scores.map((score) => {
           const isSelected = score.id === selectedId;
@@ -39,6 +44,7 @@ export function ScoreGroupList({
             <li key={score.id}>
               <button
                 className={`preloaded-score-item${isSelected ? ' preloaded-score-item--selected' : ''}`}
+                data-testid={`score-group-item-${score.id}`}
                 data-selected={isSelected ? 'true' : 'false'}
                 disabled={disabled}
                 onClick={() => onSelect(score)}

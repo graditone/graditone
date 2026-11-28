@@ -22,6 +22,9 @@ export const DEMO_FILES: { file: string; screen: string }[] = [
   { file: 'frontend/src/components/TempoMetronomeControl.tsx', screen: 'tempo' },
   { file: 'frontend/src/components/plugins/PluginNavEntry.tsx', screen: 'nav' },
   { file: 'frontend/src/components/plugins/ScoreSelectorPlugin.tsx', screen: 'score-selector' },
+  { file: 'frontend/src/components/load-score/ScoreGroupList.tsx', screen: 'score-selector' },
+  { file: 'frontend/src/components/load-score/UserScoreList.tsx', screen: 'score-selector' },
+  { file: 'frontend/src/components/load-score/SavedPracticeList.tsx', screen: 'score-selector' },
   { file: 'frontend/src/components/plugins/ScoreRendererPlugin.tsx', screen: 'play-score' },
   { file: 'frontend/plugins/play-score/playbackToolbar.tsx', screen: 'play-score' },
   { file: 'frontend/plugins/practice-view-plugin/practiceToolbar.tsx', screen: 'practice' },
@@ -75,6 +78,11 @@ export const ALIASES: Record<string, string[]> = {
   'timing-feedback': ['timing feedback', 'timing deviation'],
   'practice-note-table': ['per note table', 'note table', 'per note results'],
   'strict-tempo-indicator': ['strict tempo', 'strict tempo badge'],
+  'score-group-summary-scales': ['scales', 'the scales group', 'scales library', 'scale library'],
+  'score-selector-file-btn': ['import a score', 'import score', 'import musicxml', 'load from file', 'import file'],
+  'score-selector-free-practice': ['practise freely', 'practice freely'],
+  'user-score-list': ['my scores', 'uploaded scores'],
+  'saved-practice-list': ['saved practices', 'my practices'],
 };
 
 const TAG_RE = /<([A-Za-z][\w.]*)((?:[^<>"']|"[^"]*"|'[^']*'|`[^`]*`)*?)\/?>/gs;

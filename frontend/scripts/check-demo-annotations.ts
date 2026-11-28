@@ -77,6 +77,53 @@ const CHECKS: FileCheck[] = [
         pattern: /data-testid=\{`score-selector-item-\$\{entry\.id\}`\}/,
       },
       { label: 'score rows keep an accessible name = score title (entry.displayName)', pattern: /aria-label=\{entry\.displayName\}/ },
+      { label: 'the import button keeps data-testid="score-selector-file-btn"', pattern: /data-testid="score-selector-file-btn"/ },
+      { label: 'the file input keeps data-testid="score-selector-file-input"', pattern: /data-testid="score-selector-file-input"/ },
+      {
+        label: 'the free-practice control keeps data-testid="score-selector-free-practice"',
+        pattern: /data-testid="score-selector-free-practice"/,
+      },
+    ],
+  },
+  {
+    file: 'src/components/load-score/ScoreGroupList.tsx',
+    requirements: [
+      {
+        label: 'the group keeps data-testid={`score-group-${group.id}`}',
+        pattern: /data-testid=\{`score-group-\$\{group\.id\}`\}/,
+      },
+      {
+        label: 'its summary keeps data-testid={`score-group-summary-${group.id}`}',
+        pattern: /data-testid=\{`score-group-summary-\$\{group\.id\}`\}/,
+      },
+      {
+        label: 'its scales keep data-testid={`score-group-item-${score.id}`}',
+        pattern: /data-testid=\{`score-group-item-\$\{score\.id\}`\}/,
+      },
+    ],
+  },
+  {
+    file: 'src/components/load-score/UserScoreList.tsx',
+    requirements: [
+      { label: 'the section keeps data-testid="user-score-list"', pattern: /data-testid="user-score-list"/ },
+      {
+        label: 'each row keeps data-testid={`user-score-item-${score.id}`}',
+        pattern: /data-testid=\{`user-score-item-\$\{score\.id\}`\}/,
+      },
+      {
+        label: 'each delete keeps data-testid={`user-score-delete-${score.id}`}',
+        pattern: /data-testid=\{`user-score-delete-\$\{score\.id\}`\}/,
+      },
+    ],
+  },
+  {
+    file: 'src/components/load-score/SavedPracticeList.tsx',
+    requirements: [
+      { label: 'the section keeps data-testid="saved-practice-list"', pattern: /data-testid="saved-practice-list"/ },
+      {
+        label: 'each row keeps data-testid={`saved-practice-item-${practice.id}`}',
+        pattern: /data-testid=\{`saved-practice-item-\$\{practice\.id\}`\}/,
+      },
     ],
   },
   {

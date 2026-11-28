@@ -33,7 +33,7 @@ export function UserScoreList({
   if (scores.length === 0) return null;
 
   return (
-    <section className="user-score-list">
+    <section className="user-score-list" data-testid="user-score-list">
       <h3 className="user-score-list__heading">{t('user_scores.heading')}</h3>
       <ul className="user-score-list__items" role="list">
         {scores.map((score) => {
@@ -47,6 +47,7 @@ export function UserScoreList({
             <li key={score.id} className="user-score-item">
               <button
                 className={`user-score-item__btn${isSelected ? ' user-score-item--selected' : ''}`}
+                data-testid={`user-score-item-${score.id}`}
                 data-selected={isSelected ? 'true' : 'false'}
                 disabled={disabled}
                 onClick={() => onSelect(score)}
@@ -57,6 +58,7 @@ export function UserScoreList({
               </button>
               <button
                 className="user-score-item__delete-btn"
+                data-testid={`user-score-delete-${score.id}`}
                 aria-label={t('user_scores.remove_aria', { name: score.displayName })}
                 disabled={disabled}
                 onClick={() => onDelete(score.id)}

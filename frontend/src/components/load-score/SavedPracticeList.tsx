@@ -36,7 +36,7 @@ export function SavedPracticeList({
   if (practices.length === 0) return null;
 
   return (
-    <details className="saved-practice-list" open>
+    <details className="saved-practice-list" open data-testid="saved-practice-list">
       <summary className="saved-practice-list__summary">
         {t('saved_practices.summary', { count: practices.length })}
       </summary>
@@ -55,6 +55,7 @@ export function SavedPracticeList({
             <li key={practice.id} className="saved-practice-item">
               <button
                 className="saved-practice-item__btn"
+                data-testid={`saved-practice-item-${practice.id}`}
                 disabled={disabled}
                 onClick={() => onSelect(practice)}
                 type="button"

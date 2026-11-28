@@ -1,0 +1,36 @@
+# The load dialog and the scales library
+# Demo: library-load-dialog · category library · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: library-load-dialog
+title: The load dialog and the scales library
+description: "The load dialog groups what you can play: the bundled scores, the Scales library and your own imports."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Open Play Score to choose something to play.
+    hold: 1400
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    caption: The load dialog lists the bundled scores…
+    hold: 1400
+  - action: hold
+    caption: …and a Scales group, collapsed until you open it.
+    hold: 2200
+  - action: click
+    selector: '[data-testid="score-group-summary-scales"]'
+    caption: Tap Scales and 48 practice scales unfold.
+    hold: 2600
+  - action: hold
+    caption: 24 major and 24 natural minor, in circle-of-fifths order.
+    hold: 2200
+  - action: waitForFunction
+    script: "!!document.querySelector('[role=\"toolbar\"]')"
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="score-group-item-c-major"]'
+    caption: Pick C Major and it loads into the player like any score.
+    hold: 2600
+audience: first-time user
