@@ -1,0 +1,41 @@
+# Tempo and metronome in Practice
+# Demo: practice-tempo-metronome · category practice · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: practice-tempo-metronome
+title: Tempo and metronome in Practice
+description: "Practise at your own tempo and with a metronome: tap the readout to arm it, and it waits for your first note before it starts."
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-practice-view-plugin"]'
+    caption: Open Practice and load a piece.
+    hold: 1500
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
+    caption: Burgmüller's Arabesque.
+    hold: 2200
+  - action: waitFor
+    selector: '[data-testid="practice-toolbar"]'
+    caption: Practice carries the same tempo control as Play.
+    hold: 1400
+  - action: click
+    selector: '[data-testid="tempo-plus"]'
+    caption: Nudge the tempo up — slow it right down to learn a passage.
+    hold: 2400
+  - action: click
+    selector: '[data-testid="tempo-display"]'
+    caption: "Tap the readout to arm the metronome: it waits for your first note and starts in time with you."
+    hold: 2800
+  - action: click
+    selector: '[data-testid="metronome-subdivision"]'
+    caption: Choose a subdivision — quarters, eighths and more.
+    hold: 2600
+  - action: hold
+    caption: With the metronome on, a scored session can enforce the beat as strict tempo.
+    hold: 2200
+audience: first-time user

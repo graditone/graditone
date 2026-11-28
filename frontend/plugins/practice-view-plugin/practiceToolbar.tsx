@@ -195,11 +195,13 @@ export function PracticeToolbar({
     <div
       className="practice-plugin__toolbar"
       role="toolbar"
+      data-testid="practice-toolbar"
       aria-label={t('practice.toolbar.controls_aria')}
     >
       {/* Back / Close button */}
       <button
         className="practice-plugin__toolbar-btn practice-plugin__toolbar-btn--back"
+        data-testid="practice-back"
         onClick={onBack}
         aria-label={t('practice.toolbar.back_aria')}
       >
@@ -238,6 +240,7 @@ export function PracticeToolbar({
       {!isFreePractice && (isPlaying ? (
         <button
           className="practice-plugin__toolbar-btn practice-plugin__toolbar-btn--pause"
+          data-testid="practice-pause"
           onClick={onPause}
           aria-label={t('practice.toolbar.pause_aria')}
         >
@@ -246,6 +249,7 @@ export function PracticeToolbar({
       ) : (
         <button
           className="practice-plugin__toolbar-btn practice-plugin__toolbar-btn--play"
+          data-testid="practice-play"
           onClick={onPlay}
           aria-label={t('practice.toolbar.play_aria')}
           disabled={!isLoaded}
@@ -258,6 +262,7 @@ export function PracticeToolbar({
       {!isFreePractice && (
         <button
           className="practice-plugin__toolbar-btn practice-plugin__toolbar-btn--stop"
+          data-testid="practice-stop"
           onClick={onStop}
           aria-label={t('practice.toolbar.stop_aria')}
           disabled={!isLoaded}
@@ -271,6 +276,7 @@ export function PracticeToolbar({
         <div className="practice-plugin__staff-group" ref={staffGroupRef}>
           <button
             className="practice-plugin__staff-btn"
+            data-testid="practice-staff-select"
             onClick={() => setStaffMenuOpen((o) => !o)}
             aria-haspopup="listbox"
             aria-expanded={staffMenuOpen}
@@ -281,11 +287,12 @@ export function PracticeToolbar({
             <span className="practice-plugin__staff-chevron">▾</span>
           </button>
           {staffMenuOpen && (
-            <div className="practice-plugin__staff-menu" role="listbox">
+            <div className="practice-plugin__staff-menu" role="listbox" data-testid="practice-staff-menu">
               {staffOptions.map(({ value, label }) => (
                 <button
                   key={value}
                   role="option"
+                  data-testid={`practice-staff-option-${value}`}
                   aria-selected={selectedStaffIndex === value}
                   className={
                     'practice-plugin__staff-menu-item' +
@@ -328,6 +335,7 @@ export function PracticeToolbar({
       >
         <button
           className={practiceBtnClass}
+          data-testid="practice-toggle"
           onClick={onPracticeToggle}
           aria-label={
             practiceRunning ? t('practice.toolbar.practice_mode_stop_aria') : t('practice.toolbar.practice_mode_start_aria')
@@ -341,33 +349,33 @@ export function PracticeToolbar({
 
       {/* Practice progress x / total — or free note count for free practice */}
       {isFreePractice && practiceRunning && (
-        <span className="practice-plugin__progress" aria-live="polite">
+        <span className="practice-plugin__progress" aria-live="polite" data-testid="practice-progress">
           {t('practice.free.note_count', { n: freeNoteCount })}
         </span>
       )}
       {!isFreePractice && practiceRunning && totalPracticeNotes > 0 && (
-        <span className="practice-plugin__progress" aria-live="polite">
+        <span className="practice-plugin__progress" aria-live="polite" data-testid="practice-progress">
           {currentPracticeIndex + 1}&nbsp;/&nbsp;{totalPracticeNotes}
         </span>
       )}
 
       {/* Replay mode label */}
       {isReplaying && (
-        <span className="practice-plugin__replay-label" aria-live="polite">
+        <span className="practice-plugin__replay-label" aria-live="polite" data-testid="practice-replay-label">
           {t('practice.toolbar.replaying')}
         </span>
       )}
 
       {/* No-MIDI notice — shown when practice is active but MIDI is disconnected */}
       {practiceRunning && midiConnected === false && midiSupported && (
-        <span className="practice-plugin__no-midi-notice" role="alert">
+        <span className="practice-plugin__no-midi-notice" role="alert" data-testid="practice-no-midi">
           {t('practice.toolbar.connect_midi')}
         </span>
       )}
 
       {/* MIDI not supported notice — shown when Web MIDI API is unavailable */}
       {!midiSupported && (
-        <span className="practice-plugin__no-midi-notice" role="alert">
+        <span className="practice-plugin__no-midi-notice" role="alert" data-testid="practice-midi-unsupported">
           {t('practice.toolbar.midi_not_supported')}
         </span>
       )}
@@ -376,7 +384,11 @@ export function PracticeToolbar({
       <div className="practice-plugin__toolbar-spacer" />
 
       {/* Timer — right side, left of tempo */}
-      <span className="practice-plugin__toolbar-timer" aria-label={t('practice.toolbar.elapsed_aria')}>
+      <span
+        className="practice-plugin__toolbar-timer"
+        data-testid="practice-elapsed"
+        aria-label={t('practice.toolbar.elapsed_aria')}
+      >
         <span className="practice-plugin__toolbar-timer-elapsed">{elapsedFormatted}</span>
         {totalFormatted && (
           <span className="practice-plugin__toolbar-timer-total"> / {totalFormatted}</span>
@@ -431,6 +443,7 @@ export function PracticeToolbar({
       {midiConnected && (
         <span
           className="practice-plugin__midi-badge"
+          data-testid="practice-midi-badge"
           title={t('practice.toolbar.midi_connected_title')}
           aria-label={t('practice.toolbar.midi_connected_aria')}
         >

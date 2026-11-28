@@ -1,0 +1,32 @@
+# Practise a score note by note
+# Demo: practice-score-step · category practice · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: practice-score-step
+title: Practise a score note by note
+description: Load a score in Practice, press Start practice, and play the highlighted note to advance — with a MIDI keyboard or the microphone.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-practice-view-plugin"]'
+    caption: "Practice is the third mode: it steps through a score, one note at a time."
+    hold: 1600
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: click
+    selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
+    caption: Choose a score — the practice toolbar opens with it.
+    hold: 2400
+  - action: waitFor
+    selector: '[data-testid="practice-toolbar"]'
+    caption: The toolbar carries the practice controls.
+  - action: waitFor
+    selector: '[data-testid="practice-toggle"]'
+    caption: Press Start practice and the first target note is highlighted.
+    hold: 2800
+  - action: hold
+    caption: Play that note on a MIDI keyboard — or with the microphone — and the session advances to the next one.
+    hold: 3000
+audience: first-time user

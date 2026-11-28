@@ -134,6 +134,54 @@ const CHECKS: FileCheck[] = [
       },
     ],
   },
+  {
+    file: 'plugins/practice-view-plugin/practiceToolbar.tsx',
+    requirements: [
+      { label: 'the toolbar keeps role="toolbar"', pattern: /role="toolbar"/ },
+      { label: 'the toolbar keeps data-testid="practice-toolbar"', pattern: /data-testid="practice-toolbar"/ },
+      { label: 'Practice toggle keeps data-testid="practice-toggle"', pattern: /data-testid="practice-toggle"/ },
+      {
+        label: 'Practice toggle keeps its i18n name (practice_mode_start_aria / practice_mode_stop_aria)',
+        pattern: /practice_mode_(start|stop)_aria/,
+      },
+      { label: 'the transport keeps data-testid="practice-play"', pattern: /data-testid="practice-play"/ },
+      { label: 'the transport keeps data-testid="practice-pause"', pattern: /data-testid="practice-pause"/ },
+      { label: 'the transport keeps data-testid="practice-stop"', pattern: /data-testid="practice-stop"/ },
+      { label: 'elapsed keeps data-testid="practice-elapsed"', pattern: /data-testid="practice-elapsed"/ },
+      { label: 'the MIDI badge keeps data-testid="practice-midi-badge"', pattern: /data-testid="practice-midi-badge"/ },
+      { label: 'the no-MIDI notice keeps role="alert"', pattern: /role="alert"/ },
+    ],
+  },
+  {
+    file: 'plugins/practice-view-plugin/ResultsOverlay.tsx',
+    requirements: [
+      { label: 'the results region keeps data-testid="practice-results"', pattern: /data-testid="practice-results"/ },
+      { label: 'Save keeps data-testid="practice-results-save"', pattern: /data-testid="practice-results-save"/ },
+      {
+        label: 'Repractice keeps data-testid="practice-results-repractice"',
+        pattern: /data-testid="practice-results-repractice"/,
+      },
+      { label: 'the tempo-stop banner keeps data-testid="tempo-stop-banner"', pattern: /data-testid="tempo-stop-banner"/ },
+    ],
+  },
+  {
+    file: 'plugins/practice-view-plugin/PracticeTimingDetails.tsx',
+    requirements: [
+      {
+        label: 'the per-note table keeps data-testid="practice-note-table"',
+        pattern: /data-testid="practice-note-table"/,
+      },
+    ],
+  },
+  {
+    file: 'plugins/practice-view-plugin/TimingFeedbackOverlay.tsx',
+    requirements: [
+      {
+        label: 'the overlay keeps data-testid="timing-feedback" and role="status"',
+        pattern: /data-testid="timing-feedback"[\s\S]*role="status"/,
+      },
+    ],
+  },
 ];
 
 /** i18n keys the accessible names bind to; they must exist in both locales. */
@@ -151,6 +199,18 @@ const REQUIRED_I18N_KEYS: string[] = [
   'score.phrases.hide_aria',
   'score.phrases.prev_aria',
   'score.phrases.next_aria',
+  'practice.toolbar.controls_aria',
+  'practice.toolbar.practice_mode_start_aria',
+  'practice.toolbar.practice_mode_stop_aria',
+  'practice.toolbar.play_aria',
+  'practice.toolbar.pause_aria',
+  'practice.toolbar.stop_aria',
+  'practice.toolbar.elapsed_aria',
+  'practice.toolbar.midi_connected_aria',
+  'practice.results.overlay_aria',
+  'practice.results.close_aria',
+  'practice.results.save_aria',
+  'practice.results.repractice_aria',
 ];
 
 const LOCALES: string[] = ['src/i18n/locales/en.json', 'src/i18n/locales/es.json'];

@@ -44,6 +44,8 @@ export function TimingFeedbackOverlay({ value, visible }: { value: string; visib
     <div
       className={`practice-plugin__timing-overlay${exiting ? ' practice-plugin__timing-overlay--exiting' : ' practice-plugin__timing-overlay--shown'}`}
       style={{ pointerEvents: 'none' }}
+      data-testid="timing-feedback"
+      role="status"
       aria-live="polite"
     >
       <span className="practice-plugin__timing-overlay-value">{value}</span>

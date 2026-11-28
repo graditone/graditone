@@ -328,10 +328,12 @@ export function ResultsOverlay({
       <div
         className="practice-results"
         role="region"
+        data-testid="practice-results"
         aria-label={t('practice.results.overlay_aria')}
       >
         <button
           className="practice-results__close"
+          data-testid="practice-results-close"
           aria-label={t('practice.results.close_aria')}
           onClick={onDismiss}
         >
@@ -439,6 +441,7 @@ export function ResultsOverlay({
             {!isReplaying ? (
               <button
                 className="practice-results__replay-btn"
+                data-testid="practice-results-replay"
                 onClick={handleReplay}
                 aria-label={t('practice.results.replay_aria')}
               >
@@ -456,6 +459,7 @@ export function ResultsOverlay({
             {onSave && (
               <button
                 className={`practice-results__save-btn${isSaved ? ' practice-results__save-btn--saved' : ''}`}
+                data-testid="practice-results-save"
                 onClick={onSave}
                 disabled={isSaved}
                 aria-label={isSaved ? t('practice.results.saved_aria') : t('practice.results.save_aria')}
@@ -469,6 +473,7 @@ export function ResultsOverlay({
             {onReturnToSession && (
               <button
                 className="practice-results__session-btn"
+                data-testid="practice-results-session"
                 onClick={onReturnToSession}
                   aria-label={t('practice.results.session_aria')}
               >
@@ -529,10 +534,12 @@ export function ResultsOverlay({
       <div
         className="practice-results"
         role="region"
+        data-testid="practice-results"
         aria-label={t('practice.results.overlay_aria')}
       >
         <button
           className="practice-results__close"
+          data-testid="practice-results-close"
           aria-label={t('practice.results.close_aria')}
           onClick={onDismiss}
         >
@@ -698,10 +705,12 @@ export function ResultsOverlay({
       <div
         className="practice-results"
         role="region"
+        data-testid="practice-results"
         aria-label={t('practice.results.overlay_aria')}
       >
         <button
           className="practice-results__close"
+          data-testid="practice-results-close"
           aria-label={t('practice.results.close_aria')}
           onClick={onDismiss}
         >
@@ -726,6 +735,7 @@ export function ResultsOverlay({
         <div className="practice-results__replay-row">
           <button
             className="practice-results__repractice-btn"
+            data-testid="practice-results-repractice"
             onClick={handleRepractice}
             aria-label={t('practice.results.repractice_aria')}
           >
@@ -734,6 +744,7 @@ export function ResultsOverlay({
           {!isReplaying ? (
             <button
               className="practice-results__replay-btn"
+              data-testid="practice-results-replay"
               onClick={onFreeReplay}
               aria-label={t('practice.results.replay_aria')}
             >
