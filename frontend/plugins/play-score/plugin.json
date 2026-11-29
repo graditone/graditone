@@ -2,7 +2,7 @@
   "id": "play-score",
   "name": "Play",
   "version": "1.0.0",
-  "pluginApiVersion": "3",
+  "pluginApiVersion": "10",
   "entryPoint": "index.tsx",
   "description": "Load and play scores from the library or a file.",
   "type": "core",

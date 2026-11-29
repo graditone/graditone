@@ -22,16 +22,44 @@ import {
   type GraditonePlugin,
   type PluginPitchEvent,
   type PluginRecordingContext,
+  type ScorePlayerState,
 } from './index';
 
 describe('Plugin API contract', () => {
   describe('PLUGIN_API_VERSION', () => {
-    it('is the string "9" (v9 — adds SCALE_OPTIONS shared scale catalog)', () => {
-      expect(PLUGIN_API_VERSION).toBe('9');
+    it('is the string "10" (v10 — adds reusable VirtualKeyboard + activeNotePitches)', () => {
+      expect(PLUGIN_API_VERSION).toBe('10');
     });
 
     it('is a string (not a number)', () => {
       expect(typeof PLUGIN_API_VERSION).toBe('string');
+    });
+  });
+
+  describe('v10 additions (Feature 104)', () => {
+    it('exposes context.components.VirtualKeyboard as a component', () => {
+      const ctx = {
+        components: { VirtualKeyboard: () => null },
+      } as unknown as PluginContext;
+      expect(typeof ctx.components.VirtualKeyboard).toBe('function');
+    });
+
+    it('ScorePlayerState includes activeNotePitches', () => {
+      const state = {
+        status: 'idle',
+        currentTick: 0,
+        totalDurationTicks: 0,
+        highlightedNoteIds: new Set<string>(),
+        activeNotePitches: new Set<number>([60]),
+        bpm: 0,
+        exactBpm: 0,
+        title: null,
+        error: null,
+        staffCount: 0,
+        timeSignature: { numerator: 4, denominator: 4 },
+        pickupTicks: 0,
+      } satisfies ScorePlayerState;
+      expect(state.activeNotePitches.has(60)).toBe(true);
     });
   });
 

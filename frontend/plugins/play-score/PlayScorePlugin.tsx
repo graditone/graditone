@@ -38,6 +38,7 @@ const INITIAL_PLAYER_STATE: ScorePlayerState = {
   currentTick: 0,
   totalDurationTicks: 0,
   highlightedNoteIds: new Set<string>(),
+  activeNotePitches: new Set<number>(),
   bpm: 120,
   exactBpm: 120,
   pickupTicks: 0,
@@ -66,6 +67,10 @@ export function PlayScorePlugin({ context }: PlayScorePluginProps) {
   // ─── Screen state ─────────────────────────────────────────────────────────
   const [screen, setScreen] = useState<'selection' | 'player'>('selection');
 
+  // ─── Feature 104: reusable virtual keyboard panel ─────────────────────────
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const handleToggleKeyboard = useCallback(() => setKeyboardOpen(prev => !prev), []);
+
   // ─── Subscribed scorePlayer state ─────────────────────────────────────────
   const [playerState, setPlayerState] = useState<ScorePlayerState>(INITIAL_PLAYER_STATE);
 
@@ -76,6 +81,14 @@ export function PlayScorePlugin({ context }: PlayScorePluginProps) {
     });
     return unsubscribe;
   }, [context.scorePlayer]);
+
+  // ─── Feature 104: score pitch range (sizes the keyboard to the piece) ─────
+  // Recomputed only when the loaded score changes.
+  const [pitchRange, setPitchRange] = useState<{ min: number; max: number } | null>(null);
+  useEffect(() => {
+    const r = context.scorePlayer.getScorePitchRange();
+    setPitchRange(r ? { min: r.minMidi, max: r.maxMidi } : null);
+  }, [playerState.status, playerState.title, context.scorePlayer]);
 
   // ─── Metronome state (Feature 035) ────────────────────────────────────────
   const [metronomeState, setMetronomeState] = useState<MetronomeState>(INITIAL_METRONOME_STATE);
@@ -263,7 +276,7 @@ export function PlayScorePlugin({ context }: PlayScorePluginProps) {
   }, [context.scorePlayer, loopStart, loopRegion]);
 
   // ─── Selection screen ──────────────────────────────────────────────────────
-  const { ScoreSelector, ScoreRenderer: ScoreRendererComponent } = context.components;
+  const { ScoreSelector, ScoreRenderer: ScoreRendererComponent, VirtualKeyboard } = context.components;
 
   if (screen === 'selection') {
     return (
@@ -308,6 +321,8 @@ export function PlayScorePlugin({ context }: PlayScorePluginProps) {
         metronomeSubdivision={metronomeSubdivision}
         onMetronomeSubdivisionChange={handleMetronomeSubdivisionChange}
         metronomeSubBeatIndex={metronomeState.subBeatIndex}
+        keyboardOpen={keyboardOpen}
+        onToggleKeyboard={handleToggleKeyboard}
       />
 
       {/* Loading indicator */}
@@ -337,6 +352,18 @@ export function PlayScorePlugin({ context }: PlayScorePluginProps) {
             onNoteLongPress={handleNoteLongPress}
             onCanvasTap={handleCanvasTap}
             onReturnToStart={handleReturnToStart}
+          />
+        </div>
+      )}
+
+      {/* Feature 104: reusable on-screen keyboard — passive follow-along display
+          of the notes currently sounding, and playable by hand. */}
+      {keyboardOpen && (
+        <div className="play-score__keyboard-panel" data-testid="play-score-keyboard-panel">
+          <VirtualKeyboard
+            activeMidiNotes={playerState.activeNotePitches}
+            playNote={context.playNote}
+            fitMidiRange={pitchRange ?? undefined}
           />
         </div>
       )}

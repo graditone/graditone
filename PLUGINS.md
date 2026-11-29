@@ -148,7 +148,7 @@ interface PluginManifest {
 ### `PLUGIN_API_VERSION`
 
 ```typescript
-const PLUGIN_API_VERSION = '2';   // current version
+const PLUGIN_API_VERSION = '10';   // current version
 ```
 
 ---
@@ -181,7 +181,7 @@ frontend/plugins/my-plugin/
 }
 ```
 
-`id` must be unique across all plugins. `pluginApiVersion` must match `PLUGIN_API_VERSION` (`"1"`).  
+`id` must be unique across all plugins. `pluginApiVersion` is the **minimum** host API version the plugin needs and MUST be **≤** `PLUGIN_API_VERSION` (`"10"` today).  
 Do **not** include an `origin` field — the host sets it automatically.
 
 ### Step 3 — Write `index.tsx`
@@ -287,7 +287,7 @@ The importer rejects ZIPs that fail any of the following checks:
 | `plugin.json` present | ZIP must contain `plugin.json` at root |
 | Valid JSON | `plugin.json` must parse without errors |
 | Required fields | `id`, `name`, `version`, `pluginApiVersion`, `entryPoint` must all be present strings |
-| API version | `pluginApiVersion` must equal `"2"` |
+| API version | `pluginApiVersion` must be ≤ `PLUGIN_API_VERSION` (`"10"`) |
 | Entry point present | The file named by `entryPoint` must exist in the ZIP |
 | No duplicate ID | If a plugin with the same `id` is already installed, the user is prompted to replace or cancel |
 
@@ -704,6 +704,42 @@ The Virtual Keyboard (`frontend/plugins/virtual-keyboard/`) is the canonical ref
 - `context.emitNote()` to send note data to the WASM layout pipeline
 - `useEffect` unmount cleanup to release held notes when navigating away
 - A full Vitest test suite covering layout, MIDI mapping, and API calls
+
+Since **Plugin API v10** the view composes the shared, host-provided keyboard
+(`context.components.VirtualKeyboard`) instead of shipping its own; it keeps only
+its chrome (title, staff, Clear button) around it.
+
+---
+
+## Reference: Reusable Virtual Keyboard component (v10)
+
+The single on-screen piano keyboard for the whole app. Plugins embed it through
+`context.components.VirtualKeyboard` — they never copy keyboard code.
+
+```tsx
+<context.components.VirtualKeyboard
+  activeMidiNotes={playerState.activeNotePitches}   // keys to show pressed from an external source
+  playNote={context.playNote}                        // host audio routing (optional)
+  onKeyDown={(midi, ts) => { /* observe */ }}        // optional
+  onKeyUp={(midi, attackedAt) => { /* observe */ }}  // optional
+  initialOctaveShift={0}                             // optional
+  fitMidiRange={context.scorePlayer.getScorePitchRange() ?? undefined}  // size to the piece
+/>
+```
+
+- `activeMidiNotes` — render these MIDI pitches as pressed (e.g. the notes
+  currently sounding in a score); combined with the keys the user holds.
+- `playNote` — when provided, the component plays attack/release through it.
+- `onKeyDown` / `onKeyUp` — observation callbacks for scoring or staff emission.
+- `fitMidiRange` — when set, render only the whole octaves covering `{ min, max }`
+  and scale the key width to fit the available space (down to a minimum), so most
+  scores need **no scrolling**. Get it from `context.scorePlayer.getScorePitchRange()`
+  (v10). Without it, the full 88-key piano renders at a fixed width and scrolls.
+- The component renders **keys only**; compose your own title/staff/controls.
+
+The Play plugin uses it as a **follow-along display**: `ScorePlayerState.activeNotePitches`
+(v10) carries the MIDI pitches currently sounding, so the keyboard lights up in
+step with playback while the score engine keeps producing the audio.
 
 ---
 

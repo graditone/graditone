@@ -342,3 +342,27 @@
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+/* ── Feature 104: reusable virtual keyboard ─────────────────────────────── */
+
+/* Toolbar toggle — sits immediately left of the profile icon */
+.play-score__toolbar-btn--keyboard {
+  background: color-mix(in srgb, var(--ls-accent, #7c3aed) 15%, var(--ls-bg, #fff));
+  color: var(--ls-body, #333);
+  min-width: 40px;
+  padding: 0 10px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.play-score__toolbar-btn--keyboard.is-active {
+  background: var(--ls-cta-bg, #7c3aed);
+  color: var(--ls-cta-text, #fff);
+}
+
+/* Docked keyboard panel below the score */
+.play-score__keyboard-panel {
+  flex-shrink: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ls-body, #333) 12%, transparent);
+  background: var(--ls-bg, #fff);
+}

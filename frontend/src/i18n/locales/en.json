@@ -147,6 +147,8 @@
   "play_score.toolbar.tempo_aria": "Tempo",
   "play_score.toolbar.metronome_toggle_aria": "Toggle metronome",
   "play_score.toolbar.metronome_sub_aria": "Metronome subdivision",
+  "play_score.toolbar.keyboard_toggle_aria": "Toggle virtual keyboard",
+  "play_score.toolbar.keyboard_toggle_title": "Virtual keyboard",
   "score.phrases.toggle": "🎵 Phrases",
   "score.phrases.show_aria": "Show phrases",
   "score.phrases.hide_aria": "Hide phrases",
@@ -355,6 +357,9 @@
   "vkeyboard.staff": "Staff",
   "vkeyboard.clear": "Clear",
   "vkeyboard.clear_aria": "Clear staff",
+  "vkeyboard.aria": "Virtual keyboard",
+  "vkeyboard.scroll_left_aria": "Scroll keyboard left",
+  "vkeyboard.scroll_right_aria": "Scroll keyboard right",
 
   "guide.piano.page_title": "Learning Piano with Graditone",
   "guide.piano.page_subtitle": "How Graditone helps you practice and improve",

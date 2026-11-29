@@ -146,6 +146,8 @@
   "play_score.toolbar.tempo_aria": "Tempo",
   "play_score.toolbar.metronome_toggle_aria": "Activar/desactivar metrónomo",
   "play_score.toolbar.metronome_sub_aria": "Subdivisión del metrónomo",
+  "play_score.toolbar.keyboard_toggle_aria": "Mostrar u ocultar el teclado virtual",
+  "play_score.toolbar.keyboard_toggle_title": "Teclado virtual",
   "score.phrases.toggle": "🎵 Frases",
   "score.phrases.show_aria": "Mostrar frases",
   "score.phrases.hide_aria": "Ocultar frases",
@@ -354,6 +356,9 @@
   "vkeyboard.staff": "Pentagrama",
   "vkeyboard.clear": "Borrar",
   "vkeyboard.clear_aria": "Borrar pentagrama",
+  "vkeyboard.aria": "Teclado virtual",
+  "vkeyboard.scroll_left_aria": "Desplazar el teclado a la izquierda",
+  "vkeyboard.scroll_right_aria": "Desplazar el teclado a la derecha",
 
   "guide.piano.page_title": "Aprender piano con Graditone",
   "guide.piano.page_subtitle": "Cómo Graditone te ayuda a practicar y mejorar",

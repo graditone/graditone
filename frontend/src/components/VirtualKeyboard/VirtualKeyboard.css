@@ -1,0 +1,172 @@
+/**
+ * VirtualKeyboard.css — reusable on-screen piano keyboard (Feature 104)
+ *
+ * Layout: [Oct◀] [scrollable 88-key keyboard] [Oct▶]
+ * The octave buttons stretch to the full key height.
+ *
+ * All colours come from the active landing theme (--ls-* tokens), which cascade
+ * into full-screen plugins. Literals appear only as token fallbacks, so the
+ * keyboard stays legible in every theme.
+ *
+ * Touch targets: white keys ≥44×100 px, black keys ≥26×66 px, octave buttons
+ * 44 px wide. Constitution §III: tablet-first, 44 px minimum targets.
+ */
+
+.vkeyboard {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px 4px 8px;
+  background: color-mix(in srgb, var(--ls-accent, #3060cc) 6%, var(--ls-bg, #fff));
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ── Visually-hidden range label (screen-reader + unit-test accessible) ───── */
+
+.vkeyboard__range-label--sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Octave shift buttons ─────────────────────────────────────────────────── */
+
+.vkeyboard__octave-btn {
+  width: 44px;
+  min-width: 44px; /* 44 px touch target */
+  flex-shrink: 0;
+  align-self: stretch;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--ls-body, #333) 25%, transparent);
+  background: color-mix(in srgb, var(--ls-accent, #3060cc) 8%, var(--ls-bg, #f5f5f5));
+  color: var(--ls-body, #333);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background 0.12s ease, opacity 0.12s ease;
+}
+
+.vkeyboard__octave-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ls-accent, #3060cc) 16%, var(--ls-bg, #ebebeb));
+}
+
+.vkeyboard__octave-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Keyboard scroll container ────────────────────────────────────────────── */
+
+.vkeyboard__scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  justify-content: safe center;
+  align-items: flex-start;
+}
+
+/* ── Key container ────────────────────────────────────────────────────────── */
+
+.vkeyboard__keyboard {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  height: 100px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* ── Key base ─────────────────────────────────────────────────────────────── */
+
+.vkeyboard__key {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: 0 0 4px 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+/* ── White keys ───────────────────────────────────────────────────────────── */
+
+.vkeyboard__key--white {
+  width: 44px;
+  min-width: 44px; /* 44 px touch target */
+  height: 100px;
+  background: var(--ls-bg, #f8f8f8);
+  border: 1px solid color-mix(in srgb, var(--ls-body, #333) 30%, transparent);
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5px;
+  font-size: 0.58rem;
+  color: color-mix(in srgb, var(--ls-body, #333) 55%, var(--ls-bg, #fff));
+  font-family: monospace;
+}
+
+.vkeyboard__key--white:active,
+.vkeyboard__key--white.vkeyboard__key--pressed {
+  background: color-mix(in srgb, var(--ls-cta-bg, #3060cc) 45%, var(--ls-bg, #fff));
+  border-color: var(--ls-cta-bg, #3060cc);
+}
+
+/* ── Black keys ───────────────────────────────────────────────────────────── */
+
+.vkeyboard__key--black {
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 66px; /* ≥44 px */
+  background: var(--ls-body, #222);
+  border: 1px solid color-mix(in srgb, var(--ls-body, #222) 75%, var(--ls-bg, #000));
+  border-radius: 0 0 4px 4px;
+  z-index: 2;
+  /* translateX(-50%) centres the key on its `left` position (the boundary
+     between two neighbouring white keys). */
+  transform: translateX(-50%);
+}
+
+.vkeyboard__key--black:active,
+.vkeyboard__key--black.vkeyboard__key--pressed {
+  background: var(--ls-cta-bg, #1a4fcf);
+  border-color: var(--ls-cta-bg, #1a4fcf);
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .vkeyboard__key--white {
+    width: 38px;
+    min-width: 38px;
+    height: 88px;
+  }
+  .vkeyboard__key--black {
+    width: 22px;
+    height: 58px;
+  }
+  .vkeyboard__keyboard {
+    height: 88px;
+  }
+}
