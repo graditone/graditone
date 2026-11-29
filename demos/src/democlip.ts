@@ -146,6 +146,7 @@ async function leaveDemoClipOpen(
   root: string,
   port: number,
   profile: string,
+  locale?: string,
 ): Promise<boolean> {
   if (app.owned) {
     await app.close();
@@ -154,10 +155,11 @@ async function leaveDemoClipOpen(
     }
   }
   const studio = fileURLToPath(new URL('./democli-studio.ts', import.meta.url));
-  const child = spawn(process.execPath, [studio, root, String(port), profile], {
-    detached: true,
-    stdio: 'ignore',
-  });
+  const child = spawn(
+    process.execPath,
+    [studio, root, String(port), profile, ...(locale ? [locale] : [])],
+    { detached: true, stdio: 'ignore' },
+  );
   child.unref();
   console.log(`  · DemoClip window → ${app.origin} (left open for review and publishing)`);
   return true;
@@ -174,12 +176,13 @@ async function leaveDemoClipOpen(
  * person's window is left exactly as it was. The clip just does not land in their
  * DemoClip tenant, which the warning says.
  */
-async function launchDemoClip(profile: string): Promise<LaunchedBrowser> {
+async function launchDemoClip(profile: string, locale?: string): Promise<LaunchedBrowser> {
   const options = {
     headless: process.env.DEMOCLIP_HEADLESS === '1',
     viewport: null,
     acceptDownloads: true,
     args: ['--no-first-run', '--no-default-browser-check'],
+    ...(locale ? { locale } : {}),
   };
   try {
     return { context: await chromium.launchPersistentContext(profile, options), throwaway: null };
@@ -295,13 +298,19 @@ export interface DemoClipOptions {
    * Skipped when the profile was busy and the run used a throwaway one.
    */
   leaveOpen?: boolean;
+  /**
+   * The browser locale the DemoClip windows use (`es-ES` for a Spanish demo), so the
+   * app's own UI — the export window and the one left open to work in — matches it.
+   * The clip itself is unaffected.
+   */
+  locale?: string;
 }
 
 /** Run the flow's post-processing in DemoClip. Returns the exported file, or null. */
 export async function postProcessWithDemoClip(
   flow: Flow,
   paths: FlowPaths,
-  { out, marks = [], key, leaveOpen = false }: DemoClipOptions,
+  { out, marks = [], key, leaveOpen = false, locale }: DemoClipOptions,
 ): Promise<string | null> {
   if (!existsSync(paths.muxed)) {
     console.warn('  ! DemoClip: no muxed recording to post-process');
@@ -323,7 +332,7 @@ export async function postProcessWithDemoClip(
     // A persistent profile, so the projects and profiles the app writes in
     // localStorage (and the recordings in IndexedDB) outlive the run — or a
     // throwaway one when another browser already holds it (see launchDemoClip).
-    const launched = await launchDemoClip(profile);
+    const launched = await launchDemoClip(profile, locale);
     context = launched.context;
     throwaway = launched.throwaway;
     const page = context.pages()[0] ?? (await context.newPage());
@@ -478,7 +487,7 @@ export async function postProcessWithDemoClip(
             '    close that window and run again to leave the clip in it',
         );
       } else {
-        serverKept = await leaveDemoClipOpen(app, appRoot, demoClipPort(), profile);
+        serverKept = await leaveDemoClipOpen(app, appRoot, demoClipPort(), profile, locale);
       }
     }
     return target;

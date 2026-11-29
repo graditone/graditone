@@ -46,7 +46,11 @@ The catalog is **data**: `demos/taxonomy.yaml` (the features taxonomy and the
 traceability matrix) plus the flows under `demos/flows/<category>/<id>.<lang>.yaml`.
 Every demo ships **English and Spanish** and wears the **same** Graditone logo and
 annotation colour, so the whole set reads as one series. `npm run catalog:check`
-fails if either of those drifts.
+fails if either of those drifts. Each variant records with the browser locale
+pinned to its language (`en-GB` for English, `es-ES` for Spanish): the app takes
+its UI language from `navigator.language`, so a Spanish demo is recorded over the
+Spanish interface — not whatever the machine happens to be set to — and an English
+one stays English on a Spanish machine.
 
 Outputs land in `demos/out/` (git-ignored): the muxed `<id>.webm`, the finished
 `<id>.mp4` from DemoClip, the **editable pair** in `out/edit/` (the same clip,

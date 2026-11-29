@@ -179,6 +179,12 @@ headless run opens nothing. If another Chromium already holds the profile (the M
 window), the export falls back to a throwaway profile and says the clip is not in
 that window.
 
+**The UI language follows the variant.** The runner pins the browser locale to the
+demo's language (`en-GB` for English, `es-ES` for Spanish). The app takes its UI
+language from `navigator.language`, so a Spanish flow records the Spanish
+interface and an English flow stays English on a Spanish machine — never override
+it with a browser flag.
+
 **Captions live in DemoClip.** The runner does not draw captions into the page
 (they would be burned in and uneditable); instead each step's `caption` becomes a
 DemoClip **text annotation** over that step's stretch, derived from the recorded
