@@ -8,6 +8,7 @@
  */
 
 import { execFile, type ExecFileOptions } from 'node:child_process';
+import { rename, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import type { CaptureTimeline, FlowPaths } from './types.ts';
 
@@ -132,6 +133,84 @@ export async function probeDurationSec(file: string): Promise<number> {
   ]);
   const seconds = Number.parseFloat(stdout.trim());
   return Number.isFinite(seconds) ? seconds : 0;
+}
+
+/** The first video stream's nominal and average frame rates, as ffprobe reports them. */
+export interface FrameRates {
+  /** `r_frame_rate` — the rate the container claims. */
+  nominal: string;
+  /** `avg_frame_rate` — the rate the frames actually average to. */
+  average: string;
+}
+
+/**
+ * Is the video variable-rate? A movie whose frames do not share one duration plays in
+ * QuickTime but shows **no time** and cannot be scrubbed, so a finished clip is
+ * rewritten at a constant rate. The threshold is a fortieth of a second: the
+ * difference between one 25 fps frame and one 30 fps frame.
+ */
+export function needsConstantFrameRate({ nominal, average }: FrameRates): boolean {
+  const fps = (value: string): number | null => {
+    const match = /^(\d+)\/(\d+)$/.exec(value.trim());
+    if (!match) return null;
+    const denominator = Number(match[2]);
+    return denominator > 0 ? Number(match[1]) / denominator : null;
+  };
+  const declared = fps(nominal);
+  const measured = fps(average);
+  if (declared === null || measured === null || declared <= 0) return false;
+  return Math.abs(declared - measured) > 0.025;
+}
+
+/** ffprobe's frame rates for the first video stream, or null when it cannot be read. */
+export async function probeFrameRates(file: string): Promise<FrameRates | null> {
+  try {
+    const { stdout } = await runCommand('ffprobe', [
+      '-v', 'error',
+      '-select_streams', 'v:0',
+      '-show_entries', 'stream=r_frame_rate,avg_frame_rate',
+      '-of', 'csv=p=0',
+      file,
+    ]);
+    const [nominal, average] = stdout.trim().split(',');
+    return nominal && average ? { nominal, average } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Rewrite a finished clip as a constant-frame-rate H.264 MP4, in place — the file a
+ * person can scrub, and roughly a third the size. Returns the rate it used, or null
+ * when the clip was already constant, unreadable, or ffmpeg refused.
+ */
+export async function makeConstantFrameRate(file: string): Promise<string | null> {
+  if (process.env.DEMO_NO_CFR === '1') return null;
+  const rates = await probeFrameRates(file);
+  if (!rates || !needsConstantFrameRate(rates)) return null;
+
+  const declared = Number(rates.nominal.split('/')[0]) / Number(rates.nominal.split('/')[1] || 1);
+  const fps = Math.round(declared) || 30;
+  const rewritten = `${file}.cfr.mp4`;
+  try {
+    await ffmpeg([
+      '-i', file,
+      '-c:v', 'libx264',
+      '-crf', '18',
+      '-preset', 'medium',
+      '-pix_fmt', 'yuv420p',
+      '-fps_mode', 'cfr',
+      '-r', String(fps),
+      '-c:a', 'copy',
+      '-movflags', '+faststart',
+      rewritten,
+    ]);
+  } catch {
+    await unlink(rewritten).catch(() => undefined);
+    return null;
+  }
+  await rename(rewritten, file);
+  return `${fps} fps`;
 }
 
 export function defaultPaths(outDir: string, flowId: string): FlowPaths {
