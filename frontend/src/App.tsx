@@ -42,6 +42,7 @@ import { createDefaultConfig } from './utils/renderUtils'
 import { RenderConfigContext } from './contexts/RenderConfigContext'
 import { ProfileProvider } from './services/profiles/ProfileContext'
 import { ProfileIcon } from './components/ProfileIcon'
+import { VirtualKeyboard } from './components/VirtualKeyboard/VirtualKeyboard'
 import packageJson from '../package.json'
 import './App.css'
 
@@ -377,6 +378,8 @@ function App() {
             // External plugins MUST use this instead of importing ProfileIcon directly
             // to avoid React context identity mismatch when the plugin is bundled.
             ProfileIcon: (props) => <ProfileIcon {...props} />,
+            // Host-provided reusable on-screen keyboard (v10 — Feature 104).
+            VirtualKeyboard: (props) => <VirtualKeyboard {...props} />,
           },
           // v3 score player — proxy that delegates to hook-backed implementation
           // once V3PluginWrapper sets scorePlayerRef.current = bridge.api.

@@ -183,6 +183,42 @@ function extractTimeSignature(score: Score): { numerator: number; denominator: n
  *
  * @returns ScorePlayerBridge — { api: PluginScorePlayerContext, internal: ScorePlayerInternal }
  */
+/**
+ * Shared empty pitch set — stable reference for "nothing sounding" so React
+ * deps that receive `activeNotePitches` do not change on every idle render.
+ */
+const EMPTY_PITCH_SET: ReadonlySet<number> = new Set<number>();
+
+/**
+ * v10 (Feature 104): build a note-id → MIDI-pitch index from a note array.
+ * Pure helper, exported for testing.
+ */
+export function buildNotePitchIndex(
+  notes: ReadonlyArray<{ id: string; pitch: number }>,
+): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const n of notes) map.set(n.id, n.pitch);
+  return map;
+}
+
+/**
+ * v10 (Feature 104): map highlighted note IDs to their MIDI pitches using a
+ * prebuilt index. Returns the shared empty set when nothing is highlighted.
+ * Pure helper, exported for testing.
+ */
+export function highlightedIdsToPitches(
+  index: ReadonlyMap<string, number>,
+  highlightedNoteIds: ReadonlySet<string>,
+): ReadonlySet<number> {
+  if (highlightedNoteIds.size === 0) return EMPTY_PITCH_SET;
+  const pitches = new Set<number>();
+  for (const id of highlightedNoteIds) {
+    const pitch = index.get(id);
+    if (pitch !== undefined) pitches.add(pitch);
+  }
+  return pitches;
+}
+
 export function useScorePlayerBridge(): ScorePlayerBridge {
   // ─── Score state ────────────────────────────────────────────────────────
 
@@ -284,6 +320,16 @@ export function useScorePlayerBridge(): ScorePlayerBridge {
     playbackState.status
   );
 
+  // ─── v10 (Feature 104): active note pitches ──────────────────────────────
+  // Pitches of the notes currently sounding — drives follow-along displays
+  // (e.g. the reusable keyboard). Derived from the same highlight set as the
+  // score renderer, so playback/seek/pause behaviour stays consistent.
+  const notePitchIndex = useMemo(() => buildNotePitchIndex(filteredNotes), [filteredNotes]);
+  const activeNotePitches = useMemo(
+    () => highlightedIdsToPitches(notePitchIndex, highlightedNoteIds),
+    [notePitchIndex, highlightedNoteIds],
+  );
+
   // ─── Computed plugin-level status ────────────────────────────────────────
 
   const pluginStatus = useMemo((): import('./types').PluginPlaybackStatus => {
@@ -315,6 +361,7 @@ export function useScorePlayerBridge(): ScorePlayerBridge {
     currentTick: 0,
     totalDurationTicks: 0,
     highlightedNoteIds: new Set<string>(),
+    activeNotePitches: EMPTY_PITCH_SET,
     bpm: 0,
     exactBpm: 0,
     title: null,
@@ -337,6 +384,7 @@ export function useScorePlayerBridge(): ScorePlayerBridge {
       currentTick: playbackState.currentTick,
       totalDurationTicks: playbackState.totalDurationTicks,
       highlightedNoteIds,
+      activeNotePitches,
       bpm: effectiveBpm,
       exactBpm,
       title,
@@ -352,6 +400,7 @@ export function useScorePlayerBridge(): ScorePlayerBridge {
     playbackState.currentTick,
     playbackState.totalDurationTicks,
     highlightedNoteIds,
+    activeNotePitches,
     effectiveBpm,
     exactBpm,
     title,
@@ -696,6 +745,25 @@ export function useScorePlayerBridge(): ScorePlayerBridge {
     [score],
   );
 
+  // ─── getScorePitchRange (Feature 104 / v10) ───────────────────────────────
+  // Lowest/highest MIDI pitch across the loaded score. Lets a view size a
+  // keyboard to the piece's real range instead of a fixed 88-key span, so most
+  // pieces need no scrolling.
+  const getScorePitchRange = useCallback(
+    (): { readonly minMidi: number; readonly maxMidi: number } | null => {
+      if (notes.length === 0) return null;
+      let min = 127;
+      let max = 0;
+      for (const n of notes) {
+        if (n.pitch < min) min = n.pitch;
+        if (n.pitch > max) max = n.pitch;
+      }
+      if (min > max) return null;
+      return { minMidi: min, maxMidi: max };
+    },
+    [notes],
+  );
+
   // ─── rawTickToExpandedTick (Feature 077) ──────────────────────────────────
   // Build a sorted table of (rawTick, offset) entries from rawNotes→notes ID matching.
   // Within each repeat section the offset is constant, so binary-searching the
@@ -891,6 +959,7 @@ export function useScorePlayerBridge(): ScorePlayerBridge {
     getCurrentTickLive,
     extractPracticeNotes,
     getMeasureEndTicks,
+    getScorePitchRange,
     rawTickToExpandedTick,
     getPhrases,
     getRegionDifficulty,
@@ -915,6 +984,7 @@ export function useScorePlayerBridge(): ScorePlayerBridge {
     getCurrentTickLive,
     extractPracticeNotes,
     getMeasureEndTicks,
+    getScorePitchRange,
     rawTickToExpandedTick,
     getPhrases,
     getRegionDifficulty,
@@ -970,6 +1040,7 @@ export function createNoOpScorePlayer(): PluginScorePlayerContext {
     currentTick: 0,
     totalDurationTicks: 0,
     highlightedNoteIds: new Set<string>(),
+    activeNotePitches: EMPTY_PITCH_SET,
     bpm: 0,
     exactBpm: 0,
     title: null,
@@ -997,6 +1068,7 @@ export function createNoOpScorePlayer(): PluginScorePlayerContext {
     getCurrentTickLive: () => 0,
     extractPracticeNotes: (_staffIndex: number, _maxCount?: number) => null,
     getMeasureEndTicks: () => null,
+    getScorePitchRange: () => null,
     rawTickToExpandedTick: (rawTick: number) => rawTick,
     getPhrases: () => null,
     getRegionDifficulty: () => null,
@@ -1041,6 +1113,7 @@ export function createScorePlayerProxy(
     getCurrentTickLive: (...args) => proxyRef.current.getCurrentTickLive(...args),
     extractPracticeNotes: (...args) => proxyRef.current.extractPracticeNotes(...args),
     getMeasureEndTicks: () => proxyRef.current.getMeasureEndTicks(),
+    getScorePitchRange: () => proxyRef.current.getScorePitchRange(),
     rawTickToExpandedTick: (...args) => proxyRef.current.rawTickToExpandedTick(...args),
     getPhrases: () => proxyRef.current.getPhrases(),
     getRegionDifficulty: (...args) => proxyRef.current.getRegionDifficulty(...args),

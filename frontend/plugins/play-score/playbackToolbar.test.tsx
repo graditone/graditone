@@ -14,7 +14,7 @@ import { LocaleProvider } from '../../src/i18n/index';
 
 // Stable ProfileContext so ProfileIcon (added to toolbar) doesn't throw
 vi.mock('../../src/services/profiles/ProfileContext', () => ({
-  useProfile: () => ({ activeProfile: { id: 'test', name: 'Test' } }),
+  useProfile: () => ({ activeProfile: { id: 'test', name: 'Test' }, ready: true }),
   ProfileProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 
@@ -46,6 +46,9 @@ function makeDefaultProps(
     metronomeSubdivision: 1 as const,
     onMetronomeSubdivisionChange: vi.fn(),
     metronomeSubBeatIndex: 0,
+    // Virtual keyboard (Feature 104)
+    keyboardOpen: false,
+    onToggleKeyboard: vi.fn(),
     ...overrides,
   };
 }
@@ -217,3 +220,36 @@ describe('PlaybackToolbar — tempo stepper (shared widget)', () => {
   });
 });
 
+
+// ---------------------------------------------------------------------------
+// Feature 104: virtual keyboard toggle
+// ---------------------------------------------------------------------------
+
+describe('PlaybackToolbar — virtual keyboard toggle (Feature 104)', () => {
+  it('renders the keyboard toggle immediately left of the profile icon', () => {
+    render(<PlaybackToolbar {...makeDefaultProps()} />, { wrapper: TestWrapper });
+    const toggle = screen.getByTestId('play-score-keyboard-toggle');
+    const profile = screen.getByTestId('profile-icon-btn');
+
+    // The toggle appears before the profile icon in document order.
+    expect(
+      toggle.compareDocumentPosition(profile) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('reflects open state via aria-pressed', () => {
+    const { rerender } = render(
+      <PlaybackToolbar {...makeDefaultProps({ keyboardOpen: false })} />, { wrapper: TestWrapper });
+    expect(screen.getByTestId('play-score-keyboard-toggle').getAttribute('aria-pressed')).toBe('false');
+
+    rerender(<PlaybackToolbar {...makeDefaultProps({ keyboardOpen: true })} />);
+    expect(screen.getByTestId('play-score-keyboard-toggle').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('calls onToggleKeyboard when clicked', () => {
+    const onToggleKeyboard = vi.fn();
+    render(<PlaybackToolbar {...makeDefaultProps({ onToggleKeyboard })} />, { wrapper: TestWrapper });
+    fireEvent.click(screen.getByTestId('play-score-keyboard-toggle'));
+    expect(onToggleKeyboard).toHaveBeenCalledTimes(1);
+  });
+});

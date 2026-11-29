@@ -77,6 +77,7 @@ function makeIdleState(overrides: Partial<ScorePlayerState> = {}): ScorePlayerSt
     currentTick: 0,
     totalDurationTicks: 0,
     highlightedNoteIds: new Set<string>(),
+    activeNotePitches: new Set<number>(),
     bpm: 120,
     title: null,
     error: null,
@@ -115,6 +116,26 @@ function createMockContext(stateOverride: Partial<ScorePlayerState> = {}, ScoreR
       StaffViewer: () => null,
       ScoreRenderer: ScoreRendererOverride ?? (() => null),
       ScoreSelector: MockScoreSelector,
+      // Feature 104: shared keyboard mock — surfaces activeMidiNotes and playNote.
+      VirtualKeyboard: (props: {
+        activeMidiNotes?: ReadonlySet<number>;
+        fitMidiRange?: { min: number; max: number };
+        playNote?: (e: { midiNote: number; timestamp: number; type: 'attack' | 'release' }) => void;
+      }) => (
+        <div
+          data-testid="mock-virtual-keyboard"
+          data-active={[...(props.activeMidiNotes ?? [])].sort((a, b) => a - b).join(',')}
+          data-fit={props.fitMidiRange ? `${props.fitMidiRange.min}-${props.fitMidiRange.max}` : ''}
+        >
+          <button
+            type="button"
+            data-testid="mock-vk-key"
+            onClick={() => props.playNote?.({ midiNote: 60, timestamp: Date.now(), type: 'attack' })}
+          >
+            C4
+          </button>
+        </div>
+      ),
     },
     scorePlayer: {
       getCatalogue: () => MOCK_CATALOGUE,
@@ -126,6 +147,7 @@ function createMockContext(stateOverride: Partial<ScorePlayerState> = {}, ScoreR
       setPinnedStart: vi.fn(),
       setLoopEnd: vi.fn(),
       setTempoMultiplier: vi.fn(),
+      getScorePitchRange: vi.fn(() => null),
       subscribe: (handler: MockSubscribeHandler) => {
         // Immediate call with current state (push model)
         handler(currentState);
@@ -760,5 +782,95 @@ describe('PlayScorePlugin — US7: Tempo control', () => {
     // Stop/play should NOT have been called
     expect(ctx.context.scorePlayer.stop as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
     expect(ctx.context.scorePlayer.play as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Feature 104 — reusable virtual keyboard in the Play plugin
+// ---------------------------------------------------------------------------
+
+describe('PlayScorePlugin — reusable virtual keyboard (Feature 104)', () => {
+  function renderPlayer(stateOverride: Partial<ScorePlayerState> = {}) {
+    const ctx = createMockContext(stateOverride);
+    render(<PlayScorePlugin context={ctx.context} />, { wrapper: TestWrapper });
+    // Navigate to the player screen by selecting the first catalogue score.
+    fireEvent.click(screen.getByText(MOCK_CATALOGUE[0].displayName));
+    return ctx;
+  }
+
+  it('US1: keyboard is hidden by default and toggles on/off', () => {
+    renderPlayer();
+    expect(screen.queryByTestId('play-score-keyboard-panel')).toBeNull();
+
+    const toggle = screen.getByTestId('play-score-keyboard-toggle');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(toggle);
+    expect(screen.getByTestId('play-score-keyboard-panel')).toBeTruthy();
+    expect(screen.getByTestId('mock-virtual-keyboard')).toBeTruthy();
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(toggle);
+    expect(screen.queryByTestId('play-score-keyboard-panel')).toBeNull();
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('US2: forwards activeNotePitches from playback state to the keyboard', () => {
+    const ctx = renderPlayer();
+    fireEvent.click(screen.getByTestId('play-score-keyboard-toggle'));
+
+    expect(screen.getByTestId('mock-virtual-keyboard').getAttribute('data-active')).toBe('');
+
+    act(() => {
+      ctx.simulateStateChange({ status: 'playing', activeNotePitches: new Set([60, 64, 67]) });
+    });
+    expect(screen.getByTestId('mock-virtual-keyboard').getAttribute('data-active')).toBe('60,64,67');
+
+    act(() => {
+      ctx.simulateStateChange({ status: 'ready', activeNotePitches: new Set() });
+    });
+    expect(screen.getByTestId('mock-virtual-keyboard').getAttribute('data-active')).toBe('');
+  });
+
+  it('US3: tapping a keyboard key plays audio without altering playback', () => {
+    const ctx = renderPlayer();
+    fireEvent.click(screen.getByTestId('play-score-keyboard-toggle'));
+
+    fireEvent.click(screen.getByTestId('mock-vk-key'));
+
+    expect(ctx.context.playNote).toHaveBeenCalledWith(
+      expect.objectContaining({ midiNote: 60, type: 'attack' }),
+    );
+    expect(ctx.context.scorePlayer.play as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
+    expect(ctx.context.scorePlayer.pause as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
+    expect(ctx.context.scorePlayer.seekToTick as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Feature 104 — keyboard sizing to the score range
+// ---------------------------------------------------------------------------
+
+describe('PlayScorePlugin — keyboard fits the score pitch range (Feature 104)', () => {
+  it('passes fitMidiRange from scorePlayer.getScorePitchRange() to the keyboard', () => {
+    const ctx = createMockContext();
+    (ctx.context.scorePlayer.getScorePitchRange as ReturnType<typeof vi.fn>)
+      .mockReturnValue({ minMidi: 48, maxMidi: 84 });
+
+    render(<PlayScorePlugin context={ctx.context} />, { wrapper: TestWrapper });
+    fireEvent.click(screen.getByText(MOCK_CATALOGUE[0].displayName));
+    fireEvent.click(screen.getByTestId('play-score-keyboard-toggle'));
+
+    expect(screen.getByTestId('mock-virtual-keyboard').getAttribute('data-fit')).toBe('48-84');
+  });
+
+  it('passes no fitMidiRange when the score range is unknown', () => {
+    const ctx = createMockContext();
+    // Default mock returns null.
+    render(<PlayScorePlugin context={ctx.context} />, { wrapper: TestWrapper });
+    fireEvent.click(screen.getByText(MOCK_CATALOGUE[0].displayName));
+    fireEvent.click(screen.getByTestId('play-score-keyboard-toggle'));
+
+    expect(screen.getByTestId('mock-virtual-keyboard').getAttribute('data-fit')).toBe('');
   });
 });

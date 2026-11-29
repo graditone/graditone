@@ -64,6 +64,11 @@ export interface PlaybackToolbarProps {
   onMetronomeSubdivisionChange: (s: MetronomeSubdivision) => void;
   /** Position within the current beat subdivision cycle (0 = on-beat) */
   metronomeSubBeatIndex: number;
+  // Feature 104: virtual keyboard
+  /** Whether the reusable keyboard panel is currently shown */
+  keyboardOpen: boolean;
+  /** Toggle the keyboard panel on/off */
+  onToggleKeyboard: () => void;
 }
 
 export function PlaybackToolbar({
@@ -85,6 +90,8 @@ export function PlaybackToolbar({
   onMetronomeToggle,
   metronomeSubdivision,
   onMetronomeSubdivisionChange,
+  keyboardOpen,
+  onToggleKeyboard,
 }: PlaybackToolbarProps) {
   const { t } = useTranslation();
   const isPlaying = status === 'playing';
@@ -184,7 +191,20 @@ export function PlaybackToolbar({
         }}
       />
 
-            {/* Feature 080: Profile icon — rightmost toolbar element */}
+      {/* Feature 104: virtual keyboard toggle — immediately left of the profile icon */}
+      <button
+        type="button"
+        className={`play-score__toolbar-btn play-score__toolbar-btn--keyboard${keyboardOpen ? ' is-active' : ''}`}
+        data-testid="play-score-keyboard-toggle"
+        onClick={onToggleKeyboard}
+        aria-label={t('play_score.toolbar.keyboard_toggle_aria')}
+        aria-pressed={keyboardOpen}
+        title={t('play_score.toolbar.keyboard_toggle_title')}
+      >
+        🎹
+      </button>
+
+      {/* Feature 080: Profile icon — rightmost toolbar element */}
       <ProfileIcon className="profile-icon-container--toolbar" />
     </div>
   );

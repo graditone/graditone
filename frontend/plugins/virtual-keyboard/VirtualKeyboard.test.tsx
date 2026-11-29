@@ -1,50 +1,77 @@
 /**
- * VirtualKeyboard component tests — T010
- * Feature 030: Plugin Architecture (US1 — Play Virtual Keyboard)
+ * VirtualKeyboard plugin view tests — Feature 030 / Feature 104
  *
- * Constitution Principle V: tests written and verified failing before
- * VirtualKeyboard.tsx implementation is committed.
+ * Feature 104 moved the keyboard itself into the shared host component
+ * (`context.components.VirtualKeyboard`). These tests verify that this view
+ * *composes* the shared keyboard correctly — passing `playNote`, `onKeyDown`
+ * and `onKeyUp` through — and keeps its own chrome (title, staff, Clear).
  *
- * Covers (per tasks.md T010):
- * - Renders 14+ white keys and 10 black keys per octave
- * - Key press applies .key--pressed CSS class
- * - Key press calls context.emitNote() and context.playNote() with correct midiNote
- * - White key C4 emits midiNote: 60
- * - Black key C#4 emits midiNote: 61
+ * Keyboard layout / pressed-state / touch-guard behaviour is covered by the
+ * shared module's own suite: src/components/VirtualKeyboard/VirtualKeyboard.test.tsx.
+ *
+ * Constitution Principle V: written before the composition change is relied on.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { VirtualKeyboard } from './VirtualKeyboard';
-import type { PluginContext, PluginManifest, PluginStaffViewerProps } from '../../src/plugin-api/index';
+import type {
+  PluginContext,
+  PluginManifest,
+  PluginStaffViewerProps,
+  PluginVirtualKeyboardProps,
+} from '../../src/plugin-api/index';
 import { LocaleProvider } from '../../src/i18n/index';
 
 const makeManifest = (): PluginManifest => ({
   id: 'virtual-keyboard',
   name: 'Virtual Keyboard',
   version: '1.0.0',
-  pluginApiVersion: '1',
+  pluginApiVersion: '10',
   entryPoint: 'index.js',
   origin: 'builtin',
 });
+
+/** Test double for the shared keyboard — exposes handles that drive its props. */
+let lastKeyboardProps: PluginVirtualKeyboardProps | null = null;
+
+function MockVirtualKeyboard(props: PluginVirtualKeyboardProps) {
+  lastKeyboardProps = props;
+  return (
+    <div data-testid="mock-virtual-keyboard">
+      <button
+        type="button"
+        data-testid="vk-c4"
+        onMouseDown={() => {
+          const ts = Date.now();
+          props.playNote?.({ midiNote: 60, timestamp: ts, type: 'attack' });
+          props.onKeyDown?.(60, ts);
+        }}
+        onMouseUp={() => {
+          props.playNote?.({ midiNote: 60, timestamp: Date.now(), type: 'release' });
+          props.onKeyUp?.(60, Date.now());
+        }}
+      >
+        C4
+      </button>
+    </div>
+  );
+}
 
 function makeContext(emitNote = vi.fn(), playNote = vi.fn()): PluginContext {
   return {
     emitNote,
     playNote,
     manifest: makeManifest(),
-    midi: {
-      // No-op stub: returns a no-op unsubscribe function.
-      subscribe: () => () => {},
-    },
+    midi: { subscribe: () => () => {} },
     components: {
-      // Lightweight stub — isolates VirtualKeyboard from the real notation engine.
       // Renders data-note-count so tests can inspect when notes are committed.
       StaffViewer: ({ notes }: PluginStaffViewerProps) => (
         <div data-testid="mock-staff-viewer" data-note-count={String(notes.length)} />
       ),
+      VirtualKeyboard: MockVirtualKeyboard,
     },
-  };
+  } as unknown as PluginContext;
 }
 
 /** Provide LocaleProvider for tests */
@@ -52,7 +79,7 @@ function TestWrapper({ children }: { children: React.ReactNode }) {
   return <LocaleProvider locale="en">{children}</LocaleProvider>;
 }
 
-describe('VirtualKeyboard', () => {
+describe('VirtualKeyboard plugin view', () => {
   let emitNote: ReturnType<typeof vi.fn>;
   let playNote: ReturnType<typeof vi.fn>;
   let context: PluginContext;
@@ -61,66 +88,50 @@ describe('VirtualKeyboard', () => {
     emitNote = vi.fn();
     playNote = vi.fn();
     context = makeContext(emitNote, playNote);
+    lastKeyboardProps = null;
   });
 
-  describe('keyboard layout', () => {
-    it('renders at least 14 white keys', () => {
+  describe('composition', () => {
+    it('renders the shared keyboard via the plugin API', () => {
       render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const whiteKeys = document.querySelectorAll('.key--white');
-      expect(whiteKeys.length).toBeGreaterThanOrEqual(14);
+      expect(screen.getByTestId('mock-virtual-keyboard')).toBeDefined();
+      expect(lastKeyboardProps).not.toBeNull();
     });
 
-    it('renders at least 10 black keys', () => {
+    it('passes context.playNote, onKeyDown and onKeyUp to the shared keyboard', () => {
       render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const blackKeys = document.querySelectorAll('.key--black');
-      expect(blackKeys.length).toBeGreaterThanOrEqual(10);
+      expect(lastKeyboardProps!.playNote).toBe(context.playNote);
+      expect(typeof lastKeyboardProps!.onKeyDown).toBe('function');
+      expect(typeof lastKeyboardProps!.onKeyUp).toBe('function');
     });
 
-    it('renders the StaffViewer component via the plugin API', () => {
+    it('renders the StaffViewer via the plugin API', () => {
       render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
       expect(screen.getByTestId('mock-staff-viewer')).toBeDefined();
     });
   });
 
   describe('key interactions', () => {
-    it('calls context.emitNote when a white key is pressed', () => {
+    it('emits a note to the host when a key is pressed', () => {
       render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const whiteKeys = document.querySelectorAll('.key--white');
-      fireEvent.mouseDown(whiteKeys[0]);
+      fireEvent.mouseDown(screen.getByTestId('vk-c4'));
       expect(emitNote).toHaveBeenCalledTimes(1);
+      expect(emitNote).toHaveBeenCalledWith(expect.objectContaining({ midiNote: 60 }));
     });
 
-    it('calls context.emitNote when a black key is pressed', () => {
+    it('plays audio through the shared keyboard (attack on press, release on release)', () => {
       render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const blackKeys = document.querySelectorAll('.key--black');
-      fireEvent.mouseDown(blackKeys[0]);
-      expect(emitNote).toHaveBeenCalledTimes(1);
-    });
-
-    it('calls context.playNote with type:attack on mousedown', () => {
-      render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const c4 = document.querySelector('[data-midi="60"]');
-      fireEvent.mouseDown(c4!);
-      expect(playNote).toHaveBeenCalledWith(
-        expect.objectContaining({ midiNote: 60, type: 'attack' })
-      );
-    });
-
-    it('calls context.playNote with type:release on mouseup', () => {
-      render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const c4 = document.querySelector('[data-midi="60"]');
-      fireEvent.mouseDown(c4!);
-      fireEvent.mouseUp(c4!);
-      expect(playNote).toHaveBeenCalledWith(
-        expect.objectContaining({ midiNote: 60, type: 'release' })
-      );
+      const key = screen.getByTestId('vk-c4');
+      fireEvent.mouseDown(key);
+      expect(playNote).toHaveBeenCalledWith(expect.objectContaining({ midiNote: 60, type: 'attack' }));
+      fireEvent.mouseUp(key);
+      expect(playNote).toHaveBeenCalledWith(expect.objectContaining({ midiNote: 60, type: 'release' }));
     });
 
     it('emits a PluginNoteEvent with midiNote and timestamp', () => {
       render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
       const before = Date.now();
-      const whiteKeys = document.querySelectorAll('.key--white');
-      fireEvent.mouseDown(whiteKeys[0]);
+      fireEvent.mouseDown(screen.getByTestId('vk-c4'));
       const after = Date.now();
 
       const event = emitNote.mock.calls[0][0];
@@ -130,138 +141,64 @@ describe('VirtualKeyboard', () => {
     });
   });
 
-  describe('MIDI note mapping', () => {
-    it('middle C (C4) emits midiNote: 60', () => {
-      render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      // C4 is middle C — find the key with data-midi="60"
-      const c4 = document.querySelector('[data-midi="60"]');
-      expect(c4).not.toBeNull();
-      fireEvent.mouseDown(c4!);
-      expect(emitNote).toHaveBeenCalledWith(
-        expect.objectContaining({ midiNote: 60 })
-      );
-    });
-
-    it('C#4 (black key) emits midiNote: 61', () => {
-      render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const cSharp4 = document.querySelector('[data-midi="61"]');
-      expect(cSharp4).not.toBeNull();
-      fireEvent.mouseDown(cSharp4!);
-      expect(emitNote).toHaveBeenCalledWith(
-        expect.objectContaining({ midiNote: 61 })
-      );
-    });
-  });
-
-  describe('visual pressed state', () => {
-    it('adds key--pressed class on mousedown', () => {
-      render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const c4 = document.querySelector('[data-midi="60"]') as HTMLElement;
-      expect(c4.classList.contains('key--pressed')).toBe(false);
-      fireEvent.mouseDown(c4);
-      expect(c4.classList.contains('key--pressed')).toBe(true);
-    });
-
-    it('removes key--pressed class on mouseup', () => {
-      render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const c4 = document.querySelector('[data-midi="60"]') as HTMLElement;
-      fireEvent.mouseDown(c4);
-      fireEvent.mouseUp(c4);
-      expect(c4.classList.contains('key--pressed')).toBe(false);
-    });
-
-    it('removes key--pressed class on mouseleave', () => {
-      render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const c4 = document.querySelector('[data-midi="60"]') as HTMLElement;
-      fireEvent.mouseDown(c4);
-      fireEvent.mouseLeave(c4);
-      expect(c4.classList.contains('key--pressed')).toBe(false);
-    });
-  });
-
   describe('note timing and duration', () => {
-    it('does NOT add a note to StaffViewer on mousedown — only on mouseup', async () => {
+    it('does NOT add a note to StaffViewer on press — only on release', async () => {
       render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
       const viewer = screen.getByTestId('mock-staff-viewer');
-      const c4 = document.querySelector('[data-midi="60"]') as HTMLElement;
+      const key = screen.getByTestId('vk-c4');
 
       expect(viewer.getAttribute('data-note-count')).toBe('0');
-      await act(async () => { fireEvent.mouseDown(c4); });
-      // Note is NOT committed until the key is released
+      await act(async () => { fireEvent.mouseDown(key); });
       expect(viewer.getAttribute('data-note-count')).toBe('0');
 
-      await act(async () => { fireEvent.mouseUp(c4); });
+      await act(async () => { fireEvent.mouseUp(key); });
       expect(viewer.getAttribute('data-note-count')).toBe('1');
     });
 
     it('sets durationMs on the committed note', async () => {
-      // Use a capture helper to read the actual notes array passed to StaffViewer.
       let capturedNotes: import('../../src/plugin-api/index').PluginNoteEvent[] = [];
-      const capturingContext: PluginContext = {
-        emitNote: vi.fn(),
-        playNote: vi.fn(),
-        manifest: makeManifest(),
-        midi: { subscribe: () => () => {} },
+      const capturingContext = {
+        ...context,
         components: {
           StaffViewer: ({ notes }: PluginStaffViewerProps) => {
             capturedNotes = [...notes];
             return <div data-testid="mock-staff-viewer" />;
           },
+          VirtualKeyboard: MockVirtualKeyboard,
         },
-      };
+      } as unknown as PluginContext;
 
       render(<VirtualKeyboard context={capturingContext} />, { wrapper: TestWrapper });
-      const c4 = document.querySelector('[data-midi="60"]') as HTMLElement;
+      const key = screen.getByTestId('vk-c4');
 
-      const before = Date.now();
-      await act(async () => { fireEvent.mouseDown(c4); });
-      await act(async () => { fireEvent.mouseUp(c4); });
-      const after = Date.now();
+      await act(async () => { fireEvent.mouseDown(key); });
+      await act(async () => { fireEvent.mouseUp(key); });
 
       expect(capturedNotes).toHaveLength(1);
-      const note = capturedNotes[0];
-      expect(note.midiNote).toBe(60);
-      expect(note.durationMs).toBeGreaterThanOrEqual(0);
-      expect(note.durationMs).toBeLessThanOrEqual(after - before + 10); // small fuzz
-    });
-  });
-
-  describe('touch / mouse dual-source guard', () => {
-    it('does NOT fire a second attack when mousedown follows touchstart within 500 ms', () => {
-      render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const c4 = document.querySelector('[data-midi="60"]') as HTMLElement;
-
-      // Simulate a touch sequence followed immediately by the browser's
-      // synthetic mouse event (mobile browsers do this within ~300 ms).
-      fireEvent.touchStart(c4, { touches: [{ identifier: 1 }] });
-      fireEvent.mouseDown(c4);
-
-      // emitNote should be called exactly once (from the touchstart handler),
-      // not a second time from the synthetic mousedown.
-      expect(emitNote).toHaveBeenCalledTimes(1);
+      expect(capturedNotes[0].midiNote).toBe(60);
+      expect(typeof capturedNotes[0].durationMs).toBe('number');
+      expect(capturedNotes[0].durationMs).toBeGreaterThanOrEqual(0);
     });
   });
 
   describe('clear button', () => {
     it('renders a "Clear" button', () => {
       render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
-      const btn = screen.getByRole('button', { name: /clear/i });
-      expect(btn).toBeTruthy();
+      expect(screen.getByRole('button', { name: /clear/i })).toBeTruthy();
     });
 
     it('clicking Clear empties all notes from the StaffViewer', async () => {
       render(<VirtualKeyboard context={context} />, { wrapper: TestWrapper });
       const viewer = screen.getByTestId('mock-staff-viewer');
-      const c4 = document.querySelector('[data-midi="60"]') as HTMLElement;
+      const key = screen.getByTestId('vk-c4');
 
-      // Add a note: press and release.
-      await act(async () => { fireEvent.mouseDown(c4); });
-      await act(async () => { fireEvent.mouseUp(c4); });
+      await act(async () => { fireEvent.mouseDown(key); });
+      await act(async () => { fireEvent.mouseUp(key); });
       expect(viewer.getAttribute('data-note-count')).toBe('1');
 
-      // Click Clear.
-      const btn = screen.getByRole('button', { name: /clear/i });
-      await act(async () => { fireEvent.click(btn); });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /clear/i }));
+      });
       expect(viewer.getAttribute('data-note-count')).toBe('0');
     });
   });

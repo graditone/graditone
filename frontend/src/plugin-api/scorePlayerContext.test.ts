@@ -21,7 +21,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import React, { type ReactNode } from 'react';
 import { TempoStateProvider } from '../services/state/TempoStateContext';
-import { useScorePlayerContext, createNoOpScorePlayer } from './scorePlayerContext';
+import { useScorePlayerContext, createNoOpScorePlayer, buildNotePitchIndex, highlightedIdsToPitches } from './scorePlayerContext';
 import { PRELOADED_SCORES, PRELOADED_CATALOG } from '../data/preloadedScores';
 
 // ---------------------------------------------------------------------------
@@ -1189,5 +1189,67 @@ describe('setPlaybackStaffFilter regression — Feature 083 (T026)', () => {
     const state = getSubscribedState(result.current);
     expect(state.staffCount).toBe(2);
     expect(state.status).toBe('ready');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Feature 104 (v10): activeNotePitches
+// ---------------------------------------------------------------------------
+
+describe('activeNotePitches — Feature 104 (v10)', () => {
+  it('buildNotePitchIndex maps note ids to pitches', () => {
+    const idx = buildNotePitchIndex([
+      { id: 'a', pitch: 60 },
+      { id: 'b', pitch: 64 },
+    ]);
+    expect(idx.get('a')).toBe(60);
+    expect(idx.get('b')).toBe(64);
+  });
+
+  it('highlightedIdsToPitches returns the pitches of highlighted ids', () => {
+    const idx = buildNotePitchIndex([{ id: 'a', pitch: 60 }, { id: 'b', pitch: 64 }]);
+    const pitches = highlightedIdsToPitches(idx, new Set(['a', 'b']));
+    expect([...pitches].sort((x, y) => x - y)).toEqual([60, 64]);
+  });
+
+  it('highlightedIdsToPitches ignores ids not present in the index', () => {
+    const idx = buildNotePitchIndex([{ id: 'a', pitch: 60 }]);
+    const pitches = highlightedIdsToPitches(idx, new Set(['a', 'missing']));
+    expect([...pitches]).toEqual([60]);
+  });
+
+  it('highlightedIdsToPitches returns an empty set when nothing is highlighted', () => {
+    const idx = buildNotePitchIndex([{ id: 'a', pitch: 60 }]);
+    expect(highlightedIdsToPitches(idx, new Set()).size).toBe(0);
+  });
+
+  it('subscription state includes activeNotePitches (empty when idle)', () => {
+    const { result } = renderHook(() => useScorePlayerContext(), { wrapper });
+    const state = getSubscribedState(result.current);
+    expect(state.activeNotePitches).toBeInstanceOf(Set);
+    expect(state.activeNotePitches.size).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Feature 104 (v10): getScorePitchRange
+// ---------------------------------------------------------------------------
+
+describe('getScorePitchRange — Feature 104 (v10)', () => {
+  it('returns null when no score is loaded', () => {
+    const { result } = renderHook(() => useScorePlayerContext(), { wrapper });
+    expect(result.current.getScorePitchRange()).toBeNull();
+  });
+
+  it('returns the min and max MIDI pitch of the loaded score', async () => {
+    mockImportFile.mockResolvedValue({ ...mockImportResult, score: mockScore });
+    const { result } = renderHook(() => useScorePlayerContext(), { wrapper });
+
+    await act(async () => {
+      await result.current.loadScore({ kind: 'catalogue', catalogueId: 'bach-invention-1' });
+    });
+
+    // mockScore notes: pitch 60 and 62.
+    expect(result.current.getScorePitchRange()).toEqual({ minMidi: 60, maxMidi: 62 });
   });
 });

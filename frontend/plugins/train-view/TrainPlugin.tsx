@@ -122,7 +122,7 @@ export function TrainPlugin({ context }: TrainPluginProps) {
   const [showScoreSelector, setShowScoreSelector] = useState(false);
   const [scorePlayerState, setScorePlayerState] = useState<ScorePlayerState>({
     status: 'idle', currentTick: 0, totalDurationTicks: 0,
-    highlightedNoteIds: new Set<string>(), bpm: 0, exactBpm: 0, pickupTicks: 0,
+    highlightedNoteIds: new Set<string>(), activeNotePitches: new Set<number>(), bpm: 0, exactBpm: 0, pickupTicks: 0,
     title: null, error: null,
     timeSignature: { numerator: 4, denominator: 4 }, staffCount: 0,
   });

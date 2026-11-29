@@ -496,6 +496,17 @@ export interface ScorePlayerState {
    */
   readonly highlightedNoteIds: ReadonlySet<string>;
   /**
+   * MIDI pitches (0–127) currently sounding at the playback position (v10).
+   *
+   * - Empty when status is 'idle' | 'loading' | 'error', or 'stopped' (→ 'ready').
+   * - Reflects the frozen position when status === 'paused'.
+   * - Stable reference when contents are unchanged (safe for React deps).
+   *
+   * Use case: drive a follow-along display (e.g. light up keyboard keys).
+   * Pitches only — no coordinates or layout data cross the boundary (Principle VI).
+   */
+  readonly activeNotePitches: ReadonlySet<number>;
+  /**
    * Effective playback tempo in BPM (originalBpm × tempoMultiplier), rounded to
    * the nearest integer.  Use this for display purposes.
    * 0 when no score is loaded.
@@ -677,6 +688,16 @@ export interface PluginScorePlayerContext {
    * Returns null if no score is loaded.
    */
   getMeasureEndTicks(): ReadonlyArray<number> | null;
+
+  /**
+   * Feature 104 (v10): Returns the lowest and highest MIDI pitch across the
+   * loaded score, or null if no score is loaded.
+   *
+   * Use case: size an on-screen keyboard to the piece's real range so most
+   * pieces fit without scrolling (pass the result to
+   * `context.components.VirtualKeyboard` as `fitMidiRange`).
+   */
+  getScorePitchRange(): { readonly minMidi: number; readonly maxMidi: number } | null;
 
   /**
    * Feature 067: Returns detected musical phrase regions for the loaded score.
@@ -992,6 +1013,52 @@ export interface OpenListDialogOptions {
 }
 
 // ---------------------------------------------------------------------------
+// v10 — Reusable Virtual Keyboard (Feature 104)
+// ---------------------------------------------------------------------------
+
+/**
+ * Props for the host-provided reusable on-screen piano keyboard (v10).
+ * Available to plugins via `context.components.VirtualKeyboard`.
+ *
+ * The component renders keys only; consumers compose their own chrome
+ * (titles, staff, clear buttons) around it.
+ *
+ * GEOMETRY CONSTRAINT (Principle VI): carries ONLY MIDI integers — no score
+ * coordinates. Key placement is static instrument geometry.
+ */
+export interface PluginVirtualKeyboardProps {
+  /**
+   * MIDI pitches to render as pressed from an external source (e.g. score
+   * playback). Out-of-range values (< 0 or > 127) are ignored. Combined with
+   * the keys the user is physically holding.
+   */
+  readonly activeMidiNotes?: ReadonlySet<number>;
+  /**
+   * Host audio routing. When provided, the component plays an attack on key
+   * press and a release on key release through this callback. When omitted, the
+   * component produces no audio of its own.
+   */
+  readonly playNote?: (event: PluginNoteEvent) => void;
+  /** Called on key press (observation only). */
+  readonly onKeyDown?: (midiNote: number, timestamp: number) => void;
+  /** Called on key release, with the attack timestamp. */
+  readonly onKeyUp?: (midiNote: number, attackedAt: number) => void;
+  /** Starting horizontal position in octaves relative to C4. Default 0. */
+  readonly initialOctaveShift?: number;
+  /**
+   * When set, render only the whole octaves covering this MIDI range, scaled to
+   * fit the available width (down to a minimum key width), so most scores fit
+   * without scrolling. Falls back to scrolling only when the range is too wide.
+   * When omitted, the full 88-key piano is rendered at a fixed key width.
+   *
+   * Typical source: `context.scorePlayer.getScorePitchRange()`.
+   */
+  readonly fitMidiRange?: { readonly min: number; readonly max: number };
+  /** Host layout hook. */
+  readonly className?: string;
+}
+
+// ---------------------------------------------------------------------------
 // Plugin context
 // ---------------------------------------------------------------------------
 
@@ -1119,6 +1186,19 @@ export interface PluginContext {
      * ```
      */
     readonly ProfileIcon: ComponentType<{ onProfileChange?: () => void; className?: string }>;
+    /**
+     * Host-provided reusable on-screen piano keyboard (v10 — Feature 104).
+     * Embeds the single shared keyboard implementation. Plugins MUST use this
+     * instead of copying keyboard code.
+     *
+     * ```tsx
+     * <context.components.VirtualKeyboard
+     *   activeMidiNotes={playerState.activeNotePitches}
+     *   playNote={context.playNote}
+     * />
+     * ```
+     */
+    readonly VirtualKeyboard: ComponentType<PluginVirtualKeyboardProps>;
   };
   /**
    * Score player context — the primary v3 extension (Feature 033).
@@ -1215,7 +1295,7 @@ export interface GraditonePlugin {
  * plugin whose declared version exceeds this value, so an un-bumped addition
  * could load on an older host that lacks it.
  */
-export const PLUGIN_API_VERSION = '9' as const;
+export const PLUGIN_API_VERSION = '10' as const;
 
 // ---------------------------------------------------------------------------
 // v8 types — Practice Saved Event (Feature 060)

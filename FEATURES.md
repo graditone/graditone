@@ -61,6 +61,7 @@ A tablet-native app for interactive scores, designed for practice and performanc
 ### 🎹 Plugin Architecture
 - **Extensible plugin system** - Add new interactive views via the Plugin API v4
 - **Virtual Keyboard** built-in plugin - Play notes directly in the browser
+  - **Shared reusable module** (Feature 104) - one keyboard implementation (`context.components.VirtualKeyboard`, Plugin API v10) embedded by plugin views; the standalone keyboard view and the Play plugin both compose it, and `ScorePlayerState.activeNotePitches` lets a view light keys in step with score playback
 - **Train** built-in plugin (v2) - Piano training exercise with scoring
   - **Pitch detection** - Microphone input via Web Audio API (shared stream)
   - **MIDI input** - Hardware MIDI keyboard support
@@ -122,6 +123,7 @@ The **Play Score** plugin is a built-in full-screen plugin that lets users load,
 - **Tempo control**: Slider adjusts playback speed from 10% to 200% in 1% increments; BPM floor ensures minimum playback is always ≥10 BPM; ±3% snap zone at 100%; snap-to-score-tempo resets to the score's marked BPM (Feature 083)
 - **WASM loading state**: All controls are disabled while the audio engine initialises
 - **Audio teardown**: All audio stops automatically when the plugin is closed or the page navigates away (SC-005)
+- **Virtual keyboard (Feature 104)**: A keyboard toggle in the toolbar — immediately left of the profile icon — shows a shared on-screen piano that acts as a follow-along display: the keys for the notes currently sounding light up in step with playback (the score engine keeps producing the audio), and the keyboard stays playable by hand without disturbing playback. The keyboard is **auto-sized to the piece's pitch range** (via `context.scorePlayer.getScorePitchRange()`), so most scores fit the screen without scrolling, and it is defined once (`context.components.VirtualKeyboard`) and reused by other views.
 
 ---
 

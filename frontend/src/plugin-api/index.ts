@@ -10,6 +10,9 @@
  *   reusable simultaneous chord detection utility; no version bump (additive only). *
  * Feature 071 (amendment): adds SCALE_OPTIONS — shared musical scale catalog,
  *   re-exported from ./scaleOptions (v9). *
+ * Feature 104: adds PluginVirtualKeyboardProps and the host-provided
+ *   context.components.VirtualKeyboard reusable keyboard; ScorePlayerState gains
+ *   activeNotePitches (v10). *
  * THIS IS THE ONLY MODULE plugin code is permitted to import from the host.
  * ESLint enforces this boundary via `no-restricted-imports` scoped to plugins/**.
  *
@@ -46,6 +49,8 @@ export type {
   PracticeSavedEvent,
   // v11 additions (Feature 083)
   HandMode,
+  // v10 additions (Feature 104)
+  PluginVirtualKeyboardProps,
 } from './types';
 
 export { PLUGIN_API_VERSION } from './types';
@@ -57,6 +62,9 @@ export type { ChordDetectorOptions, ChordResult } from '../utils/chordDetector';
 // Feature 080: Profile icon for plugin toolbars
 export { ProfileIcon } from '../components/ProfileIcon';
 export { TempoMetronomeControl } from '../components/TempoMetronomeControl';
+
+// Feature 104: reusable on-screen keyboard (also exposed via context.components.VirtualKeyboard)
+export { VirtualKeyboard } from '../components/VirtualKeyboard/VirtualKeyboard';
 export { scopedGetItem, scopedSetItem, scopedRemoveItem, getActiveProfileId } from '../services/profiles/profileStorage';
 
 // Feature 056: Saved practice types and storage services
