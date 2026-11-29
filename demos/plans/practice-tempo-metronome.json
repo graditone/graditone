@@ -4,20 +4,90 @@
     "id": "practice-tempo-metronome",
     "category": "practice",
     "audience": "first-time user",
-    "locales": ["en", "es"],
+    "locales": [
+      "en",
+      "es"
+    ],
     "texts": {
-      "en": { "title": "Tempo and metronome in Practice", "description": "Practise at your own tempo and with a metronome: tap the readout to arm it, and it waits for your first note before it starts." },
-      "es": { "title": "Tempo y metrónomo en Practicar", "description": "Practica a tu tempo y con metrónomo: toca el indicador para armarlo y esperará tu primera nota antes de arrancar." }
+      "en": {
+        "title": "Tempo and metronome in Practice",
+        "description": "Practise at your own tempo and with a metronome: tap the readout to arm it, and it waits for your first note before it starts."
+      },
+      "es": {
+        "title": "Tempo y metrónomo en Practicar",
+        "description": "Practica a tu tempo y con metrónomo: toca el indicador para armarlo y esperará tu primera nota antes de arrancar."
+      }
     }
   },
   "steps": [
-    { "phrase": "open practice", "action": "click", "hold": 1500, "captions": { "en": "Open Practice and load a piece.", "es": "Abre Practicar y carga una pieza." } },
-    { "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]", "action": "click", "hold": 2200, "waitForContent": { "script": "document.querySelectorAll('svg line, svg path').length > 40", "timeout": 30000 }, "captions": { "en": "Burgmüller's Arabesque.", "es": "Arabesque de Burgmüller." } },
-    { "selector": "[data-testid=\"practice-toolbar\"]", "action": "waitFor", "hold": 1400, "captions": { "en": "Practice carries the same tempo control as Play.", "es": "Practicar lleva el mismo control de tempo que Reproducir." } },
-    { "selector": "[data-testid=\"tempo-plus\"]", "action": "click", "hold": 2400, "captions": { "en": "Nudge the tempo up — slow it right down to learn a passage.", "es": "Sube el tempo poco a poco, o bájalo mucho para aprender un pasaje." } },
-    { "selector": "[data-testid=\"tempo-display\"]", "action": "click", "hold": 2800, "captions": { "en": "Tap the readout to arm the metronome: it waits for your first note and starts in time with you.", "es": "Toca el indicador para armar el metrónomo: espera tu primera nota y arranca contigo." } },
-    { "selector": "[data-testid=\"metronome-subdivision\"]", "action": "click", "hold": 2600, "captions": { "en": "Choose a subdivision — quarters, eighths and more.", "es": "Elige una subdivisión: negras, corcheas y más." } },
-    { "action": "hold", "hold": 2200, "captions": { "en": "With the metronome on, a scored session can enforce the beat as strict tempo.", "es": "Con el metrónomo activo, una sesión puntuada puede exigir el pulso como tempo estricto." } }
+    {
+      "phrase": "open practice",
+      "action": "click",
+      "hold": 1500,
+      "captions": {
+        "en": "Open Practice and load a piece.",
+        "es": "Abre Practicar y carga una pieza."
+      }
+    },
+    {
+      "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]",
+      "action": "click",
+      "hold": 2200,
+      "captions": {
+        "en": "Burgmüller's Arabesque.",
+        "es": "Arabesque de Burgmüller."
+      }
+    },
+    {
+      "selector": "[data-testid=\"practice-toolbar\"]",
+      "action": "waitFor"
+    },
+    {
+      "selector": "[data-testid=\"practice-toolbar\"]",
+      "action": "waitFor",
+      "hold": 1400,
+      "captions": {
+        "en": "Practice carries the same tempo control as Play.",
+        "es": "Practicar lleva el mismo control de tempo que Reproducir."
+      }
+    },
+    {
+      "selector": "[data-testid=\"tempo-plus\"]",
+      "action": "click",
+      "hold": 2400,
+      "captions": {
+        "en": "Nudge the tempo up — slow it right down to learn a passage.",
+        "es": "Sube el tempo poco a poco, o bájalo mucho para aprender un pasaje."
+      }
+    },
+    {
+      "selector": "[data-testid=\"tempo-display\"]",
+      "action": "click",
+      "hold": 2800,
+      "captions": {
+        "en": "Tap the readout to arm the metronome: it waits for your first note and starts in time with you.",
+        "es": "Toca el indicador para armar el metrónomo: espera tu primera nota y arranca contigo."
+      }
+    },
+    {
+      "selector": "[data-testid=\"metronome-subdivision\"]",
+      "action": "click",
+      "hold": 2600,
+      "captions": {
+        "en": "Choose a subdivision — quarters, eighths and more.",
+        "es": "Elige una subdivisión: negras, corcheas y más."
+      }
+    },
+    {
+      "action": "hold",
+      "hold": 2200,
+      "captions": {
+        "en": "With the metronome on, a scored session can enforce the beat as strict tempo.",
+        "es": "Con el metrónomo activo, una sesión puntuada puede exigir el pulso como tempo estricto."
+      }
+    }
   ],
-  "expect": { "unresolved": 0 }
+  "expect": {
+    "unresolved": 0
+  }
 }

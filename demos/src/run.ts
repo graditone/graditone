@@ -33,6 +33,7 @@ import { muxWithAudio, audioDelayMs, defaultPaths, probeDurationSec } from './po
 import { postProcessWithDemoClip } from './democlip.ts';
 import { buildHandoffPlan, handoffInstructions } from './handoff.ts';
 import { parseArgs } from './cli.ts';
+import { batchSeconds, formatDuration, runSeconds } from './estimate.ts';
 import { artifactKey, discoverFlows } from './flows.ts';
 import type { DiscoveredFlow } from './flows.ts';
 
@@ -107,18 +108,39 @@ async function main(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
   const server = await ensureServer();
 
+  // The estimate is the model in `estimate.ts`, calibrated on the first real runs: a
+  // demo's own holds, plus a cost per action, plus the pipeline around the capture.
+  const several = selected.length > 1;
+  if (several) {
+    const total = batchSeconds(selected.map((f) => f.flow));
+    console.log(`· ${selected.length} demos · about ${formatDuration(total)}`);
+  }
+
   try {
-    for (const discovered of selected) {
+    for (const [index, discovered] of selected.entries()) {
       const key = artifactKey(discovered);
       const flow = discovered.flow;
-      console.log(`\n▶ ${key} — ${flow.title}`);
+      const expected = runSeconds(flow);
+      console.log(`\n▶ ${key} — ${flow.title}  (about ${formatDuration(expected)})`);
       const started = Date.now();
+      let progress = '';
       const capture = await runFlow(flow, {
         base: BASE,
         out: OUT_DIR,
         headless: !process.env.DEMO_HEADFUL,
         key,
+        // One line, rewritten in place, and only when a person is watching: a pasted
+        // log stays readable.
+        onStep: (done, total, elapsedMs) => {
+          if (!process.stdout.isTTY) return;
+          const left = Math.max(0, expected * 1000 - elapsedMs) / 1000;
+          progress =
+            `    step ${done}/${total} · ${formatDuration(elapsedMs / 1000)} in` +
+            ` · about ${formatDuration(left)} left`;
+          process.stdout.write(`\r${progress.padEnd(76)}`);
+        },
       });
+      if (progress) process.stdout.write(`\r${' '.repeat(76)}\r`);
       const paths = defaultPaths(OUT_DIR, key);
 
       if (capture.pageErrors.length) {
@@ -152,7 +174,12 @@ async function main(): Promise<void> {
         await postProcessWithDemoClip(flow, paths, { out: OUT_DIR, marks: capture.marks, key });
       }
 
-      console.log(`  · done in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+      const took = (Date.now() - started) / 1000;
+      console.log(`  · done in ${took.toFixed(1)}s`);
+      if (several) {
+        const left = selected.slice(index + 1).reduce((total, f) => total + runSeconds(f.flow), 0);
+        console.log(`  · ${index + 1}/${selected.length} done · about ${formatDuration(left)} left`);
+      }
     }
   } finally {
     server?.kill();

@@ -143,6 +143,14 @@ export interface FrameRates {
   average: string;
 }
 
+/** A frame rate as `n/d`, or null when ffprobe gave something unreadable. */
+function parseRate(value: string): number | null {
+  const match = /^(\d+)\/(\d+)$/.exec(value.trim());
+  if (!match) return null;
+  const denominator = Number(match[2]);
+  return denominator > 0 ? Number(match[1]) / denominator : null;
+}
+
 /**
  * Is the video variable-rate? A movie whose frames do not share one duration plays in
  * QuickTime but shows **no time** and cannot be scrubbed, so a finished clip is
@@ -150,16 +158,23 @@ export interface FrameRates {
  * difference between one 25 fps frame and one 30 fps frame.
  */
 export function needsConstantFrameRate({ nominal, average }: FrameRates): boolean {
-  const fps = (value: string): number | null => {
-    const match = /^(\d+)\/(\d+)$/.exec(value.trim());
-    if (!match) return null;
-    const denominator = Number(match[2]);
-    return denominator > 0 ? Number(match[1]) / denominator : null;
-  };
-  const declared = fps(nominal);
-  const measured = fps(average);
+  const declared = parseRate(nominal);
+  const measured = parseRate(average);
   if (declared === null || measured === null || declared <= 0) return false;
   return Math.abs(declared - measured) > 0.025;
+}
+
+/**
+ * The constant rate to rewrite at. The declared rate is used when it is credible; an
+ * implausible one is ignored — Train's clip declared **150 fps** while its frames
+ * average 25, and encoding at the declaration would triple the file for nothing.
+ */
+export function targetFrameRate({ nominal, average }: FrameRates): number {
+  const declared = parseRate(nominal);
+  const measured = parseRate(average);
+  const credible = declared !== null && declared > 0 && declared <= 60 ? declared : null;
+  const chosen = credible ?? measured ?? 30;
+  return Math.max(1, Math.min(60, Math.round(chosen)));
 }
 
 /** ffprobe's frame rates for the first video stream, or null when it cannot be read. */
@@ -189,8 +204,7 @@ export async function makeConstantFrameRate(file: string): Promise<string | null
   const rates = await probeFrameRates(file);
   if (!rates || !needsConstantFrameRate(rates)) return null;
 
-  const declared = Number(rates.nominal.split('/')[0]) / Number(rates.nominal.split('/')[1] || 1);
-  const fps = Math.round(declared) || 30;
+  const fps = targetFrameRate(rates);
   const rewritten = `${file}.cfr.mp4`;
   try {
     await ffmpeg([

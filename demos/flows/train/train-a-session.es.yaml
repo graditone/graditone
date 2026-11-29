@@ -8,19 +8,19 @@ viewport:
   width: 1440
   height: 900
 steps:
-  - action: waitForFunction
-    script: "!!document.querySelector('[data-testid=\"train-view\"]')"
-    timeout: 30000
   - action: click
     selector: '[data-testid="plugin-launch-train-view"]'
     caption: Abre el plugin Entrenar.
     hold: 700
-  - action: waitForFunction
-    script: "!!document.querySelector('[data-testid=\"train-vkb\"], [data-testid=\"vkb-panel\"]')"
-    timeout: 30000
   - action: click
     selector: '[data-testid="train-play-btn"]'
     caption: Empieza una sesión de entrenamiento.
+  - action: click
+    selector: '[data-testid="vkb-toggle-btn"]'
+    caption: "Muestra el teclado en pantalla: no hace falta hardware."
+    hold: 800
+  - action: waitFor
+    selector: '[data-testid="train-vkb"]'
   - action: hold
     caption: "El teclado en pantalla está listo: sigue las notas."
     hold: 2000
