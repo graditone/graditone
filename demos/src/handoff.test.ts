@@ -49,8 +49,11 @@ const flow: Flow = {
   steps: [],
 };
 
-test('the plan carries the flow branding, with the Graditone defaults', () => {
-  const plan = buildHandoffPlan(flow, [mark(1000, 'hello')], 4);
+test('the plan carries the project branding when the flow names none', () => {
+  const plan = buildHandoffPlan(flow, [mark(1000, 'hello')], 4, undefined, {
+    logo: 'graditone',
+    annotationColour: DEFAULT_ANNOTATION_COLOUR,
+  });
   assert.equal(plan.id, 'play-a-score');
   assert.equal(plan.title, 'Play a Score');
   assert.equal(plan.description, 'Open it and listen.');
@@ -59,6 +62,13 @@ test('the plan carries the flow branding, with the Graditone defaults', () => {
   assert.equal(plan.addToExport, true);
   assert.equal(plan.annotationColour, DEFAULT_ANNOTATION_COLOUR);
   assert.deepEqual(plan.captions, [{ text: 'hello', span: { s: 0.25, e: 1 } }]);
+});
+
+test('with no project branding the plan names none', () => {
+  const plan = buildHandoffPlan(flow, [], 4);
+  assert.equal(plan.logo, '');
+  assert.equal(plan.annotationColour, '');
+  assert.equal(plan.addToExport, true);
 });
 
 test('a flow may override the branding', () => {

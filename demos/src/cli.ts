@@ -11,12 +11,15 @@ export interface Args {
   flags: Set<string>;
   ids: string[];
   lang: LangChoice;
+  /** A project config to use instead of `DEMO_CONFIG`/the Graditone one. */
+  config?: string;
 }
 
 export function parseArgs(argv: string[]): Args {
   const flags = new Set<string>();
   const ids: string[] = [];
   let lang: LangChoice = 'en';
+  let config: string | undefined;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -31,9 +34,17 @@ export function parseArgs(argv: string[]): Args {
       continue;
     }
 
+    if (arg === '--config') {
+      const value = argv[i + 1];
+      if (!value || value.startsWith('--')) throw new Error('--config needs a path');
+      config = value;
+      i += 1; // consume the value, so it is not read as a demo id
+      continue;
+    }
+
     if (arg.startsWith('--')) flags.add(arg);
     else ids.push(arg);
   }
 
-  return { flags, ids, lang };
+  return { flags, ids, lang, config };
 }
