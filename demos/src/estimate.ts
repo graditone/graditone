@@ -55,12 +55,14 @@ export function formatDuration(seconds: number): string {
 
 const FILLED = '█';
 const EMPTY = '░';
+const INDENT = '    ';
 
 /**
  * One line of progress: a bar for how far through the estimated run we are, then the
- * step count and the two times. The bar takes whatever room the terminal leaves after
- * the text, and disappears rather than wrap when the terminal is too narrow — a wrapped
- * line cannot be rewritten in place.
+ * step count and the two times. It rewrites in place, so it must never reach the
+ * terminal's last column — a line that wraps cannot be rewritten, and every update
+ * leaves another behind. It therefore picks the richest line that fits: bar and text,
+ * then text alone, then the counters.
  */
 export function progressLine(parts: {
   done: number;
@@ -72,17 +74,25 @@ export function progressLine(parts: {
 }): string {
   const fraction =
     parts.expectedSec > 0 ? Math.min(1, Math.max(0, parts.elapsedSec / parts.expectedSec)) : 0;
+  const percent = `${Math.round(fraction * 100)}%`;
+  const pad = Math.max(4, percent.length);
   const left = Math.max(0, parts.expectedSec - parts.elapsedSec);
   const text =
     `step ${parts.done}/${parts.total} · ${formatDuration(parts.elapsedSec)} in` +
     ` · about ${formatDuration(left)} left`;
-  const percent = `${Math.round(fraction * 100)}%`;
 
-  // "    [" + bar + "] 100% · " + text
-  const room = parts.width - text.length - percent.length - 10;
-  if (room < 8) return `    ${percent.padStart(4)} · ${text}`;
+  const bar = (cells: number): string => {
+    const filled = Math.round(cells * fraction);
+    return `${FILLED.repeat(filled)}${EMPTY.repeat(cells - filled)}`;
+  };
 
-  const cells = Math.min(40, room);
-  const filled = Math.round(cells * fraction);
-  return `    [${FILLED.repeat(filled)}${EMPTY.repeat(cells - filled)}] ${percent.padStart(4)} · ${text}`;
+  // '[' + ']' + ' ' + ' · ' = 6 characters around the bar and the percentage.
+  const widest = parts.width - INDENT.length - pad - text.length - 6 - 1;
+  if (widest >= 8) return `${INDENT}[${bar(Math.min(40, widest))}] ${percent.padStart(pad)} · ${text}`;
+
+  const withoutBar = `${INDENT}${percent.padStart(pad)} · ${text}`;
+  if (withoutBar.length <= parts.width - 1) return withoutBar;
+
+  const counters = `${INDENT}step ${parts.done}/${parts.total} · ${percent}`;
+  return counters.length <= parts.width - 1 ? counters : `${INDENT}${percent}`;
 }

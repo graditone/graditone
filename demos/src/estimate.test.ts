@@ -91,3 +91,25 @@ test('an unknown estimate gives 0% rather than a division by zero', () => {
   const none = progressLine({ done: 1, total: 2, elapsedSec: 3, expectedSec: 0, width: 100 });
   assert.ok(none.includes('0%'));
 });
+
+test('the line never reaches the last column, at any width', () => {
+  // The invariant behind "only one line": a line that wraps cannot be rewritten in
+  // place, so every update would leave another line behind. This caught an off-by-one
+  // that made the line exactly one character too wide.
+  for (let width = 8; width <= 200; width += 1) {
+    for (const elapsedSec of [0, 4, 16, 31, 90]) {
+      const line = progressLine({ done: 3, total: 9, elapsedSec, expectedSec: 31, width });
+      assert.ok(line.length <= width, `width ${width}: "${line}" is ${line.length} characters`);
+    }
+  }
+});
+
+test('the widest bar that fits is used, and it degrades in steps', () => {
+  const at = (width: number): string =>
+    progressLine({ done: 3, total: 9, elapsedSec: 8, expectedSec: 32, width });
+  assert.ok(cells(at(120)).filled + cells(at(120)).empty >= 40, 'capped at 40 cells when there is room');
+  assert.ok(at(80).includes('about 24 s left'), 'full text at 80');
+  assert.ok(cells(at(40)).filled + cells(at(40)).empty < 8, 'no bar when it will not fit');
+  assert.ok(at(40).includes('step 3/9'), 'the counters survive');
+  assert.ok(!at(18).includes('step'), 'and give way last');
+});
