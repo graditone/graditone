@@ -35,6 +35,7 @@ DEMO_HEADFUL=1 node src/run.ts            # watch it happen in a real window
 DEMO_SKIP_DEMOCLIP=1 node src/run.ts play-a-score   # capture only
 DEMO_NO_OPEN=1 node src/run.ts play-a-score         # don't leave the DemoClip window open
 DEMO_DEBUG=1 node src/run.ts play-a-score           # step + audio timings
+node src/run.ts --config ../other/demo.config.ts <id>  # another project's demos
 
 # The catalog itself — no video is produced by any of these:
 npm run flows:list                        # every demo, grouped by category
@@ -58,16 +59,53 @@ caption-free, with a `.democlip.json` sidecar holding its annotations), and the
 raw takes in `out/raw/<id>/`. The flow YAML is the artifact to commit — `out/`
 never is.
 
+### Another project
+
+The harness is one set of code; a **project** is a config file. Graditone's is
+`demos/demo.config.ts`: the app URL and how to start it, `flowsDir`, `outDir`,
+`postprocess` (`democlip` or `none`) and `branding`. Every path is relative to the
+config file, so another project can keep its config, flows and outputs beside its
+own app:
+
+```ts
+// ~/devel/democlip/demos/demo.config.ts
+export default {
+  app: {
+    url: 'http://127.0.0.1:5173',
+    command: ['npm', 'run', 'dev'],
+    cwd: '../../democlip',
+  },
+  flowsDir: 'flows',
+  outDir: 'out',
+  postprocess: 'none',
+};
+```
+
+```bash
+cd demos
+DEMO_CONFIG=~/devel/democlip/demos/demo.config.ts node src/run.ts smoke
+# same, named on the command line:
+node src/run.ts --config ~/devel/democlip/demos/demo.config.ts smoke
+```
+
+Flows keep the layout `<flowsDir>/<category>/<id>.<lang>.yaml` (the category is
+just the folder the overview groups them under). With `postprocess: 'none'` the run
+stops at the muxed `<id>.webm`; `democlip` (the default) also brands and exports the
+MP4, using `branding.logo` and `branding.annotationColour` when a flow names none.
+The catalog commands (`catalog:build`, `catalog:check`, `coverage:report`) are
+Graditone-specific and are not needed for another project.
+
 ### Prerequisites
 
 - **Node 22.18+** (or 23.6+). The harness is TypeScript run directly by Node
   (type stripping — no build step).
-- `npm ci` in **`demos/` and `frontend/`** — the runner serves the app from
-  `frontend/`. `npm run typecheck` checks the harness types.
+- `npm ci` in **`demos/`**, and in the app's own folder (for Graditone,
+  **`frontend/`**). `npm run typecheck` checks the harness types.
 - **ffmpeg** on `PATH` (audio mux, loudness normalisation).
 - A **working audio output device** — Chromium's Web Audio clock drives the
   recording; without one the clip is silent (see *The audio*).
-- A **DemoClip** build for the title card and MP4 export. The harness takes the
+- A **DemoClip** build, when `postprocess` is `democlip`, for the title card and
+  MP4 export. The harness takes the
   **newest** one it can find — a local `~/devel/democlip/dist`, a
   project-installed `democlip-mcp`, or the build in the **npx cache** the
   DemoClip MCP runs from — so an updated MCP is not shadowed by a stale local

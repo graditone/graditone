@@ -44,3 +44,11 @@ test('an unknown language is refused', () => {
   assert.throws(() => parseArgs(['--lang', 'fr']), /--lang must be en, es or all/);
   assert.throws(() => parseArgs(['play-a-score', '--lang']), /--lang must be en, es or all/);
 });
+
+test('--config takes its path without swallowing the demo id', () => {
+  const { ids, config } = parseArgs(['--config', 'projects/democlip/demo.config.ts', 'play-a-score']);
+  assert.equal(config, 'projects/democlip/demo.config.ts');
+  assert.deepEqual(ids, ['play-a-score']);
+  assert.throws(() => parseArgs(['--config']), /--config needs a path/);
+  assert.throws(() => parseArgs(['--config', '--all']), /--config needs a path/);
+});

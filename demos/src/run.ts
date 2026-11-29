@@ -2,6 +2,10 @@
 /**
  * graditone-demos — turn a flow into a demo video.
  *
+ * What app it drives, where the flows live and how a clip is finished come from a
+ * project config: `demos/demo.config.ts`, or the path given by `--config` /
+ * `DEMO_CONFIG` (see `src/config.ts`). The commands below are the Graditone project's.
+ *
  *   node src/run.ts play-a-score              # one demo, English (the default)
  *   node src/run.ts play-a-score --lang es    # the Spanish variant
  *   node src/run.ts play-a-score --lang all   # both variants of the demo
@@ -27,7 +31,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { runFlow } from './runner.ts';
 import { muxWithAudio, audioDelayMs, defaultPaths, probeDurationSec } from './postprocess.ts';
 import { postProcessWithDemoClip } from './democlip.ts';
@@ -35,12 +38,8 @@ import { buildHandoffPlan, handoffInstructions } from './handoff.ts';
 import { parseArgs } from './cli.ts';
 import { batchSeconds, formatDuration, progressLine, runSeconds } from './estimate.ts';
 import { artifactKey, discoverFlows } from './flows.ts';
+import { loadConfig, type ResolvedDemoConfig } from './config.ts';
 import type { DiscoveredFlow } from './flows.ts';
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = path.resolve(ROOT, '..');
-const OUT_DIR = path.join(ROOT, 'out');
-const BASE = process.env.DEMO_BASE_URL || 'http://localhost:5174';
 
 // Arguments are parsed in `./cli.ts`, so the parsing can be tested without a browser.
 
@@ -61,31 +60,42 @@ async function reachable(url: string): Promise<boolean> {
  */
 class DevServer {
   private child: ChildProcess | null = null;
+  private readonly app: ResolvedDemoConfig['app'];
+
+  constructor(app: ResolvedDemoConfig['app']) {
+    this.app = app;
+  }
 
   async ensure(): Promise<void> {
-    if (await reachable(BASE)) return;
+    if (await reachable(this.app.url)) return;
+    if (!this.app.command?.length) {
+      throw new Error(
+        `nothing is answering at ${this.app.url}, and the config gives no app.command to start it`,
+      );
+    }
     const restarting = this.child !== null;
     this.child?.kill();
     this.child = null;
     console.log(
       restarting
-        ? '· the dev server stopped; starting it again…'
-        : '· starting the Graditone dev server…',
+        ? `· the app stopped answering; starting it again at ${this.app.url}…`
+        : `· starting the app at ${this.app.url}…`,
     );
-    const child = spawn('npm', ['run', 'dev', '--', '--port', '5174', '--strictPort'], {
-      cwd: path.join(REPO, 'frontend'),
-      env: { ...process.env, PLAYWRIGHT_TEST: '1' },
+    const [program, ...args] = this.app.command;
+    const child = spawn(program!, args, {
+      cwd: this.app.cwd,
+      env: { ...process.env, ...this.app.env },
       stdio: 'ignore',
     });
     for (let i = 0; i < 160; i += 1) {
       await new Promise((r) => setTimeout(r, 500));
-      if (await reachable(BASE)) {
+      if (await reachable(this.app.url)) {
         this.child = child;
         return;
       }
       if (child.exitCode !== null) break;
     }
-    throw new Error('the dev server did not come up');
+    throw new Error(`the app did not come up at ${this.app.url}`);
   }
 
   /** Stop the server this run started. One it found already answering is left alone. */
@@ -102,7 +112,7 @@ class DevServer {
   async restart(): Promise<void> {
     this.child?.kill();
     this.child = null;
-    for (let i = 0; i < 40 && (await reachable(BASE)); i += 1) {
+    for (let i = 0; i < 40 && (await reachable(this.app.url)); i += 1) {
       await new Promise((r) => setTimeout(r, 250));
     }
     await this.ensure();
@@ -149,12 +159,17 @@ function printCatalog(flows: DiscoveredFlow[]): void {
 }
 
 async function main(): Promise<void> {
-  const { flags, ids, lang } = parseArgs(process.argv.slice(2));
+  const { flags, ids, lang, config: configPath } = parseArgs(process.argv.slice(2));
+  const config = await loadConfig(configPath);
+  const base = process.env.DEMO_BASE_URL || config.app.url;
   // Capture only and leave a plan for the DemoClip MCP: the agent applies it in
   // the visible window, which then stays open for the person to edit by hand.
   const handoff = flags.has('--handoff') || process.env.DEMO_HANDOFF === '1';
+  if (handoff && config.postprocess === 'none') {
+    throw new Error('--handoff needs the democlip post-process, but this config sets postprocess: none');
+  }
 
-  const flows = await discoverFlows();
+  const flows = await discoverFlows(config.flowsDir);
 
   if (flags.has('--list')) {
     printCatalog(flows);
@@ -171,8 +186,8 @@ async function main(): Promise<void> {
     return;
   }
 
-  await mkdir(OUT_DIR, { recursive: true });
-  const server = new DevServer();
+  await mkdir(config.outDir, { recursive: true });
+  const server = new DevServer({ ...config.app, url: base });
 
   // The estimate is the model in `estimate.ts`, calibrated on the first real runs: a
   // demo's own holds, plus a cost per action, plus the pipeline around the capture.
@@ -195,8 +210,8 @@ async function main(): Promise<void> {
       let lineLength = 0;
       const capture = await withServerRetry(server, () =>
         runFlow(flow, {
-          base: BASE,
-          out: OUT_DIR,
+          base,
+          out: config.outDir,
           headless: !process.env.DEMO_HEADFUL,
           key,
           locale: localeFor(discovered.lang),
@@ -219,7 +234,7 @@ async function main(): Promise<void> {
         }),
       );
       if (lineLength) process.stdout.write(`\r${' '.repeat(lineLength)}\r`);
-      const paths = defaultPaths(OUT_DIR, key);
+      const paths = defaultPaths(config.outDir, key);
 
       if (capture.pageErrors.length) {
         console.warn(`  ! ${capture.pageErrors.length} page error(s): ${capture.pageErrors[0]}`);
@@ -237,18 +252,18 @@ async function main(): Promise<void> {
       console.log(
         '  ✓ recorded video · muxed' +
           (muxed.hasAudio ? ` (+${muxed.delayMs} ms audio delay)` : ' (silent)') +
-          ` → ${path.relative(REPO, paths.muxed)}`,
+          ` → ${path.relative(process.cwd(), paths.muxed)}`,
       );
 
       if (handoff) {
         // Stop at the recording. The DemoClip MCP finishes the clip in the window
         // the person can see, from this plan, and leaves it open to evolve by hand.
         const seconds = await probeDurationSec(paths.muxed).catch(() => 0);
-        const plan = buildHandoffPlan(flow, capture.marks, seconds, key);
-        const planPath = path.join(OUT_DIR, `${key}.democlip-plan.json`);
+        const plan = buildHandoffPlan(flow, capture.marks, seconds, key, config.branding);
+        const planPath = path.join(config.outDir, `${key}.democlip-plan.json`);
         await writeFile(planPath, `${JSON.stringify(plan, null, 2)}\n`);
         console.log(handoffInstructions(plan, paths.muxed, planPath));
-      } else if (!process.env.DEMO_SKIP_DEMOCLIP) {
+      } else if (!process.env.DEMO_SKIP_DEMOCLIP && config.postprocess !== 'none') {
         // Leave a DemoClip window open when the run is the one a person is watching: a
         // single demo, or the last of a batch. Headless runs keep no window, and
         // DEMO_NO_OPEN=1 turns it off for a scripted run.
@@ -257,11 +272,12 @@ async function main(): Promise<void> {
           process.env.DEMOCLIP_HEADLESS !== '1' &&
           (several ? index === selected.length - 1 : true);
         await postProcessWithDemoClip(flow, paths, {
-          out: OUT_DIR,
+          out: config.outDir,
           marks: capture.marks,
           key,
           leaveOpen,
           locale: localeFor(discovered.lang),
+          branding: config.branding,
         });
       }
 

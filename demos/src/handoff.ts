@@ -18,7 +18,7 @@
  * DemoClip path (`democlip.ts`) agreeing on one definition of a caption's span.
  */
 
-import type { Flow, FlowAnnotation, FlowStep, StepMark } from './types.ts';
+import type { ClipBranding, Flow, FlowAnnotation, FlowStep, StepMark } from './types.ts';
 
 /** The colour captions are made in — Graditone's orange — unless a flow names another. */
 export const DEFAULT_ANNOTATION_COLOUR = '#ff6c23';
@@ -146,15 +146,16 @@ export function buildHandoffPlan(
   marks: StepMark[],
   durationSec: number,
   key?: string,
+  branding: ClipBranding = {},
 ): HandoffPlan {
   return {
     id: key ?? flow.id,
     title: flow.title,
     description: typeof flow.description === 'string' ? flow.description.trim() : '',
     clipSeconds: Math.round(durationSec * 1000) / 1000,
-    logo: flow.democlip?.logo ?? 'graditone',
-    addToExport: flow.democlip?.titleCard !== false,
-    annotationColour: flow.democlip?.annotationColour ?? DEFAULT_ANNOTATION_COLOUR,
+    logo: flow.democlip?.logo ?? branding.logo ?? '',
+    addToExport: (flow.democlip?.titleCard ?? branding.titleCard) !== false,
+    annotationColour: flow.democlip?.annotationColour ?? branding.annotationColour ?? '',
     captions: captionSpans(marks, durationSec),
     annotations: [...(flow.democlip?.annotations ?? []), ...actionCueAnnotations(flow, marks, durationSec)],
   };

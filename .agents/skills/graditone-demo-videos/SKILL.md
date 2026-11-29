@@ -116,6 +116,7 @@ with a timeout (looks like a bad selector; it is a wrong server).
 |-----|--------|
 | `DEMO_BASE_URL` | App URL the runner drives (default `http://localhost:5174`). |
 | `DEMO_HEADFUL=1` | Watch the capture in a real window. |
+| `DEMO_CONFIG` | A project config to use instead of `demos/demo.config.ts` (`--config` does the same). |
 | `DEMO_HANDOFF=1` | Capture only and write `<id>.democlip-plan.json` for the DemoClip MCP (`--handoff`). |
 | `DEMO_SKIP_DEMOCLIP=1` | Capture only — skip the title card/MP4 export (writes no plan). |
 | `DEMO_NO_EDITABLE=1` | Write only the finished MP4, not the `out/edit/` editable pair. |

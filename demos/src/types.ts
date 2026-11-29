@@ -71,6 +71,17 @@ export interface FlowDemoClip {
   annotations?: FlowAnnotation[];
 }
 
+/**
+ * How a clip's video is branded by the post-processor when a flow names nothing — the
+ * logo, the title card and the caption colour come from the project's config, so the
+ * harness can brand another project's demos without a Graditone default.
+ */
+export interface ClipBranding {
+  logo?: string;
+  titleCard?: boolean;
+  annotationColour?: string;
+}
+
 /** A flow, as written in `flows/<id>.yaml`. */
 export interface Flow {
   id: string;

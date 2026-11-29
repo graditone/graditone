@@ -38,11 +38,10 @@ import { makeConstantFrameRate, probeDurationSec } from './postprocess.ts';
 import {
   CAPTION_HEIGHT,
   CAPTION_Y,
-  DEFAULT_ANNOTATION_COLOUR,
   actionCueAnnotations,
   captionSpans,
 } from './handoff.ts';
-import type { Flow, FlowPaths, StepMark } from './types.ts';
+import type { ClipBranding, Flow, FlowPaths, StepMark } from './types.ts';
 
 declare global {
   interface Window {
@@ -326,13 +325,19 @@ export interface DemoClipOptions {
    * The clip itself is unaffected.
    */
   locale?: string;
+  /**
+   * The project's branding, used when a flow names none: the logo it wears, the colour
+   * its captions are made in, and whether the export opens with a title card. Empty
+   * values mean "none": a project that is not Graditone is not branded as it.
+   */
+  branding?: ClipBranding;
 }
 
 /** Run the flow's post-processing in DemoClip. Returns the exported file, or null. */
 export async function postProcessWithDemoClip(
   flow: Flow,
   paths: FlowPaths,
-  { out, marks = [], key, leaveOpen = false, locale }: DemoClipOptions,
+  { out, marks = [], key, leaveOpen = false, locale, branding = {} }: DemoClipOptions,
 ): Promise<string | null> {
   if (!existsSync(paths.muxed)) {
     console.warn('  ! DemoClip: no muxed recording to post-process');
@@ -446,14 +451,11 @@ export async function postProcessWithDemoClip(
     //    The colour goes first: it paints new annotations, and the title line is made after
     //    it, so the line is born in the right colour. Then the logo, then the title, whose
     //    place follows the mark.
-    const logo = flow.democlip?.logo ?? 'graditone';
+    const logo = flow.democlip?.logo ?? branding.logo ?? '';
     const title = flow.title;
     const description = typeof flow.description === 'string' ? flow.description.trim() : '';
-    await call(
-      'edit.setClipProperty',
-      'annotationColour',
-      flow.democlip?.annotationColour ?? DEFAULT_ANNOTATION_COLOUR,
-    );
+    const colour = flow.democlip?.annotationColour ?? branding.annotationColour;
+    if (colour) await call('edit.setClipProperty', 'annotationColour', colour);
     if (logo) {
       await call('edit.setClipProperty', 'logo', logo);
       await waitForClipAnnotation(page, 'watermark', 'logo');
@@ -463,7 +465,7 @@ export async function postProcessWithDemoClip(
       await waitForClipAnnotation(page, 'watermark-title', 'title line');
     }
     if (description) await call('edit.setClipProperty', 'description', description);
-    if (flow.democlip?.titleCard !== false) {
+    if ((flow.democlip?.titleCard ?? branding.titleCard) !== false) {
       await call('edit.setClipProperty', 'addToExport', 'true');
     }
 
