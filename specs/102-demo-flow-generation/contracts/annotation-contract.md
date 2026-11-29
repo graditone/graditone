@@ -1,7 +1,7 @@
 # Contract: Demo-Relevant Control Annotations
 
 **Feature**: `102-demo-flow-generation`  
-**Applies to**: `frontend/src/components/LandingScreen.tsx`, `frontend/src/components/TempoMetronomeControl.tsx`, `frontend/src/components/plugins/ScoreSelectorPlugin.tsx`, `frontend/plugins/play-score/playbackToolbar.tsx`, `frontend/src/i18n/locales/{en,es}.json`, `frontend/e2e/annotation-coverage.spec.ts`, `frontend/scripts/check-demo-annotations.mjs`
+**Applies to**: `frontend/src/components/LandingScreen.tsx`, `frontend/src/components/TempoMetronomeControl.tsx`, `frontend/src/components/plugins/ScoreSelectorPlugin.tsx`, `frontend/src/components/ProfileIcon.tsx`, `frontend/src/components/ProfilePanel.tsx`, `frontend/plugins/play-score/playbackToolbar.tsx`, `frontend/src/i18n/locales/{en,es}.json`, `frontend/e2e/annotation-coverage.spec.ts`, `frontend/scripts/check-demo-annotations.mjs`
 
 This contract defines what the application MUST expose for the controls the demos use. It is written so the coverage guard can be authored before the annotations are fixed, and so the derived index has a stable shape to scan. All names are localized; English strings below are illustrative.
 
@@ -38,6 +38,7 @@ This contract defines what the application MUST expose for the controls the demo
 | Previous phrase | `ScoreRendererPlugin.tsx` | `data-testid="score-phrases-prev"`, role `button`, accessible name `score.phrases.prev_aria` ("Previous phrase"). |
 | Next phrase | `ScoreRendererPlugin.tsx` | `data-testid="score-phrases-next"`, role `button`, accessible name `score.phrases.next_aria` ("Next phrase"). |
 | Measure note glyphs | `RenderingPipeline.ts` (renderer) | each note glyph carries `data-measure="N"` and `aria-label="Measure N"` — purely descriptive, added in the SVG (no new handler, no `tabindex`); tapping a glyph keeps its existing seek+play behaviour. Numbering is per-system from the bar lines; the lookup templates it as the `measure-<n>` family. |
+| Profiles | `ProfileIcon.tsx`, `ProfilePanel.tsx` | `data-testid="profile-icon-btn"` opens the panel, role `button`, accessible name names the active profile; `profile-panel` is the dialog; each row is `profile-panel-row-<id>`; `profile-panel-add` opens the new-profile form (`profile-panel-name-input`, `profile-panel-create` creates it). |
 
 > Additional surfaces may be added as the demo catalogue grows; each addition extends this table and the coverage guard.
 

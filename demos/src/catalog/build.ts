@@ -90,6 +90,7 @@ export const ALIASES: Record<string, string[]> = {
   'saved-practice-list': ['saved practices', 'my practices'],
   'profile-icon-btn': ['profiles', 'open profiles', 'profile management', 'switch profile'],
   'profile-panel': ['profile panel', 'profiles panel'],
+  'profile-panel-add': ['new profile', 'add profile', 'create profile', 'add a profile', 'add someone'],
   'plugin-manage-btn': ['plugins', 'manage plugins', 'open plugins', 'plugin manager', 'plugins manager'],
   'plugin-manager-import-btn': ['import a plugin', 'import plugin', 'install a plugin', 'add a plugin'],
   'list-dialog': ['plugin list', 'installed plugins'],

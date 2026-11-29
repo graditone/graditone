@@ -162,7 +162,7 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
           {createError && <span className="profile-panel-error">{createError}</span>}
         </div>
       ) : (
-        <button className="profile-panel-btn profile-panel-add-btn" onClick={() => setCreating(true)}>
+        <button className="profile-panel-btn profile-panel-add-btn" data-testid="profile-panel-add" onClick={() => setCreating(true)}>
           + New Profile
         </button>
       )}
