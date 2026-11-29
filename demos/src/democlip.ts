@@ -27,9 +27,9 @@
 
 import { chromium, type BrowserContext, type Download, type Page } from 'playwright';
 import { createServer } from 'node:http';
-import { mkdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { makeConstantFrameRate, probeDurationSec } from './postprocess.ts';
@@ -115,6 +115,55 @@ function demoClipPort(): number {
 function demoClipProfileDir(): string {
   const base = process.env.DEMOCLIP_PROFILE ?? path.join(homedir(), '.democlip', 'browser');
   return path.join(base, DEMOCLIP_HOST);
+}
+
+/** Whether a launch failed because another Chromium already holds that profile. */
+function profileInUse(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /Opening in existing browser session|profile is already in use/i.test(message);
+}
+
+/** The browser a DemoClip step drives, and a throwaway profile to delete if it had to use one. */
+interface LaunchedBrowser {
+  context: BrowserContext;
+  throwaway: string | null;
+}
+
+/**
+ * Open DemoClip's browser on its persistent profile.
+ *
+ * One Chromium at a time can hold a profile: the DemoClip MCP's window, or a browser
+ * left behind by an earlier run, makes the launch answer “Opening in existing browser
+ * session”. That is the person's window, so it is not ours to take over or close — but
+ * it should not cost the run its finished file either. When that happens the export
+ * runs from a throwaway profile instead: the MP4 and its sidecar are made, and the
+ * person's window is left exactly as it was. The clip just does not land in their
+ * DemoClip tenant, which the warning says.
+ */
+async function launchDemoClip(profile: string): Promise<LaunchedBrowser> {
+  const options = {
+    headless: process.env.DEMOCLIP_HEADLESS === '1',
+    viewport: null,
+    acceptDownloads: true,
+    args: ['--no-first-run', '--no-default-browser-check'],
+  };
+  try {
+    return { context: await chromium.launchPersistentContext(profile, options), throwaway: null };
+  } catch (error) {
+    if (!profileInUse(error)) throw error;
+  }
+  const throwaway = await mkdtemp(path.join(tmpdir(), 'democlip-profile-'));
+  console.warn(
+    '  ! DemoClip: its browser profile is in use (a DemoClip window or the MCP has it);\n' +
+      '    exporting from a throwaway profile — the file is made, the clip stays out of that window',
+  );
+  try {
+    const context = await chromium.launchPersistentContext(throwaway, options);
+    return { context, throwaway };
+  } catch (error) {
+    await rm(throwaway, { recursive: true, force: true }).catch(() => {});
+    throw error;
+  }
 }
 
 interface AppServer {
@@ -225,15 +274,14 @@ export async function postProcessWithDemoClip(
   const profile = demoClipProfileDir();
   await mkdir(profile, { recursive: true });
   let context: BrowserContext | undefined;
+  let throwaway: string | null = null;
   try {
     // A persistent profile, so the projects and profiles the app writes in
-    // localStorage (and the recordings in IndexedDB) outlive the run.
-    context = await chromium.launchPersistentContext(profile, {
-      headless: process.env.DEMOCLIP_HEADLESS === '1',
-      viewport: null,
-      acceptDownloads: true,
-      args: ['--no-first-run', '--no-default-browser-check'],
-    });
+    // localStorage (and the recordings in IndexedDB) outlive the run — or a
+    // throwaway one when another browser already holds it (see launchDemoClip).
+    const launched = await launchDemoClip(profile);
+    context = launched.context;
+    throwaway = launched.throwaway;
     const page = context.pages()[0] ?? (await context.newPage());
     await page.goto(`${app.origin}/?agent=1`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => Boolean(window.democlip), undefined, { timeout: 30_000 });
@@ -380,6 +428,7 @@ export async function postProcessWithDemoClip(
     return null;
   } finally {
     if (context) await context.close().catch(() => {});
+    if (throwaway) await rm(throwaway, { recursive: true, force: true }).catch(() => {});
     await app.close();
   }
 }
