@@ -303,24 +303,39 @@ export async function postProcessWithDemoClip(
     });
 
     // 2. Brand it from the flow, the way a person would in the properties panel.
-    const brand: Record<string, string> = {
-      logo: flow.democlip?.logo ?? 'graditone',
-      title: flow.title,
-      description: typeof flow.description === 'string' ? flow.description.trim() : '',
-    };
-    for (const [property, value] of Object.entries(brand)) {
-      if (value) await call('edit.setClipProperty', property, value);
-    }
-    if (flow.democlip?.titleCard !== false) {
-      await call('edit.setClipProperty', 'addToExport', 'true');
-    }
-    // The captions are made in the Graditone orange — not the app's red, and not the white
-    // this used to force; a flow may name another with `democlip.annotationColour`.
+    //
+    //    The clip's **watermark** — the logo and the title over the whole picture — is not
+    //    drawn from the properties when the export starts: the app makes it in answer to the
+    //    property *changes*, one annotation at a time, and working out the logo means fetching
+    //    and decoding its picture first. A change made while that is still in hand makes the
+    //    app drop the earlier one (the newer run wins), so setting logo, title and colour
+    //    back-to-back loses the mark and often the line — fine for a person typing, not for
+    //    an agent. So each property is set on its own and the annotation it makes is waited
+    //    for before the next property moves.
+    //
+    //    The colour goes first: it paints new annotations, and the title line is made after
+    //    it, so the line is born in the right colour. Then the logo, then the title, whose
+    //    place follows the mark.
+    const logo = flow.democlip?.logo ?? 'graditone';
+    const title = flow.title;
+    const description = typeof flow.description === 'string' ? flow.description.trim() : '';
     await call(
       'edit.setClipProperty',
       'annotationColour',
       flow.democlip?.annotationColour ?? DEFAULT_ANNOTATION_COLOUR,
     );
+    if (logo) {
+      await call('edit.setClipProperty', 'logo', logo);
+      await waitForClipAnnotation(page, 'watermark', 'logo');
+    }
+    if (title) {
+      await call('edit.setClipProperty', 'title', title);
+      await waitForClipAnnotation(page, 'watermark-title', 'title line');
+    }
+    if (description) await call('edit.setClipProperty', 'description', description);
+    if (flow.democlip?.titleCard !== false) {
+      await call('edit.setClipProperty', 'addToExport', 'true');
+    }
 
     // 3. Captions — placed as DemoClip text annotations, never burned into the
     //    recording, so the author can adjust them in DemoClip. The clip's length is read
@@ -366,6 +381,39 @@ export async function postProcessWithDemoClip(
   } finally {
     if (context) await context.close().catch(() => {});
     await app.close();
+  }
+}
+
+/**
+ * Wait until the clip wears the watermark annotation `id` — `watermark` for the logo's mark,
+ * `watermark-title` for the line under it.
+ *
+ * The app builds the watermark from a property **change**, asynchronously: the logo is a file
+ * it fetches, decodes and keeps before it can place the mark. A later change made while that
+ * is still in hand supersedes the earlier one, so the next property may only move once the
+ * annotation this one makes is on the clip. A mark that does not arrive is reported rather
+ * than thrown — the export is still worth having, and a missing watermark is better said out
+ * loud than an export lost.
+ */
+async function waitForClipAnnotation(
+  page: Page,
+  id: string,
+  what: string,
+  timeout = 15_000,
+): Promise<void> {
+  try {
+    await page.waitForFunction(
+      (annotationId) =>
+        (window.democlip!.describe().annotations as Array<{ id: string }>).some(
+          (annotation) => annotation.id === annotationId,
+        ),
+      id,
+      { timeout },
+    );
+  } catch {
+    console.warn(
+      `  ! DemoClip: the clip's ${what} watermark did not appear; the export will lack it`,
+    );
   }
 }
 
