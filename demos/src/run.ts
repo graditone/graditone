@@ -131,6 +131,11 @@ async function withServerRetry<T>(server: DevServer, run: () => Promise<T>): Pro
   }
 }
 
+/** The browser locale a variant records in: the app's UI follows `navigator.language`. */
+function localeFor(lang: DiscoveredFlow['lang']): string {
+  return lang === 'es' ? 'es-ES' : 'en-GB';
+}
+
 /** The catalog listing: grouped by category, each variant with its language. */
 function printCatalog(flows: DiscoveredFlow[]): void {
   let category = '';
@@ -194,6 +199,7 @@ async function main(): Promise<void> {
           out: OUT_DIR,
           headless: !process.env.DEMO_HEADFUL,
           key,
+          locale: localeFor(discovered.lang),
           // One line, rewritten in place, and only when a person is watching: a pasted
           // log stays readable.
           onStep: (done, total, elapsedMs) => {
@@ -243,7 +249,20 @@ async function main(): Promise<void> {
         await writeFile(planPath, `${JSON.stringify(plan, null, 2)}\n`);
         console.log(handoffInstructions(plan, paths.muxed, planPath));
       } else if (!process.env.DEMO_SKIP_DEMOCLIP) {
-        await postProcessWithDemoClip(flow, paths, { out: OUT_DIR, marks: capture.marks, key });
+        // Leave a DemoClip window open when the run is the one a person is watching: a
+        // single demo, or the last of a batch. Headless runs keep no window, and
+        // DEMO_NO_OPEN=1 turns it off for a scripted run.
+        const leaveOpen =
+          process.env.DEMO_NO_OPEN !== '1' &&
+          process.env.DEMOCLIP_HEADLESS !== '1' &&
+          (several ? index === selected.length - 1 : true);
+        await postProcessWithDemoClip(flow, paths, {
+          out: OUT_DIR,
+          marks: capture.marks,
+          key,
+          leaveOpen,
+          locale: localeFor(discovered.lang),
+        });
       }
 
       const took = (Date.now() - started) / 1000;

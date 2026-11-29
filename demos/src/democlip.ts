@@ -27,11 +27,13 @@
 
 import { chromium, type BrowserContext, type Download, type Page } from 'playwright';
 import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { makeConstantFrameRate, probeDurationSec } from './postprocess.ts';
 import {
   CAPTION_HEIGHT,
@@ -152,6 +154,40 @@ interface LaunchedBrowser {
 }
 
 /**
+ * Leave a window for the person to work in: DemoClip on the persistent profile, in a
+ * detached process that outlives this run.
+ *
+ * The app has to keep being served while that window is used, and the server this run
+ * owns dies with it. So the window and a server are one detached process
+ * (`democli-studio.ts`): it reuses a server already answering (the MCP's) or starts its
+ * own, opens the app, and stops serving when the window is closed. Answers whether this
+ * run's server was handed over — if it was, the caller must not close it again.
+ */
+async function leaveDemoClipOpen(
+  app: AppServer,
+  root: string,
+  port: number,
+  profile: string,
+  locale?: string,
+): Promise<boolean> {
+  if (app.owned) {
+    await app.close();
+    for (let i = 0; i < 20 && (await demoClipServingAt(app.origin)); i += 1) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+  const studio = fileURLToPath(new URL('./democli-studio.ts', import.meta.url));
+  const child = spawn(
+    process.execPath,
+    [studio, root, String(port), profile, ...(locale ? [locale] : [])],
+    { detached: true, stdio: 'ignore' },
+  );
+  child.unref();
+  console.log(`  · DemoClip window → ${app.origin} (left open for review and publishing)`);
+  return true;
+}
+
+/**
  * Open DemoClip's browser on its persistent profile.
  *
  * One Chromium at a time can hold a profile: the DemoClip MCP's window, or a browser
@@ -162,12 +198,13 @@ interface LaunchedBrowser {
  * person's window is left exactly as it was. The clip just does not land in their
  * DemoClip tenant, which the warning says.
  */
-async function launchDemoClip(profile: string): Promise<LaunchedBrowser> {
+async function launchDemoClip(profile: string, locale?: string): Promise<LaunchedBrowser> {
   const options = {
     headless: process.env.DEMOCLIP_HEADLESS === '1',
     viewport: null,
     acceptDownloads: true,
     args: ['--no-first-run', '--no-default-browser-check'],
+    ...(locale ? { locale } : {}),
   };
   try {
     return { context: await chromium.launchPersistentContext(profile, options), throwaway: null };
@@ -190,6 +227,8 @@ async function launchDemoClip(profile: string): Promise<LaunchedBrowser> {
 
 interface AppServer {
   origin: string;
+  /** Whether this run started it — and so may stop it — or only found it answering. */
+  owned: boolean;
   close: () => Promise<void>;
 }
 
@@ -217,7 +256,7 @@ async function ensureDemoClipServer(root: string, port: number): Promise<AppServ
   const origin = `http://${DEMOCLIP_HOST}:${port}`;
   if (await demoClipServingAt(origin)) {
     console.log(`  · DemoClip already served at ${origin}; reusing that server`);
-    return { origin, close: async () => {} };
+    return { origin, owned: false, close: async () => {} };
   }
   return serveDirectory(root, port);
 }
@@ -228,7 +267,7 @@ async function ensureDemoClipServer(root: string, port: number): Promise<AppServ
  * stays the same tenant. A port already in use by something that is not DemoClip is
  * a plain error — silently falling back to another port would split the tenant.
  */
-async function serveDirectory(root: string, port: number): Promise<AppServer> {
+export async function serveDirectory(root: string, port: number): Promise<AppServer> {
   const server = createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
@@ -261,6 +300,7 @@ async function serveDirectory(root: string, port: number): Promise<AppServer> {
   });
   return {
     origin: `http://${DEMOCLIP_HOST}:${port}`,
+    owned: true,
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
 }
@@ -274,13 +314,25 @@ export interface DemoClipOptions {
    * Spanish). Defaults to the flow's id, which is the English key.
    */
   key?: string;
+  /**
+   * Leave a DemoClip window open on the persistent profile when the export is done, so
+   * the person can review, improve and publish the clip in the app. Off by default.
+   * Skipped when the profile was busy and the run used a throwaway one.
+   */
+  leaveOpen?: boolean;
+  /**
+   * The browser locale the DemoClip windows use (`es-ES` for a Spanish demo), so the
+   * app's own UI — the export window and the one left open to work in — matches it.
+   * The clip itself is unaffected.
+   */
+  locale?: string;
 }
 
 /** Run the flow's post-processing in DemoClip. Returns the exported file, or null. */
 export async function postProcessWithDemoClip(
   flow: Flow,
   paths: FlowPaths,
-  { out, marks = [], key }: DemoClipOptions,
+  { out, marks = [], key, leaveOpen = false, locale }: DemoClipOptions,
 ): Promise<string | null> {
   if (!existsSync(paths.muxed)) {
     console.warn('  ! DemoClip: no muxed recording to post-process');
@@ -304,11 +356,12 @@ export async function postProcessWithDemoClip(
   await mkdir(profile, { recursive: true });
   let context: BrowserContext | undefined;
   let throwaway: string | null = null;
+  let serverKept = false;
   try {
     // A persistent profile, so the projects and profiles the app writes in
     // localStorage (and the recordings in IndexedDB) outlive the run — or a
     // throwaway one when another browser already holds it (see launchDemoClip).
-    const launched = await launchDemoClip(profile);
+    const launched = await launchDemoClip(profile, locale);
     context = launched.context;
     throwaway = launched.throwaway;
     const page = context.pages()[0] ?? (await context.newPage());
@@ -451,6 +504,21 @@ export async function postProcessWithDemoClip(
 
     await context.close();
     context = undefined;
+
+    // 7. Leave the person somewhere to continue: a DemoClip window on the persistent
+    //    profile, detached so it outlives this run. A throwaway profile is the one case
+    //    where there is no window to leave the clip in — another one already holds the
+    //    real profile, and this clip is not there.
+    if (leaveOpen) {
+      if (throwaway) {
+        console.warn(
+          '  ! DemoClip: its profile was busy, so this clip has no window to be reviewed in;\n' +
+            '    close that window and run again to leave the clip in it',
+        );
+      } else {
+        serverKept = await leaveDemoClipOpen(app, appRoot, demoClipPort(), profile, locale);
+      }
+    }
     return target;
   } catch (error) {
     console.warn(`  ! DemoClip step failed: ${(error as Error).message}`);
@@ -458,7 +526,7 @@ export async function postProcessWithDemoClip(
   } finally {
     if (context) await context.close().catch(() => {});
     if (throwaway) await rm(throwaway, { recursive: true, force: true }).catch(() => {});
-    await app.close();
+    if (!serverKept) await app.close();
   }
 }
 

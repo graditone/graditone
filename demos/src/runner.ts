@@ -103,6 +103,13 @@ export interface RunOptions {
    * so a demo's two variants never share a raw directory. Defaults to the flow id.
    */
   key?: string;
+  /**
+   * The browser locale to record in — `es-ES` for the Spanish variant, `en-GB` for the
+   * English one. The app picks its UI language from `navigator.language`, so without
+   * this the interface would follow the machine and a Spanish demo could be recorded
+   * over an English (or any other) UI.
+   */
+  locale?: string;
   /** Called after each step, so a caller can show progress while the demo runs. */
   onStep?: (done: number, total: number, elapsedMs: number) => void;
 }
@@ -113,7 +120,7 @@ export interface RunOptions {
  */
 export async function runFlow(
   flow: Flow,
-  { base, out, headless = true, key, onStep }: RunOptions,
+  { base, out, headless = true, key, locale, onStep }: RunOptions,
 ): Promise<CaptureResult> {
   const viewport = flow.viewport ?? DEFAULT_VIEWPORT;
   // The artifact name the raw takes are saved under: the key for a variant (`<id>.es`),
@@ -137,6 +144,9 @@ export async function runFlow(
     viewport,
     hasTouch: true,
     recordVideo: { dir: rawDir, size: viewport },
+    // The app's UI language comes from `navigator.language`; pin it to the variant so
+    // an English demo on a Spanish machine (or the reverse) still records the right UI.
+    ...(locale ? { locale } : {}),
   });
   await context.addInitScript(installDemoChrome);
   await context.addInitScript(installAudioCapture);

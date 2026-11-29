@@ -33,6 +33,7 @@ node src/run.ts --list                    # the catalog, grouped by category
 node src/run.ts --handoff play-a-score    # capture + a plan for the DemoClip MCP
 DEMO_HEADFUL=1 node src/run.ts            # watch it happen in a real window
 DEMO_SKIP_DEMOCLIP=1 node src/run.ts play-a-score   # capture only
+DEMO_NO_OPEN=1 node src/run.ts play-a-score         # don't leave the DemoClip window open
 DEMO_DEBUG=1 node src/run.ts play-a-score           # step + audio timings
 
 # The catalog itself — no video is produced by any of these:
@@ -45,7 +46,11 @@ The catalog is **data**: `demos/taxonomy.yaml` (the features taxonomy and the
 traceability matrix) plus the flows under `demos/flows/<category>/<id>.<lang>.yaml`.
 Every demo ships **English and Spanish** and wears the **same** Graditone logo and
 annotation colour, so the whole set reads as one series. `npm run catalog:check`
-fails if either of those drifts.
+fails if either of those drifts. Each variant records with the browser locale
+pinned to its language (`en-GB` for English, `es-ES` for Spanish): the app takes
+its UI language from `navigator.language`, so a Spanish demo is recorded over the
+Spanish interface — not whatever the machine happens to be set to — and an English
+one stays English on a Spanish machine.
 
 Outputs land in `demos/out/` (git-ignored): the muxed `<id>.webm`, the finished
 `<id>.mp4` from DemoClip, the **editable pair** in `out/edit/` (the same clip,
@@ -239,10 +244,20 @@ Playwright's *download* artifacts (the GUID temp files behind the download
 dialog) are temporary. The browser is **headful by default** so the edits can be
 watched; `DEMOCLIP_HEADLESS=1` hides it.
 
+**The window is left open when the run ends.** After the export, DemoClip is
+reopened on that profile — a normal window, no automation surface — so the clip is
+there to review, improve and publish; the clip is finished and waiting in its
+project. The app has to keep being served, so the window is opened with a server
+beside it in one detached process that stops when the window is closed. A
+`--all` batch opens it once, after the last demo. Set `DEMO_NO_OPEN=1` to skip it,
+and a `DEMOCLIP_HEADLESS=1` run opens nothing. If another Chromium already holds
+the profile (the MCP's window, usually), the export still runs from a throwaway
+profile and says the clip is not in that window.
+
 This is the **automated** path — right for CI and `--all`, where the clip is only
-ever a build artifact. To instead leave the clip open for a person to evolve by
-hand, hand the demo to the DemoClip **MCP** — see *Finishing a clip in the MCP
-window* below.
+ever a build artifact. To drive the clip in the window the DemoClip **MCP** already
+owns, and keep it open for a person to evolve by hand, hand the demo to the MCP —
+see *Finishing a clip in the MCP window* below.
 
 The export runs twice. The first is the finished `<id>.mp4`, with the captions and
 watermark **drawn** into the picture — the clip to send out. The second writes the
