@@ -36,5 +36,5 @@ steps:
   - action: click
     selector: '[data-testid="play-score-play"]'
     caption: "Pulsa reproducir: cada nota que suena ilumina su tecla."
-    hold: 14000
+    hold: 5000
 audience: first-time user

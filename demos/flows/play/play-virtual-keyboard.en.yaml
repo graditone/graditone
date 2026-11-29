@@ -36,5 +36,5 @@ steps:
   - action: click
     selector: '[data-testid="play-score-play"]'
     caption: Press play — every sounding note lights its key.
-    hold: 14000
+    hold: 5000
 audience: first-time user

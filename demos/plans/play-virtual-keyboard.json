@@ -73,7 +73,7 @@
     {
       "selector": "[data-testid=\"play-score-play\"]",
       "action": "click",
-      "hold": 14000,
+      "hold": 5000,
       "captions": {
         "en": "Press play — every sounding note lights its key.",
         "es": "Pulsa reproducir: cada nota que suena ilumina su tecla."
