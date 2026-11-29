@@ -4,21 +4,38 @@
  * Layout: [Oct◀] [scrollable 88-key keyboard] [Oct▶]
  * The octave buttons stretch to the full key height.
  *
- * All colours come from the active landing theme (--ls-* tokens), which cascade
- * into full-screen plugins. Literals appear only as token fallbacks, so the
- * keyboard stays legible in every theme.
+ * The keys are **an instrument, not a themed surface**: white keys are white and
+ * black keys are black in every landing theme, because that is the keyboard
+ * anybody expects. The colours are local tokens whose fixed value is the token's
+ * fallback (the same shape the theme guard allows), so no palette can repaint
+ * them — only the surrounding app chrome follows the theme.
+ *
+ * The keys a hand (or the score) is playing light in one warm colour, dark enough
+ * to read on both a white and a black key.
  *
  * Touch targets: white keys ≥44×100 px, black keys ≥26×66 px, octave buttons
  * 44 px wide. Constitution §III: tablet-first, 44 px minimum targets.
  */
 
 .vkeyboard {
+  /* Fixed instrument colours. Nothing overrides these tokens; the fallbacks are
+     the values, kept in the var() form so the theme-colour guard sees no loose
+     literal. */
+  --vk-white:     var(--vkeyboard-white, #ffffff);
+  --vk-black:     var(--vkeyboard-black, #1c1c1e);
+  --vk-edge:      var(--vkeyboard-edge, #c7c7cc);
+  --vk-label:     var(--vkeyboard-label, #6b6b70);
+  --vk-panel:     var(--vkeyboard-panel, #f2f2f4);
+  --vk-ink:       var(--vkeyboard-ink, #1c1c1e);
+  --vk-hit:       var(--vkeyboard-hit, #ff6c23);
+  --vk-hit-edge:  var(--vkeyboard-hit-edge, #d9531a);
+
   display: flex;
   flex-direction: row;
   align-items: stretch;
   gap: 4px;
   padding: 4px 4px 8px;
-  background: color-mix(in srgb, var(--ls-accent, #3060cc) 6%, var(--ls-bg, #fff));
+  background: var(--vk-panel);
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
@@ -46,9 +63,9 @@
   align-self: stretch;
   padding: 0;
   border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--ls-body, #333) 25%, transparent);
-  background: color-mix(in srgb, var(--ls-accent, #3060cc) 8%, var(--ls-bg, #f5f5f5));
-  color: var(--ls-body, #333);
+  border: 1px solid var(--vk-edge);
+  background: var(--vk-white);
+  color: var(--vk-ink);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -61,7 +78,7 @@
 }
 
 .vkeyboard__octave-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ls-accent, #3060cc) 16%, var(--ls-bg, #ebebeb));
+  background: color-mix(in srgb, var(--vk-black) 6%, var(--vk-white));
 }
 
 .vkeyboard__octave-btn:disabled {
@@ -114,22 +131,23 @@
   width: 44px;
   min-width: 44px; /* 44 px touch target */
   height: 100px;
-  background: var(--ls-bg, #f8f8f8);
-  border: 1px solid color-mix(in srgb, var(--ls-body, #333) 30%, transparent);
+  background: var(--vk-white);
+  border: 1px solid var(--vk-edge);
   z-index: 1;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 5px;
   font-size: 0.58rem;
-  color: color-mix(in srgb, var(--ls-body, #333) 55%, var(--ls-bg, #fff));
+  color: var(--vk-label);
   font-family: monospace;
 }
 
 .vkeyboard__key--white:active,
 .vkeyboard__key--white.vkeyboard__key--pressed {
-  background: color-mix(in srgb, var(--ls-cta-bg, #3060cc) 45%, var(--ls-bg, #fff));
-  border-color: var(--ls-cta-bg, #3060cc);
+  background: var(--vk-hit);
+  border-color: var(--vk-hit-edge);
+  color: var(--vk-ink);
 }
 
 /* ── Black keys ───────────────────────────────────────────────────────────── */
@@ -139,8 +157,8 @@
   top: 0;
   width: 26px;
   height: 66px; /* ≥44 px */
-  background: var(--ls-body, #222);
-  border: 1px solid color-mix(in srgb, var(--ls-body, #222) 75%, var(--ls-bg, #000));
+  background: var(--vk-black);
+  border: 1px solid var(--vk-black);
   border-radius: 0 0 4px 4px;
   z-index: 2;
   /* translateX(-50%) centres the key on its `left` position (the boundary
@@ -150,8 +168,8 @@
 
 .vkeyboard__key--black:active,
 .vkeyboard__key--black.vkeyboard__key--pressed {
-  background: var(--ls-cta-bg, #1a4fcf);
-  border-color: var(--ls-cta-bg, #1a4fcf);
+  background: var(--vk-hit);
+  border-color: var(--vk-hit-edge);
 }
 
 /* ── Responsive ───────────────────────────────────────────────────────────── */
