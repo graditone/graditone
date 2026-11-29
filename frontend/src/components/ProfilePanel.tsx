@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useProfile } from '../services/profiles/ProfileContext';
-import { validateProfileName } from '../services/profiles/types';
+import { MAX_PROFILE_NAME_LENGTH, profileNameIssue } from '../services/profiles/types';
+import { useTranslation } from '../i18n';
 import './ProfilePanel.css';
 
 interface ProfilePanelProps {
@@ -10,6 +11,7 @@ interface ProfilePanelProps {
 }
 
 export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelProps) {
+  const { t } = useTranslation();
   const {
     activeProfile,
     profiles,
@@ -27,8 +29,18 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
   const [editError, setEditError] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
+  /** Why a name will not do, in the language the panel is in. */
+  function nameError(name: string): string | null {
+    const issue = profileNameIssue(name);
+    if (issue === 'empty') return t('profile.error.empty');
+    if (issue === 'too_long') {
+      return t('profile.error.too_long', { max: String(MAX_PROFILE_NAME_LENGTH) });
+    }
+    return null;
+  }
+
   function handleCreate() {
-    const error = validateProfileName(newName);
+    const error = nameError(newName);
     if (error) {
       setCreateError(error);
       return;
@@ -37,9 +49,9 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
       createProfile(newName.trim());
     } catch (e) {
       if (e instanceof DOMException && e.name === 'QuotaExceededError') {
-        setCreateError('Storage is full. Delete a profile to free space.');
+        setCreateError(t('profile.error.storage_full'));
       } else {
-        setCreateError(e instanceof Error ? e.message : 'Failed to create profile');
+        setCreateError(e instanceof Error ? e.message : t('profile.error.create_failed'));
       }
       return;
     }
@@ -65,7 +77,7 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
   }
 
   function handleRename(id: string) {
-    const error = validateProfileName(editName);
+    const error = nameError(editName);
     if (error) {
       setEditError(error);
       return;
@@ -81,9 +93,9 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
   }
 
   return (
-    <div className="profile-panel" role="dialog" data-testid="profile-panel" aria-label="Profile management" style={style}>
+    <div className="profile-panel" role="dialog" data-testid="profile-panel" aria-label={t('profile.panel_aria')} style={style}>
       <div className="profile-panel-header">
-        <span className="profile-panel-title">Profiles</span>
+        <span className="profile-panel-title">{t('profile.title')}</span>
       </div>
       <ul className="profile-panel-list">
         {profiles.map(p => (
@@ -99,7 +111,7 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
                   onChange={e => { setEditName(e.target.value); setEditError(null); }}
                   onKeyDown={e => { if (e.key === 'Enter') handleRename(p.id); if (e.key === 'Escape') setEditingId(null); }}
                   autoFocus
-                  maxLength={50}
+                  maxLength={MAX_PROFILE_NAME_LENGTH}
                 />
                 <button className="profile-panel-btn-sm" onClick={() => handleRename(p.id)}>✓</button>
                 <button className="profile-panel-btn-sm" onClick={() => setEditingId(null)}>✕</button>
@@ -107,9 +119,9 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
               </div>
             ) : confirmDeleteId === p.id ? (
               <div className="profile-panel-confirm">
-                <span>Delete "{p.name}"?</span>
-                <button className="profile-panel-btn-sm profile-panel-btn-danger" onClick={() => handleDelete(p.id)}>Delete</button>
-                <button className="profile-panel-btn-sm" onClick={() => setConfirmDeleteId(null)}>Cancel</button>
+                <span>{t('profile.delete_confirm', { name: p.name })}</span>
+                <button className="profile-panel-btn-sm profile-panel-btn-danger" onClick={() => handleDelete(p.id)}>{t('profile.delete')}</button>
+                <button className="profile-panel-btn-sm" onClick={() => setConfirmDeleteId(null)}>{t('profile.cancel')}</button>
               </div>
             ) : (
               <>
@@ -117,7 +129,7 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
                   className="profile-panel-name"
                   data-testid={`profile-panel-row-${p.id}`}
                   onClick={() => handleSwitch(p.id)}
-                  title={p.id === activeProfile.id ? 'Active profile' : `Switch to ${p.name}`}
+                  title={p.id === activeProfile.id ? t('profile.active_title') : t('profile.switch_title', { name: p.name })}
                 >
                   <span className="profile-panel-avatar">
                     {p.name.charAt(0).toUpperCase() + p.name.slice(1, 3).toLowerCase()}
@@ -128,15 +140,15 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
                 <button
                   className="profile-panel-btn-sm"
                   onClick={() => handleStartRename(p.id, p.name)}
-                  aria-label={`Rename ${p.name}`}
-                  title="Rename"
+                  aria-label={t('profile.rename_aria', { name: p.name })}
+                  title={t('profile.rename_title')}
                 >✎</button>
                 {profiles.length > 1 && (
                   <button
                     className="profile-panel-btn-sm profile-panel-btn-danger"
                     onClick={() => setConfirmDeleteId(p.id)}
-                    aria-label={`Delete ${p.name}`}
-                    title="Delete"
+                    aria-label={t('profile.delete_aria', { name: p.name })}
+                    title={t('profile.delete_title')}
                   >🗑</button>
                 )}
               </>
@@ -148,22 +160,22 @@ export function ProfilePanel({ onClose, onProfileChange, style }: ProfilePanelPr
         <div className="profile-panel-create">
           <input
             data-testid="profile-panel-name-input"
-            aria-label="New profile name"
+            aria-label={t('profile.name_aria')}
             className="profile-panel-input"
             value={newName}
             onChange={e => { setNewName(e.target.value); setCreateError(null); }}
             onKeyDown={e => { if (e.key === 'Enter') handleCreate(); if (e.key === 'Escape') { setCreating(false); setCreateError(null); } }}
-            placeholder="Profile name"
+            placeholder={t('profile.name_placeholder')}
             autoFocus
-            maxLength={50}
+            maxLength={MAX_PROFILE_NAME_LENGTH}
           />
-          <button className="profile-panel-btn" data-testid="profile-panel-create" onClick={handleCreate}>Create</button>
-          <button className="profile-panel-btn" onClick={() => { setCreating(false); setCreateError(null); }}>Cancel</button>
+          <button className="profile-panel-btn" data-testid="profile-panel-create" onClick={handleCreate}>{t('profile.create')}</button>
+          <button className="profile-panel-btn" onClick={() => { setCreating(false); setCreateError(null); }}>{t('profile.cancel')}</button>
           {createError && <span className="profile-panel-error">{createError}</span>}
         </div>
       ) : (
         <button className="profile-panel-btn profile-panel-add-btn" data-testid="profile-panel-add" onClick={() => setCreating(true)}>
-          + New Profile
+          {t('profile.new')}
         </button>
       )}
     </div>
