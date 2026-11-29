@@ -53,21 +53,82 @@ async function reachable(url: string): Promise<boolean> {
   }
 }
 
-/** Start the app's dev server if one is not already answering. */
-async function ensureServer(): Promise<ChildProcess | null> {
-  if (await reachable(BASE)) return null;
-  console.log('· starting the Graditone dev server…');
-  const child = spawn('npm', ['run', 'dev', '--', '--port', '5174', '--strictPort'], {
-    cwd: path.join(REPO, 'frontend'),
-    env: { ...process.env, PLAYWRIGHT_TEST: '1' },
-    stdio: 'ignore',
-  });
-  for (let i = 0; i < 160; i += 1) {
-    await new Promise((r) => setTimeout(r, 500));
-    if (await reachable(BASE)) return child;
-    if (child.exitCode !== null) break;
+/**
+ * The dev server a run drives. It starts one when nothing answers on the base URL — and,
+ * because a batch outlives any one demo, checks again before each demo and starts a fresh
+ * one if the server it found or started has gone (a stale process, a crash, another run
+ * stopping the server it shared). Without that, one dead server fails every demo after it.
+ */
+class DevServer {
+  private child: ChildProcess | null = null;
+
+  async ensure(): Promise<void> {
+    if (await reachable(BASE)) return;
+    const restarting = this.child !== null;
+    this.child?.kill();
+    this.child = null;
+    console.log(
+      restarting
+        ? '· the dev server stopped; starting it again…'
+        : '· starting the Graditone dev server…',
+    );
+    const child = spawn('npm', ['run', 'dev', '--', '--port', '5174', '--strictPort'], {
+      cwd: path.join(REPO, 'frontend'),
+      env: { ...process.env, PLAYWRIGHT_TEST: '1' },
+      stdio: 'ignore',
+    });
+    for (let i = 0; i < 160; i += 1) {
+      await new Promise((r) => setTimeout(r, 500));
+      if (await reachable(BASE)) {
+        this.child = child;
+        return;
+      }
+      if (child.exitCode !== null) break;
+    }
+    throw new Error('the dev server did not come up');
   }
-  throw new Error('the dev server did not come up');
+
+  /** Stop the server this run started. One it found already answering is left alone. */
+  stop(): void {
+    this.child?.kill();
+    this.child = null;
+  }
+
+  /**
+   * Start over after the server has gone: stop the child this run started, wait for the
+   * port to stop answering (a dying process may hold it for a moment), then ensure a
+   * fresh one. A server the run only found answering is left to come back on its own.
+   */
+  async restart(): Promise<void> {
+    this.child?.kill();
+    this.child = null;
+    for (let i = 0; i < 40 && (await reachable(BASE)); i += 1) {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    await this.ensure();
+  }
+}
+
+/** Whether an error is the app's server being gone, rather than a flow that did not match. */
+function isServerGone(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /ERR_CONNECTION_REFUSED|ECONNREFUSED/.test(message);
+}
+
+/**
+ * Run a demo — once more if its browser could not reach the app. A long batch must not
+ * lose every demo after it because the shared dev server went away between two of them;
+ * a flow that failed to match its selectors is rethrown untouched.
+ */
+async function withServerRetry<T>(server: DevServer, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (!isServerGone(error)) throw error;
+    console.warn('  ! the app stopped answering; restarting the dev server and retrying this demo');
+    await server.restart();
+    return run();
+  }
 }
 
 /** The catalog listing: grouped by category, each variant with its language. */
@@ -106,7 +167,7 @@ async function main(): Promise<void> {
   }
 
   await mkdir(OUT_DIR, { recursive: true });
-  const server = await ensureServer();
+  const server = new DevServer();
 
   // The estimate is the model in `estimate.ts`, calibrated on the first real runs: a
   // demo's own holds, plus a cost per action, plus the pipeline around the capture.
@@ -118,34 +179,39 @@ async function main(): Promise<void> {
 
   try {
     for (const [index, discovered] of selected.entries()) {
+      // A batch can outlive the server it started with; make sure one answers before
+      // the browser opens, rather than failing the demo on a dead connection.
+      await server.ensure();
       const key = artifactKey(discovered);
       const flow = discovered.flow;
       const expected = runSeconds(flow);
       console.log(`\n▶ ${key} — ${flow.title}  (about ${formatDuration(expected)})`);
       const started = Date.now();
       let lineLength = 0;
-      const capture = await runFlow(flow, {
-        base: BASE,
-        out: OUT_DIR,
-        headless: !process.env.DEMO_HEADFUL,
-        key,
-        // One line, rewritten in place, and only when a person is watching: a pasted
-        // log stays readable.
-        onStep: (done, total, elapsedMs) => {
-          if (!process.stdout.isTTY) return;
-          const line = progressLine({
-            done,
-            total,
-            elapsedSec: elapsedMs / 1000,
-            expectedSec: expected,
-            // `columns` can be 0 on a pty with no size, which `??` would pass through.
-            width: process.stdout.columns || 80,
-          });
-          // Pad to the previous line's length so nothing of it is left behind.
-          process.stdout.write(`\r${line.padEnd(lineLength)}`);
-          lineLength = Math.max(lineLength, line.length);
-        },
-      });
+      const capture = await withServerRetry(server, () =>
+        runFlow(flow, {
+          base: BASE,
+          out: OUT_DIR,
+          headless: !process.env.DEMO_HEADFUL,
+          key,
+          // One line, rewritten in place, and only when a person is watching: a pasted
+          // log stays readable.
+          onStep: (done, total, elapsedMs) => {
+            if (!process.stdout.isTTY) return;
+            const line = progressLine({
+              done,
+              total,
+              elapsedSec: elapsedMs / 1000,
+              expectedSec: expected,
+              // `columns` can be 0 on a pty with no size, which `??` would pass through.
+              width: process.stdout.columns || 80,
+            });
+            // Pad to the previous line's length so nothing of it is left behind.
+            process.stdout.write(`\r${line.padEnd(lineLength)}`);
+            lineLength = Math.max(lineLength, line.length);
+          },
+        }),
+      );
       if (lineLength) process.stdout.write(`\r${' '.repeat(lineLength)}\r`);
       const paths = defaultPaths(OUT_DIR, key);
 
@@ -188,7 +254,7 @@ async function main(): Promise<void> {
       }
     }
   } finally {
-    server?.kill();
+    server.stop();
   }
 }
 
