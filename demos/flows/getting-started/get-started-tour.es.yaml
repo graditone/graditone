@@ -13,12 +13,22 @@ steps:
     hold: 1600
   - action: click
     selector: '[data-testid="plugin-launch-play-score"]'
-    caption: Reproducir carga una partitura y la interpreta.
-    hold: 2000
+    caption: Reproducir elige una partitura y la deja lista para interpretarla.
+    hold: 1400
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    hold: 600
+  - action: click
+    selector: '[data-testid="score-selector-item-beethoven-fur-elise"]'
+    caption: Elige Para Elisa.
+    hold: 600
+  - action: waitFor
+    selector: '[data-testid="play-score-back"]'
+    caption: "La partitura está lista: Atrás vuelve a la colección de plugins."
+    hold: 2400
   - action: click
     selector: '[data-testid="play-score-back"]'
-    caption: Atrás vuelve a la colección de plugins.
-    hold: 1200
+    hold: 600
   - action: click
     selector: '[data-testid="plugin-launch-train-view"]'
     caption: Entrenar te propone un ejercicio de lectura de notas.
