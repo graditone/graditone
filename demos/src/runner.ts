@@ -116,7 +116,11 @@ export async function runFlow(
   { base, out, headless = true, key, onStep }: RunOptions,
 ): Promise<CaptureResult> {
   const viewport = flow.viewport ?? DEFAULT_VIEWPORT;
-  const rawDir = path.join(out, 'raw', key ?? flow.id);
+  // The artifact name the raw takes are saved under: the key for a variant (`<id>.es`),
+  // which also names its raw directory, so the paths `defaultPaths` hands the muxer find
+  // the files. Falling back to the flow id keeps a direct `runFlow` call working.
+  const name = key ?? flow.id;
+  const rawDir = path.join(out, 'raw', name);
   await rm(rawDir, { recursive: true, force: true });
   await mkdir(rawDir, { recursive: true });
 
@@ -187,7 +191,7 @@ export async function runFlow(
       }
       if (dataUrl && result && result.bytes > 0) {
         timeline = result.timeline;
-        audio = path.join(rawDir, `${flow.id}.audio.webm`);
+        audio = path.join(rawDir, `${name}.audio.webm`);
         await writeFile(audio, Buffer.from(dataUrl.split(',')[1] ?? '', 'base64'));
       } else {
         console.warn(
@@ -203,7 +207,7 @@ export async function runFlow(
     return { video, videoStartMs, audio, timeline, marks, pageErrors };
   } finally {
     await context.close();
-    const videoPath = path.join(rawDir, `${flow.id}.video.webm`);
+    const videoPath = path.join(rawDir, `${name}.video.webm`);
     if (video) await video.saveAs(videoPath);
     await browser.close();
   }
