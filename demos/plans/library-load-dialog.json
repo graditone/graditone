@@ -4,19 +4,80 @@
     "id": "library-load-dialog",
     "category": "library",
     "audience": "first-time user",
-    "locales": ["en", "es"],
+    "locales": [
+      "en",
+      "es"
+    ],
     "texts": {
-      "en": { "title": "The load dialog and the scales library", "description": "The load dialog groups what you can play: the bundled scores, the Scales library and your own imports." },
-      "es": { "title": "El diálogo de carga y la biblioteca de escalas", "description": "El diálogo de carga agrupa lo que puedes tocar: las partituras incluidas, la biblioteca de escalas y tus propias importaciones." }
+      "en": {
+        "title": "The load dialog and the scales library",
+        "description": "The load dialog groups what you can play: the bundled scores, the Scales library and your own imports."
+      },
+      "es": {
+        "title": "El diálogo de carga y la biblioteca de escalas",
+        "description": "El diálogo de carga agrupa lo que puedes tocar: las partituras incluidas, la biblioteca de escalas y tus propias importaciones."
+      }
     }
   },
   "steps": [
-    { "selector": "[data-testid=\"plugin-launch-play-score\"]", "action": "click", "hold": 1400, "captions": { "en": "Open Play Score to choose something to play.", "es": "Abre Reproducir para elegir qué tocar." } },
-    { "selector": "[data-testid=\"score-selector-dialog\"]", "action": "waitFor", "hold": 1400, "captions": { "en": "The load dialog lists the bundled scores…", "es": "El diálogo de carga lista las partituras incluidas…" } },
-    { "action": "hold", "hold": 2200, "captions": { "en": "…and a Scales group, collapsed until you open it.", "es": "…y un grupo de Escalas, cerrado hasta que lo abras." } },
-    { "selector": "[data-testid=\"score-group-summary-scales\"]", "action": "click", "hold": 2600, "captions": { "en": "Tap Scales and 48 practice scales unfold.", "es": "Toca Escalas y se despliegan 48 escalas de práctica." } },
-    { "action": "hold", "hold": 2200, "captions": { "en": "24 major and 24 natural minor, in circle-of-fifths order.", "es": "24 mayores y 24 menores naturales, en orden de quintas." } },
-    { "selector": "[data-testid=\"score-group-item-c-major\"]", "action": "click", "hold": 2600, "waitForContent": { "script": "!!document.querySelector('[role=\"toolbar\"]')", "timeout": 30000 }, "captions": { "en": "Pick C Major and it loads into the player like any score.", "es": "Elige Do Mayor y se carga en el reproductor como cualquier partitura." } }
+    {
+      "selector": "[data-testid=\"plugin-launch-play-score\"]",
+      "action": "click",
+      "hold": 1400,
+      "captions": {
+        "en": "Open Play Score to choose something to play.",
+        "es": "Abre Reproducir para elegir qué tocar."
+      }
+    },
+    {
+      "selector": "[data-testid=\"score-selector-dialog\"]",
+      "action": "waitFor",
+      "hold": 1400,
+      "captions": {
+        "en": "The load dialog lists the bundled scores…",
+        "es": "El diálogo de carga lista las partituras incluidas…"
+      }
+    },
+    {
+      "action": "hold",
+      "hold": 2200,
+      "captions": {
+        "en": "…and a Scales group, collapsed until you open it.",
+        "es": "…y un grupo de Escalas, cerrado hasta que lo abras."
+      }
+    },
+    {
+      "selector": "[data-testid=\"score-group-summary-scales\"]",
+      "action": "click",
+      "hold": 2600,
+      "captions": {
+        "en": "Tap Scales and 48 practice scales unfold.",
+        "es": "Toca Escalas y se despliegan 48 escalas de práctica."
+      }
+    },
+    {
+      "action": "hold",
+      "hold": 2200,
+      "captions": {
+        "en": "24 major and 24 natural minor, in circle-of-fifths order.",
+        "es": "24 mayores y 24 menores naturales, en orden de quintas."
+      }
+    },
+    {
+      "selector": "[data-testid=\"score-group-item-c-major\"]",
+      "action": "click",
+      "hold": 2600,
+      "captions": {
+        "en": "Pick C Major and it loads into the player like any score.",
+        "es": "Elige Do Mayor y se carga en el reproductor como cualquier partitura."
+      }
+    },
+    {
+      "selector": "[role=\"toolbar\"]",
+      "action": "waitFor"
+    }
   ],
-  "expect": { "unresolved": 0 }
+  "expect": {
+    "unresolved": 0
+  }
 }

@@ -95,7 +95,13 @@ export const ALIASES: Record<string, string[]> = {
   'list-dialog': ['plugin list', 'installed plugins'],
 };
 
-const TAG_RE = /<([A-Za-z][\w.]*)((?:[^<>"']|"[^"]*"|'[^']*'|`[^`]*`)*?)\/?>/gs;
+/**
+ * One JSX element's opening tag. A `{…}` block is matched as a unit *first*, so an
+ * arrow function's `=>` does not end the tag: without that, every attribute written
+ * after an `onClick={() => …}` was invisible to the scan (and its accessible name
+ * with it).
+ */
+const TAG_RE = /<([A-Za-z][\w.]*)((?:\{[^}]*\}|[^<>"']|"[^"]*"|'[^']*'|`[^`]*`)*?)\/?>/gs;
 const TAG_ROLES: Record<string, string> = {
   button: 'button',
   a: 'link',

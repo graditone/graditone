@@ -4,18 +4,71 @@
     "id": "practice-score-step",
     "category": "practice",
     "audience": "first-time user",
-    "locales": ["en", "es"],
+    "locales": [
+      "en",
+      "es"
+    ],
     "texts": {
-      "en": { "title": "Practise a score note by note", "description": "Load a score in Practice, press Start practice, and play the highlighted note to advance — with a MIDI keyboard or the microphone." },
-      "es": { "title": "Practica una partitura nota a nota", "description": "Carga una partitura en Practicar, pulsa Empezar práctica y toca la nota resaltada para avanzar, con un teclado MIDI o el micrófono." }
+      "en": {
+        "title": "Practise a score note by note",
+        "description": "Load a score in Practice, press Start practice, and play the highlighted note to advance — with a MIDI keyboard or the microphone."
+      },
+      "es": {
+        "title": "Practica una partitura nota a nota",
+        "description": "Carga una partitura en Practicar, pulsa Empezar práctica y toca la nota resaltada para avanzar, con un teclado MIDI o el micrófono."
+      }
     }
   },
   "steps": [
-    { "phrase": "open practice", "action": "click", "hold": 1600, "captions": { "en": "Practice is the third mode: it steps through a score, one note at a time.", "es": "Practicar es el tercer modo: avanza por la partitura, nota a nota." } },
-    { "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]", "action": "click", "hold": 2400, "waitForContent": { "script": "document.querySelectorAll('svg line, svg path').length > 40", "timeout": 30000 }, "captions": { "en": "Choose a score — the practice toolbar opens with it.", "es": "Elige una partitura: su barra de práctica se abre con ella." } },
-    { "selector": "[data-testid=\"practice-toolbar\"]", "action": "waitFor", "captions": { "en": "The toolbar carries the practice controls.", "es": "La barra contiene los controles de práctica." } },
-    { "selector": "[data-testid=\"practice-toggle\"]", "action": "waitFor", "hold": 2800, "captions": { "en": "Press Start practice and the first target note is highlighted.", "es": "Pulsa Empezar práctica y se resalta la primera nota objetivo." } },
-    { "action": "hold", "hold": 3000, "captions": { "en": "Play that note on a MIDI keyboard — or with the microphone — and the session advances to the next one.", "es": "Toca esa nota en un teclado MIDI —o con el micrófono— y la sesión avanza a la siguiente." } }
+    {
+      "phrase": "open practice",
+      "action": "click",
+      "hold": 1600,
+      "captions": {
+        "en": "Practice is the third mode: it steps through a score, one note at a time.",
+        "es": "Practicar es el tercer modo: avanza por la partitura, nota a nota."
+      }
+    },
+    {
+      "selector": "[data-testid=\"score-selector-item-burgmuller-arabesque\"]",
+      "action": "click",
+      "hold": 2400,
+      "captions": {
+        "en": "Choose a score — the practice toolbar opens with it.",
+        "es": "Elige una partitura: su barra de práctica se abre con ella."
+      }
+    },
+    {
+      "selector": "[data-testid=\"practice-toolbar\"]",
+      "action": "waitFor"
+    },
+    {
+      "selector": "[data-testid=\"practice-toolbar\"]",
+      "action": "waitFor",
+      "captions": {
+        "en": "The toolbar carries the practice controls.",
+        "es": "La barra contiene los controles de práctica."
+      }
+    },
+    {
+      "selector": "[data-testid=\"practice-toggle\"]",
+      "action": "waitFor",
+      "hold": 2800,
+      "captions": {
+        "en": "Press Start practice and the first target note is highlighted.",
+        "es": "Pulsa Empezar práctica y se resalta la primera nota objetivo."
+      }
+    },
+    {
+      "action": "hold",
+      "hold": 3000,
+      "captions": {
+        "en": "Play that note on a MIDI keyboard — or with the microphone — and the session advances to the next one.",
+        "es": "Toca esa nota en un teclado MIDI —o con el micrófono— y la sesión avanza a la siguiente."
+      }
+    }
   ],
-  "expect": { "unresolved": 0 }
+  "expect": {
+    "unresolved": 0
+  }
 }

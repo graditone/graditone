@@ -59,7 +59,7 @@ test('the set spans a resolved, a wait-heavy and an unresolved journey', async (
   const catalog = await buildCatalog({ root: REPO, revision: 'test' });
 
   const resolved = authorFromPlan(catalog, await loadPlan('play-score-slow-down.json'), EXISTING);
-  const waitHeavy = authorFromPlan(catalog, await loadPlan('train-a-session.json'), EXISTING);
+  const waitHeavy = authorFromPlan(catalog, await loadPlan('play-a-score.json'), EXISTING);
   const unresolved = authorFromPlan(catalog, await loadPlan('settings-dark-mode.json'), EXISTING);
 
   assert.equal(resolved.report.unresolved.length, 0, 'resolved journey: no gaps');

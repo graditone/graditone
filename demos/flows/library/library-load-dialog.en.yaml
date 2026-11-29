@@ -26,11 +26,10 @@ steps:
   - action: hold
     caption: 24 major and 24 natural minor, in circle-of-fifths order.
     hold: 2200
-  - action: waitForFunction
-    script: "!!document.querySelector('[role=\"toolbar\"]')"
-    timeout: 30000
   - action: click
     selector: '[data-testid="score-group-item-c-major"]'
     caption: Pick C Major and it loads into the player like any score.
     hold: 2600
+  - action: waitFor
+    selector: '[role="toolbar"]'
 audience: first-time user

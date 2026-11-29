@@ -349,19 +349,19 @@ export function PracticeToolbar({
 
       {/* Practice progress x / total — or free note count for free practice */}
       {isFreePractice && practiceRunning && (
-        <span className="practice-plugin__progress" aria-live="polite" data-testid="practice-progress">
+        <span className="practice-plugin__progress" role="status" aria-live="polite" data-testid="practice-progress">
           {t('practice.free.note_count', { n: freeNoteCount })}
         </span>
       )}
       {!isFreePractice && practiceRunning && totalPracticeNotes > 0 && (
-        <span className="practice-plugin__progress" aria-live="polite" data-testid="practice-progress">
+        <span className="practice-plugin__progress" role="status" aria-live="polite" data-testid="practice-progress">
           {currentPracticeIndex + 1}&nbsp;/&nbsp;{totalPracticeNotes}
         </span>
       )}
 
       {/* Replay mode label */}
       {isReplaying && (
-        <span className="practice-plugin__replay-label" aria-live="polite" data-testid="practice-replay-label">
+        <span className="practice-plugin__replay-label" role="status" aria-live="polite" data-testid="practice-replay-label">
           {t('practice.toolbar.replaying')}
         </span>
       )}

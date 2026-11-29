@@ -32,7 +32,7 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { probeDurationSec } from './postprocess.ts';
+import { makeConstantFrameRate, probeDurationSec } from './postprocess.ts';
 import {
   CAPTION_HEIGHT,
   CAPTION_Y,
@@ -51,7 +51,7 @@ declare global {
 
 /** As much of DemoClip's surface as we touch; the rest is reached by name. */
 interface DemoClipSurface {
-  describe(): { takes: unknown[] };
+  describe(): { takes: unknown[]; annotations: unknown[]; length: number };
   readonly [key: string]: unknown;
 }
 
@@ -250,6 +250,52 @@ export async function postProcessWithDemoClip(
         [surfacePath, args] as [string, unknown[]],
       );
 
+    // 0. Always start from a **clean clip**, the way the app's own **New** does.
+    //    DemoClip's tenant is one per host and persists between runs; importing a take
+    //    adds it *to the current clip* and `edit.annotate` appends, so a clip left
+    //    behind by an earlier run keeps its take and its captions — the next export
+    //    then carries both, every caption doubled, over a length that is the sum of
+    //    the two recordings. `#btn-new` is that New control: hidden while there is no
+    //    clip, so it is clicked through the DOM rather than through Playwright's
+    //    actionability, and its effect is verified rather than assumed.
+    const inspect = (): Promise<{ takes: unknown[]; annotations: unknown[] }> =>
+      page.evaluate(() => window.democlip!.describe()) as Promise<{
+        takes: unknown[];
+        annotations: unknown[];
+      }>;
+
+    const held = await inspect();
+    const hadAClip = held.takes.length > 0 || held.annotations.length > 0;
+    const clicked = await page.evaluate(() => {
+      const newClip = document.getElementById('btn-new');
+      newClip?.click();
+      return Boolean(newClip);
+    });
+    if (!clicked) {
+      throw new Error(
+        'DemoClip has no New control (#btn-new), so a clean clip cannot be guaranteed.',
+      );
+    }
+
+    let empty = false;
+    for (let attempt = 0; attempt < 20 && !empty; attempt += 1) {
+      const now = await inspect();
+      empty = now.takes.length === 0 && now.annotations.length === 0;
+      if (!empty) await page.waitForTimeout(250);
+    }
+    console.log(
+      `  · DemoClip: started from a clean clip` +
+        (hadAClip
+          ? ` (it held ${held.takes.length} take(s), ${held.annotations.length} annotation(s))`
+          : ''),
+    );
+    if (!empty) {
+      throw new Error(
+        'DemoClip would not give a clean clip, so the export would mix recordings and captions — ' +
+          'run the demo with a fresh DEMOCLIP_PROFILE (see demos/README.md).',
+      );
+    }
+
     // 1. Import the recording — the app's own Import input, no picker.
     await page.locator('#file-input').setInputFiles(paths.muxed);
     await page.waitForFunction(() => window.democlip!.describe().takes.length > 0, undefined, {
@@ -368,6 +414,14 @@ async function exportClip(
     | undefined;
   if (result?.ok === false) throw new Error(`export refused: ${result.reason}`);
   await saveDownloads(await collected, destinations);
+
+  // DemoClip writes a **variable-rate** movie: its frames do not share one duration,
+  // so QuickTime plays it but shows no time and will not scrub it. Rewrite the media
+  // files at a constant rate; the `.democlip.json` sidecar is not media.
+  for (const file of destinations.filter((d) => /\.(mp4|webm)$/.test(d))) {
+    const rate = await makeConstantFrameRate(file);
+    if (rate) console.log(`  · normalised ${path.basename(file)} to a constant ${rate}`);
+  }
 }
 
 /** Save the downloads, pairing a carried sidecar with the video it belongs to. */

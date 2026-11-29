@@ -90,6 +90,8 @@ export interface RunOptions {
    * so a demo's two variants never share a raw directory. Defaults to the flow id.
    */
   key?: string;
+  /** Called after each step, so a caller can show progress while the demo runs. */
+  onStep?: (done: number, total: number, elapsedMs: number) => void;
 }
 
 /**
@@ -98,7 +100,7 @@ export interface RunOptions {
  */
 export async function runFlow(
   flow: Flow,
-  { base, out, headless = true, key }: RunOptions,
+  { base, out, headless = true, key, onStep }: RunOptions,
 ): Promise<CaptureResult> {
   const viewport = flow.viewport ?? DEFAULT_VIEWPORT;
   const rawDir = path.join(out, 'raw', key ?? flow.id);
@@ -136,7 +138,7 @@ export async function runFlow(
     await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
 
     const marks: StepMark[] = [];
-    for (const step of flow.steps) {
+    for (const [index, step] of flow.steps.entries()) {
       const mark: StepMark = {
         label: step.caption ?? step.action ?? 'hold',
         at: Date.now() - videoStartMs,
@@ -151,6 +153,7 @@ export async function runFlow(
       // step's own `hold`, so the sound is heard at the press and not after the pause.
       if (step.action === 'click' || step.action === 'press') mark.doneAt = Date.now() - videoStartMs;
       if (step.hold) await page.waitForTimeout(step.hold);
+      onStep?.(index + 1, flow.steps.length, Date.now() - videoStartMs);
     }
 
     // Stop the in-page recorder and collect the audio the app produced.

@@ -12,13 +12,12 @@ steps:
     selector: '[data-testid="plugin-launch-practice-view-plugin"]'
     caption: "Practice is the third mode: it steps through a score, one note at a time."
     hold: 1600
-  - action: waitForFunction
-    script: document.querySelectorAll('svg line, svg path').length > 40
-    timeout: 30000
   - action: click
     selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
     caption: Choose a score — the practice toolbar opens with it.
     hold: 2400
+  - action: waitFor
+    selector: '[data-testid="practice-toolbar"]'
   - action: waitFor
     selector: '[data-testid="practice-toolbar"]'
     caption: The toolbar carries the practice controls.

@@ -32,16 +32,17 @@ import { runFlow } from './runner.ts';
 import { muxWithAudio, audioDelayMs, defaultPaths, probeDurationSec } from './postprocess.ts';
 import { postProcessWithDemoClip } from './democlip.ts';
 import { buildHandoffPlan, handoffInstructions } from './handoff.ts';
+import { parseArgs } from './cli.ts';
+import { batchSeconds, formatDuration, progressLine, runSeconds } from './estimate.ts';
 import { artifactKey, discoverFlows } from './flows.ts';
-import type { DiscoveredFlow, Lang } from './flows.ts';
+import type { DiscoveredFlow } from './flows.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(ROOT, '..');
 const OUT_DIR = path.join(ROOT, 'out');
 const BASE = process.env.DEMO_BASE_URL || 'http://localhost:5174';
 
-/** Which variants one run captures. */
-type LangChoice = Lang | 'all';
+// Arguments are parsed in `./cli.ts`, so the parsing can be tested without a browser.
 
 async function reachable(url: string): Promise<boolean> {
   try {
@@ -67,20 +68,6 @@ async function ensureServer(): Promise<ChildProcess | null> {
     if (child.exitCode !== null) break;
   }
   throw new Error('the dev server did not come up');
-}
-
-/** Split the argv into flags, demo ids and the language choice (`--lang`). */
-function parseArgs(argv: string[]): { flags: Set<string>; ids: string[]; lang: LangChoice } {
-  const langIdx = argv.indexOf('--lang');
-  const value = langIdx >= 0 ? argv[langIdx + 1] : undefined;
-  const rest = argv.filter((_, i) => i !== langIdx && i !== langIdx + 1);
-  const flags = new Set(rest.filter((a) => a.startsWith('--')));
-  const ids = rest.filter((a) => !a.startsWith('--'));
-  const lang = (value ?? 'en') as LangChoice;
-  if (lang !== 'en' && lang !== 'es' && lang !== 'all') {
-    throw new Error(`--lang must be en, es or all (got "${value}")`);
-  }
-  return { flags, ids, lang };
 }
 
 /** The catalog listing: grouped by category, each variant with its language. */
@@ -121,18 +108,45 @@ async function main(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
   const server = await ensureServer();
 
+  // The estimate is the model in `estimate.ts`, calibrated on the first real runs: a
+  // demo's own holds, plus a cost per action, plus the pipeline around the capture.
+  const several = selected.length > 1;
+  if (several) {
+    const total = batchSeconds(selected.map((f) => f.flow));
+    console.log(`· ${selected.length} demos · about ${formatDuration(total)}`);
+  }
+
   try {
-    for (const discovered of selected) {
+    for (const [index, discovered] of selected.entries()) {
       const key = artifactKey(discovered);
       const flow = discovered.flow;
-      console.log(`\n▶ ${key} — ${flow.title}`);
+      const expected = runSeconds(flow);
+      console.log(`\n▶ ${key} — ${flow.title}  (about ${formatDuration(expected)})`);
       const started = Date.now();
+      let lineLength = 0;
       const capture = await runFlow(flow, {
         base: BASE,
         out: OUT_DIR,
         headless: !process.env.DEMO_HEADFUL,
         key,
+        // One line, rewritten in place, and only when a person is watching: a pasted
+        // log stays readable.
+        onStep: (done, total, elapsedMs) => {
+          if (!process.stdout.isTTY) return;
+          const line = progressLine({
+            done,
+            total,
+            elapsedSec: elapsedMs / 1000,
+            expectedSec: expected,
+            // `columns` can be 0 on a pty with no size, which `??` would pass through.
+            width: process.stdout.columns || 80,
+          });
+          // Pad to the previous line's length so nothing of it is left behind.
+          process.stdout.write(`\r${line.padEnd(lineLength)}`);
+          lineLength = Math.max(lineLength, line.length);
+        },
       });
+      if (lineLength) process.stdout.write(`\r${' '.repeat(lineLength)}\r`);
       const paths = defaultPaths(OUT_DIR, key);
 
       if (capture.pageErrors.length) {
@@ -166,7 +180,12 @@ async function main(): Promise<void> {
         await postProcessWithDemoClip(flow, paths, { out: OUT_DIR, marks: capture.marks, key });
       }
 
-      console.log(`  · done in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+      const took = (Date.now() - started) / 1000;
+      console.log(`  · done in ${took.toFixed(1)}s`);
+      if (several) {
+        const left = selected.slice(index + 1).reduce((total, f) => total + runSeconds(f.flow), 0);
+        console.log(`  · ${index + 1}/${selected.length} done · about ${formatDuration(left)} left`);
+      }
     }
   } finally {
     server?.kill();

@@ -12,13 +12,12 @@ steps:
     selector: '[data-testid="plugin-launch-practice-view-plugin"]'
     caption: "Practicar es el tercer modo: avanza por la partitura, nota a nota."
     hold: 1600
-  - action: waitForFunction
-    script: document.querySelectorAll('svg line, svg path').length > 40
-    timeout: 30000
   - action: click
     selector: '[data-testid="score-selector-item-burgmuller-arabesque"]'
     caption: "Elige una partitura: su barra de práctica se abre con ella."
     hold: 2400
+  - action: waitFor
+    selector: '[data-testid="practice-toolbar"]'
   - action: waitFor
     selector: '[data-testid="practice-toolbar"]'
     caption: La barra contiene los controles de práctica.
