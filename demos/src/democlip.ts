@@ -28,7 +28,7 @@
 import { chromium, type BrowserContext, type Download, type Page } from 'playwright';
 import { createServer } from 'node:http';
 import { mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -73,7 +73,16 @@ const MIME: Record<string, string> = {
   '.ico': 'image/x-icon',
 };
 
-/** Where the built DemoClip app lives. */
+/**
+ * Where the built DemoClip app lives — the **newest** build found, so an updated DemoClip
+ * is not shadowed by a stale one.
+ *
+ * There can be several: a local checkout's `dist/` (rebuilt while working on DemoClip), a
+ * `democlip-mcp` installed in the project, and the build in the **npx cache** the DemoClip
+ * MCP runs from. Picking the first that exists meant a stale `~/devel/democlip/dist` won
+ * over a newer MCP release even after the MCP was restarted. `DEMOCLIP_APP` still names one
+ * outright.
+ */
 function findAppRoot(): string | null {
   if (process.env.DEMOCLIP_APP) return process.env.DEMOCLIP_APP;
   const candidates = [path.join(homedir(), 'devel', 'democlip', 'dist')];
@@ -81,9 +90,22 @@ function findAppRoot(): string | null {
     const require = createRequire(import.meta.url);
     candidates.push(path.join(path.dirname(require.resolve('democlip-mcp/package.json')), 'app'));
   } catch {
-    /* democlip-mcp is not installed; fine */
+    /* democlip-mcp is not installed in this project; fine */
   }
-  return candidates.find((dir) => existsSync(path.join(dir, 'index.html'))) ?? null;
+  // The MCP is usually run through npx, so its build lives in the npx cache.
+  try {
+    const cache = path.join(homedir(), '.npm', '_npx');
+    for (const entry of readdirSync(cache)) {
+      candidates.push(path.join(cache, entry, 'node_modules', 'democlip-mcp', 'app'));
+    }
+  } catch {
+    /* no npx cache; fine */
+  }
+  const builds = candidates
+    .filter((dir) => existsSync(path.join(dir, 'index.html')))
+    .map((dir) => ({ dir, at: statSync(path.join(dir, 'index.html')).mtimeMs }))
+    .sort((a, b) => b.at - a.at);
+  return builds[0]?.dir ?? null;
 }
 
 /** The host all demo work is served from, so the tenant is one per host name. */
@@ -269,6 +291,13 @@ export async function postProcessWithDemoClip(
     console.warn('  ! DemoClip: no build found (set DEMOCLIP_APP=/path/to/dist); skipping');
     return null;
   }
+  const built = statSync(path.join(appRoot, 'index.html')).mtime;
+  console.log(
+    `  · DemoClip: app ${appRoot} (build ${built.toLocaleString('en-GB', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    })})`,
+  );
 
   const app = await ensureDemoClipServer(appRoot, demoClipPort());
   const profile = demoClipProfileDir();

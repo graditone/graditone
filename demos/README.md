@@ -62,8 +62,11 @@ never is.
 - **ffmpeg** on `PATH` (audio mux, loudness normalisation).
 - A **working audio output device** — Chromium's Web Audio clock drives the
   recording; without one the clip is silent (see *The audio*).
-- A **DemoClip** build for the title card and MP4 export, at
-  `~/devel/democlip/dist` or `DEMOCLIP_APP`. Without it the capture still runs;
+- A **DemoClip** build for the title card and MP4 export. The harness takes the
+  **newest** one it can find — a local `~/devel/democlip/dist`, a
+  project-installed `democlip-mcp`, or the build in the **npx cache** the
+  DemoClip MCP runs from — so an updated MCP is not shadowed by a stale local
+  build; `DEMOCLIP_APP` names one outright. Without it the capture still runs;
   the export step is skipped with a note.
 
 Agent sessions: load the **`graditone-demo-videos`** skill for the runbook and
@@ -217,7 +220,9 @@ audio is silent, check the system output device first.
 server drives it through `window.democlip` (enabled with `?agent=1`). This runner
 uses the same surface: it imports the recording through the app's own file input,
 sets the **Graditone** logo, the title card and the flow's title/description, then
-exports an MP4. A build is found via `DEMOCLIP_APP`, or at `~/devel/democlip/dist`.
+exports an MP4. The build used is the newest found (`DEMOCLIP_APP` if set, else
+the latest of `~/devel/democlip/dist`, a project-installed `democlip-mcp`, and
+the npx cache the MCP runs from), and the step logs which one.
 Importing needs no screen picker, so the whole step is scriptable in CI.
 
 The runner serves DemoClip on a **fixed port** (`DEMOCLIP_PORT`, default `57364`)
