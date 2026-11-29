@@ -14,10 +14,10 @@
 import { chromium } from 'playwright';
 import { serveDirectory } from './democlip.ts';
 
-const [root, portArg, profile] = process.argv.slice(2);
+const [root, portArg, profile, locale] = process.argv.slice(2);
 const port = Number(portArg);
 if (!root || !profile || !Number.isInteger(port)) {
-  console.error('usage: democli-studio <appRoot> <port> <profileDir>');
+  console.error('usage: democli-studio <appRoot> <port> <profileDir> [locale]');
   process.exit(2);
 }
 
@@ -40,6 +40,7 @@ const context = await chromium.launchPersistentContext(profile, {
   viewport: null,
   acceptDownloads: true,
   args: ['--no-first-run', '--no-default-browser-check'],
+  ...(locale ? { locale } : {}),
 });
 const page = context.pages()[0] ?? (await context.newPage());
 await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
