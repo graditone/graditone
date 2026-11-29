@@ -1,0 +1,40 @@
+# See the notes on the keyboard
+# Demo: play-virtual-keyboard · category play · language en
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: play-virtual-keyboard
+title: See the notes on the keyboard
+description: In Play, open the on-screen keyboard and watch each note light its key as the score is played.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Play opens the score library.
+    hold: 1200
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    hold: 400
+  - action: click
+    selector: '[data-testid="score-selector-item-beethoven-fur-elise"]'
+    caption: Pick Für Elise.
+    hold: 500
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: waitFor
+    selector: '[data-testid="play-score-keyboard-toggle"]'
+    caption: The new keyboard button sits in the player toolbar.
+    hold: 1400
+  - action: click
+    selector: '[data-testid="play-score-keyboard-toggle"]'
+    caption: Open it to see the keys, sized to the piece.
+    hold: 1200
+  - action: waitFor
+    selector: '[data-testid="vkeyboard"]'
+    hold: 400
+  - action: click
+    selector: '[data-testid="play-score-play"]'
+    caption: Press play — every sounding note lights its key.
+    hold: 5000
+audience: first-time user

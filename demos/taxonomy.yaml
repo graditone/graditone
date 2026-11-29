@@ -156,6 +156,11 @@ capabilities:
     description: Score-defined tempo and dynamic volume
     deferred: false
     demos: []
+  - code: B-13
+    category: B
+    description: On-screen keyboard follows the played notes
+    deferred: false
+    demos: [play-virtual-keyboard]
 
   # ---- C Train -------------------------------------------------------------
   - code: C-1

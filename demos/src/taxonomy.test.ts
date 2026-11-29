@@ -50,7 +50,7 @@ test('the committed taxonomy loads with six categories and a deferred capability
   const taxonomy = await loadTaxonomy(DEMOS);
   assert.equal(taxonomy.version, 1);
   assert.equal(taxonomy.categories.length, 6, 'six categories');
-  assert.equal(taxonomy.capabilities.length, 54, '54 capabilities');
+  assert.equal(taxonomy.capabilities.length, 55, '55 capabilities');
   assert.equal(taxonomy.capabilities.filter((c) => c.deferred).length, 1, 'one deferred (F-5)');
   assert.equal(taxonomy.branding.logo, 'graditone');
   assert.equal(taxonomy.branding.annotationColour, '#ff6c23');

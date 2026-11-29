@@ -1,0 +1,40 @@
+# Mira las notas en el teclado
+# Demo: play-virtual-keyboard · category play · language es
+# Authored from a plan (see demos/README.md); regenerate rather than hand-edit.
+id: play-virtual-keyboard
+title: Mira las notas en el teclado
+description: En Reproducir, abre el teclado en pantalla y observa cómo cada nota ilumina su tecla al sonar la partitura.
+viewport:
+  width: 1440
+  height: 900
+steps:
+  - action: click
+    selector: '[data-testid="plugin-launch-play-score"]'
+    caption: Reproducir abre la biblioteca de partituras.
+    hold: 1200
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    hold: 400
+  - action: click
+    selector: '[data-testid="score-selector-item-beethoven-fur-elise"]'
+    caption: Elige Para Elisa.
+    hold: 500
+  - action: waitForFunction
+    script: document.querySelectorAll('svg line, svg path').length > 40
+    timeout: 30000
+  - action: waitFor
+    selector: '[data-testid="play-score-keyboard-toggle"]'
+    caption: El nuevo botón de teclado está en la barra del reproductor.
+    hold: 1400
+  - action: click
+    selector: '[data-testid="play-score-keyboard-toggle"]'
+    caption: Ábrelo para ver las teclas, ajustadas a la pieza.
+    hold: 1200
+  - action: waitFor
+    selector: '[data-testid="vkeyboard"]'
+    hold: 400
+  - action: click
+    selector: '[data-testid="play-score-play"]'
+    caption: "Pulsa reproducir: cada nota que suena ilumina su tecla."
+    hold: 5000
+audience: first-time user
