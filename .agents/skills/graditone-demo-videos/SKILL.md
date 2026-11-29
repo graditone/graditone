@@ -120,7 +120,7 @@ with a timeout (looks like a bad selector; it is a wrong server).
 | `DEMO_SKIP_DEMOCLIP=1` | Capture only — skip the title card/MP4 export (writes no plan). |
 | `DEMO_NO_EDITABLE=1` | Write only the finished MP4, not the `out/edit/` editable pair. |
 | `DEMO_DEBUG=1` | Print step timings and the audio timeline. |
-| `DEMOCLIP_APP` | Path to a built DemoClip `dist/` (else `~/devel/democlip/dist`). |
+| `DEMOCLIP_APP` | Path to a built DemoClip `dist/`; else the newest build found, including the npx cache the MCP runs from. |
 | `DEMOCLIP_PORT` | Port DemoClip is served on (default `57364`), so its origin is stable. |
 | `DEMOCLIP_PROFILE` | Where the persistent browser profile lives (default `~/.democlip/browser`). |
 | `DEMOCLIP_HEADLESS=1` | Hide the DemoClip window (headful by default, so edits can be watched). |
