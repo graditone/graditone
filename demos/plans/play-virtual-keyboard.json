@@ -1,0 +1,86 @@
+{
+  "goal": {
+    "text": "See the notes light up on the virtual keyboard while a score plays",
+    "id": "play-virtual-keyboard",
+    "category": "play",
+    "audience": "first-time user",
+    "locales": [
+      "en",
+      "es"
+    ],
+    "texts": {
+      "en": {
+        "title": "See the notes on the keyboard",
+        "description": "In Play, open the on-screen keyboard and watch each note light its key as the score is played."
+      },
+      "es": {
+        "title": "Mira las notas en el teclado",
+        "description": "En Reproducir, abre el teclado en pantalla y observa cómo cada nota ilumina su tecla al sonar la partitura."
+      }
+    }
+  },
+  "steps": [
+    {
+      "selector": "[data-testid=\"plugin-launch-play-score\"]",
+      "action": "click",
+      "hold": 1200,
+      "captions": {
+        "en": "Play opens the score library.",
+        "es": "Reproducir abre la biblioteca de partituras."
+      }
+    },
+    {
+      "selector": "[data-testid=\"score-selector-dialog\"]",
+      "action": "waitFor",
+      "hold": 400
+    },
+    {
+      "selector": "[data-testid=\"score-selector-item-beethoven-fur-elise\"]",
+      "action": "click",
+      "hold": 500,
+      "captions": {
+        "en": "Pick Für Elise.",
+        "es": "Elige Para Elisa."
+      }
+    },
+    {
+      "selector": "[data-testid=\"play-score-keyboard-toggle\"]",
+      "action": "waitFor",
+      "hold": 1400,
+      "captions": {
+        "en": "The new keyboard button sits in the player toolbar.",
+        "es": "El nuevo botón de teclado está en la barra del reproductor."
+      },
+      "waitForContent": {
+        "script": "document.querySelectorAll('svg line, svg path').length > 40",
+        "timeout": 30000
+      }
+    },
+    {
+      "selector": "[data-testid=\"play-score-keyboard-toggle\"]",
+      "action": "click",
+      "hold": 1200,
+      "captions": {
+        "en": "Open it to see the keys, sized to the piece.",
+        "es": "Ábrelo para ver las teclas, ajustadas a la pieza."
+      }
+    },
+    {
+      "selector": "[data-testid=\"vkeyboard\"]",
+      "action": "waitFor",
+      "hold": 400
+    },
+    {
+      "selector": "[data-testid=\"play-score-play\"]",
+      "action": "click",
+      "hold": 14000,
+      "captions": {
+        "en": "Press play — every sounding note lights its key.",
+        "es": "Pulsa reproducir: cada nota que suena ilumina su tecla."
+      }
+    }
+  ],
+  "expect": {
+    "unresolved": 0
+  }
+}
