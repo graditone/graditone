@@ -12,8 +12,11 @@
   },
   "steps": [
     { "action": "hold", "hold": 1600, "captions": { "en": "Graditone opens on its landing screen: Play, Train and Practice.", "es": "Graditone se abre en su pantalla de inicio: Reproducir, Entrenar y Practicar." } },
-    { "selector": "[data-testid=\"plugin-launch-play-score\"]", "action": "click", "hold": 2000, "captions": { "en": "Play loads a score and performs it.", "es": "Reproducir carga una partitura y la interpreta." } },
-    { "selector": "[data-testid=\"play-score-back\"]", "action": "click", "hold": 1200, "captions": { "en": "Back returns to the shelf of plugins.", "es": "Atrás vuelve a la colección de plugins." } },
+    { "selector": "[data-testid=\"plugin-launch-play-score\"]", "action": "click", "hold": 1400, "captions": { "en": "Play picks a score and gets it ready to perform.", "es": "Reproducir elige una partitura y la deja lista para interpretarla." } },
+    { "selector": "[data-testid=\"score-selector-dialog\"]", "action": "waitFor", "hold": 600 },
+    { "selector": "[data-testid=\"score-selector-item-beethoven-fur-elise\"]", "action": "click", "hold": 600, "captions": { "en": "Choose Für Elise.", "es": "Elige Para Elisa." } },
+    { "selector": "[data-testid=\"play-score-back\"]", "action": "waitFor", "hold": 2400, "captions": { "en": "The score is ready — Back returns to the shelf of plugins.", "es": "La partitura está lista: Atrás vuelve a la colección de plugins." } },
+    { "selector": "[data-testid=\"play-score-back\"]", "action": "click", "hold": 600 },
     { "selector": "[data-testid=\"plugin-launch-train-view\"]", "action": "click", "hold": 2000, "captions": { "en": "Train sets you a note-reading exercise.", "es": "Entrenar te propone un ejercicio de lectura de notas." } }
   ],
   "expect": { "unresolved": 0 }

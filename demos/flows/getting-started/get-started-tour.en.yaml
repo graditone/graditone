@@ -13,12 +13,22 @@ steps:
     hold: 1600
   - action: click
     selector: '[data-testid="plugin-launch-play-score"]'
-    caption: Play loads a score and performs it.
-    hold: 2000
+    caption: Play picks a score and gets it ready to perform.
+    hold: 1400
+  - action: waitFor
+    selector: '[data-testid="score-selector-dialog"]'
+    hold: 600
+  - action: click
+    selector: '[data-testid="score-selector-item-beethoven-fur-elise"]'
+    caption: Choose Für Elise.
+    hold: 600
+  - action: waitFor
+    selector: '[data-testid="play-score-back"]'
+    caption: The score is ready — Back returns to the shelf of plugins.
+    hold: 2400
   - action: click
     selector: '[data-testid="play-score-back"]'
-    caption: Back returns to the shelf of plugins.
-    hold: 1200
+    hold: 600
   - action: click
     selector: '[data-testid="plugin-launch-train-view"]'
     caption: Train sets you a note-reading exercise.
