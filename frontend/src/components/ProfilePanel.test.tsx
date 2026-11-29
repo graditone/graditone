@@ -6,7 +6,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
 import { ProfilePanel } from './ProfilePanel';
+import { LocaleProvider } from '../i18n';
 import type { ProfileContextValue } from '../services/profiles/ProfileContext';
 import type { Profile } from '../services/profiles/types';
 
@@ -40,6 +42,12 @@ vi.mock('../services/profiles/ProfileContext', () => ({
   }),
 }));
 
+const Panel = (props: ComponentProps<typeof ProfilePanel>) => (
+  <LocaleProvider locale="en">
+    <ProfilePanel {...props} />
+  </LocaleProvider>
+);
+
 const onClose = vi.fn();
 const onProfileChange = vi.fn();
 
@@ -51,25 +59,25 @@ beforeEach(() => {
 
 describe('ProfilePanel', () => {
   it('renders the profile list', () => {
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
     expect(screen.getByText('Profiles')).toBeInTheDocument();
     expect(screen.getByText('Default')).toBeInTheDocument();
   });
 
   it('marks the active profile with a checkmark badge', () => {
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
     expect(screen.getByText('✓')).toBeInTheDocument();
   });
 
   it('shows the "+ New Profile" button', () => {
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
     expect(screen.getByText('+ New Profile')).toBeInTheDocument();
   });
 
   // --- Create flow ---
   it('shows the create form when "+ New Profile" is clicked', async () => {
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
     await user.click(screen.getByText('+ New Profile'));
     expect(screen.getByPlaceholderText('Profile name')).toBeInTheDocument();
     expect(screen.getByText('Create')).toBeInTheDocument();
@@ -79,7 +87,7 @@ describe('ProfilePanel', () => {
   it('calls createProfile and keeps panel open on valid create', async () => {
     mockCreate.mockReturnValue(makeProfile({ id: 'p2', name: 'Bob' }));
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} onProfileChange={onProfileChange} />);
+    render(<Panel onClose={onClose} onProfileChange={onProfileChange} />);
 
     await user.click(screen.getByText('+ New Profile'));
     await user.type(screen.getByPlaceholderText('Profile name'), 'Bob');
@@ -92,7 +100,7 @@ describe('ProfilePanel', () => {
 
   it('shows validation error for empty name on create', async () => {
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
 
     await user.click(screen.getByText('+ New Profile'));
     await user.click(screen.getByText('Create'));
@@ -105,7 +113,7 @@ describe('ProfilePanel', () => {
     const error = new DOMException('Quota exceeded', 'QuotaExceededError');
     mockCreate.mockImplementation(() => { throw error; });
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
 
     await user.click(screen.getByText('+ New Profile'));
     await user.type(screen.getByPlaceholderText('Profile name'), 'NewProfile');
@@ -119,7 +127,7 @@ describe('ProfilePanel', () => {
     const p2 = makeProfile({ id: 'p2', name: 'Bob' });
     mockProfiles = [mockActiveProfile, p2];
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} onProfileChange={onProfileChange} />);
+    render(<Panel onClose={onClose} onProfileChange={onProfileChange} />);
 
     await user.click(screen.getByTitle('Switch to Bob'));
 
@@ -130,7 +138,7 @@ describe('ProfilePanel', () => {
 
   it('does not call switchProfile when clicking the active profile', async () => {
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
 
     await user.click(screen.getByTitle('Active profile'));
 
@@ -140,7 +148,7 @@ describe('ProfilePanel', () => {
   // --- Rename flow ---
   it('shows inline edit on rename button click', async () => {
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
 
     await user.click(screen.getByLabelText('Rename Default'));
 
@@ -149,7 +157,7 @@ describe('ProfilePanel', () => {
 
   it('calls renameProfile on confirm', async () => {
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
 
     await user.click(screen.getByLabelText('Rename Default'));
     const input = screen.getByDisplayValue('Default');
@@ -162,7 +170,7 @@ describe('ProfilePanel', () => {
 
   it('shows validation error for empty rename', async () => {
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
 
     await user.click(screen.getByLabelText('Rename Default'));
     const input = screen.getByDisplayValue('Default');
@@ -175,13 +183,13 @@ describe('ProfilePanel', () => {
 
   // --- Delete flow ---
   it('does not show delete button when only one profile exists', () => {
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
     expect(screen.queryByLabelText('Delete Default')).not.toBeInTheDocument();
   });
 
   it('shows delete button when multiple profiles exist', () => {
     mockProfiles = [mockActiveProfile, makeProfile({ id: 'p2', name: 'Bob' })];
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
     expect(screen.getByLabelText('Delete Default')).toBeInTheDocument();
     expect(screen.getByLabelText('Delete Bob')).toBeInTheDocument();
   });
@@ -189,7 +197,7 @@ describe('ProfilePanel', () => {
   it('shows confirmation dialog before deleting', async () => {
     mockProfiles = [mockActiveProfile, makeProfile({ id: 'p2', name: 'Bob' })];
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
 
     await user.click(screen.getByLabelText('Delete Bob'));
 
@@ -201,7 +209,7 @@ describe('ProfilePanel', () => {
   it('calls deleteProfile on confirm', async () => {
     mockProfiles = [mockActiveProfile, makeProfile({ id: 'p2', name: 'Bob' })];
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
 
     await user.click(screen.getByLabelText('Delete Bob'));
     await user.click(screen.getByText('Delete'));
@@ -209,10 +217,21 @@ describe('ProfilePanel', () => {
     expect(mockDelete).toHaveBeenCalledWith('p2');
   });
 
+  it('speaks Spanish when the app does', () => {
+    render(
+      <LocaleProvider locale="es">
+        <ProfilePanel onClose={onClose} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByText('Perfiles')).toBeInTheDocument();
+    expect(screen.getByText('+ Nuevo perfil')).toBeInTheDocument();
+    expect(screen.getByLabelText('Renombrar Default')).toBeInTheDocument();
+  });
+
   it('cancels deletion on cancel click', async () => {
     mockProfiles = [mockActiveProfile, makeProfile({ id: 'p2', name: 'Bob' })];
     const user = userEvent.setup();
-    render(<ProfilePanel onClose={onClose} />);
+    render(<Panel onClose={onClose} />);
 
     await user.click(screen.getByLabelText('Delete Bob'));
     await user.click(screen.getByText('Cancel'));
