@@ -19,8 +19,12 @@ steps:
   - action: hold
     caption: Cambia de perfil, renómbralos o elimina los que ya no necesites.
     hold: 2600
+  - action: click
+    selector: '[data-testid="profile-panel-add"]'
+    caption: Elige + Nuevo perfil para añadir a alguien.
+    hold: 900
   - action: waitFor
     selector: '[data-testid="profile-panel-name-input"]'
-    caption: Escribe otro nombre para dar a alguien sus propias partituras, prácticas y ajustes.
+    caption: Escribe un nombre; cada perfil guarda sus propias partituras, prácticas y ajustes.
     hold: 2400
 audience: first-time user

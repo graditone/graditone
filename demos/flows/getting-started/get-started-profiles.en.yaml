@@ -19,8 +19,12 @@ steps:
   - action: hold
     caption: Switch between profiles, rename them, or delete the ones you no longer need.
     hold: 2600
+  - action: click
+    selector: '[data-testid="profile-panel-add"]'
+    caption: Choose + New Profile to add someone.
+    hold: 900
   - action: waitFor
     selector: '[data-testid="profile-panel-name-input"]'
-    caption: Type another name to give someone their own scores, practices and settings.
+    caption: Type a name; each profile keeps its own scores, practices and settings.
     hold: 2400
 audience: first-time user
