@@ -33,7 +33,7 @@ import { muxWithAudio, audioDelayMs, defaultPaths, probeDurationSec } from './po
 import { postProcessWithDemoClip } from './democlip.ts';
 import { buildHandoffPlan, handoffInstructions } from './handoff.ts';
 import { parseArgs } from './cli.ts';
-import { batchSeconds, formatDuration, runSeconds } from './estimate.ts';
+import { batchSeconds, formatDuration, progressLine, runSeconds } from './estimate.ts';
 import { artifactKey, discoverFlows } from './flows.ts';
 import type { DiscoveredFlow } from './flows.ts';
 
@@ -123,7 +123,7 @@ async function main(): Promise<void> {
       const expected = runSeconds(flow);
       console.log(`\n▶ ${key} — ${flow.title}  (about ${formatDuration(expected)})`);
       const started = Date.now();
-      let progress = '';
+      let lineLength = 0;
       const capture = await runFlow(flow, {
         base: BASE,
         out: OUT_DIR,
@@ -133,14 +133,20 @@ async function main(): Promise<void> {
         // log stays readable.
         onStep: (done, total, elapsedMs) => {
           if (!process.stdout.isTTY) return;
-          const left = Math.max(0, expected * 1000 - elapsedMs) / 1000;
-          progress =
-            `    step ${done}/${total} · ${formatDuration(elapsedMs / 1000)} in` +
-            ` · about ${formatDuration(left)} left`;
-          process.stdout.write(`\r${progress.padEnd(76)}`);
+          const line = progressLine({
+            done,
+            total,
+            elapsedSec: elapsedMs / 1000,
+            expectedSec: expected,
+            // `columns` can be 0 on a pty with no size, which `??` would pass through.
+            width: process.stdout.columns || 80,
+          });
+          // Pad to the previous line's length so nothing of it is left behind.
+          process.stdout.write(`\r${line.padEnd(lineLength)}`);
+          lineLength = Math.max(lineLength, line.length);
         },
       });
-      if (progress) process.stdout.write(`\r${' '.repeat(76)}\r`);
+      if (lineLength) process.stdout.write(`\r${' '.repeat(lineLength)}\r`);
       const paths = defaultPaths(OUT_DIR, key);
 
       if (capture.pageErrors.length) {
