@@ -243,7 +243,19 @@ async function main(): Promise<void> {
         await writeFile(planPath, `${JSON.stringify(plan, null, 2)}\n`);
         console.log(handoffInstructions(plan, paths.muxed, planPath));
       } else if (!process.env.DEMO_SKIP_DEMOCLIP) {
-        await postProcessWithDemoClip(flow, paths, { out: OUT_DIR, marks: capture.marks, key });
+        // Leave a DemoClip window open when the run is the one a person is watching: a
+        // single demo, or the last of a batch. Headless runs keep no window, and
+        // DEMO_NO_OPEN=1 turns it off for a scripted run.
+        const leaveOpen =
+          process.env.DEMO_NO_OPEN !== '1' &&
+          process.env.DEMOCLIP_HEADLESS !== '1' &&
+          (several ? index === selected.length - 1 : true);
+        await postProcessWithDemoClip(flow, paths, {
+          out: OUT_DIR,
+          marks: capture.marks,
+          key,
+          leaveOpen,
+        });
       }
 
       const took = (Date.now() - started) / 1000;

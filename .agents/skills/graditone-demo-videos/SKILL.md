@@ -119,6 +119,7 @@ with a timeout (looks like a bad selector; it is a wrong server).
 | `DEMO_HANDOFF=1` | Capture only and write `<id>.democlip-plan.json` for the DemoClip MCP (`--handoff`). |
 | `DEMO_SKIP_DEMOCLIP=1` | Capture only — skip the title card/MP4 export (writes no plan). |
 | `DEMO_NO_EDITABLE=1` | Write only the finished MP4, not the `out/edit/` editable pair. |
+| `DEMO_NO_OPEN=1` | Don't leave the DemoClip window open when the run ends. |
 | `DEMO_DEBUG=1` | Print step timings and the audio timeline. |
 | `DEMOCLIP_APP` | Path to a built DemoClip `dist/` (else `~/devel/democlip/dist`). |
 | `DEMOCLIP_PORT` | Port DemoClip is served on (default `57364`), so its origin is stable. |
@@ -168,6 +169,15 @@ still starts a fresh clip (export clears the open pointer), so takes do not stac
 The profile is **kept** when the browser closes — only Playwright's *download*
 artifacts (behind the download dialog) are temporary — so the clip is there to
 evolve later. The window is **headful by default**; `DEMOCLIP_HEADLESS=1` hides it.
+
+**The run leaves the window open.** After the export, DemoClip is reopened on that
+profile as a normal window (no `?agent=1` surface) so the clip can be reviewed,
+improved and published — the finished clip waits in its project. The window comes
+with a server in one detached process, which stops when the window is closed. A
+`--all` run opens it once, after the last demo; `DEMO_NO_OPEN=1` skips it, and a
+headless run opens nothing. If another Chromium already holds the profile (the MCP
+window), the export falls back to a throwaway profile and says the clip is not in
+that window.
 
 **Captions live in DemoClip.** The runner does not draw captions into the page
 (they would be burned in and uneditable); instead each step's `caption` becomes a
