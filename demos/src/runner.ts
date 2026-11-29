@@ -44,14 +44,27 @@ function requireSelector(step: FlowStep): string {
   return step.selector;
 }
 
+/**
+ * The absolute URL a `goto` step names. Flows write deep links the way the app does — `/#saffron` —
+ * so the path is resolved against the app the runner is driving, not a port baked into the flow.
+ * An absolute URL is taken as it is.
+ */
+export function resolveStepUrl(base: string, url: string | undefined): string {
+  return new URL(url ?? '.', base).toString();
+}
+
 /** Run one step's action; answers where a click landed, so its cue can point at it. */
-async function runStep(page: Page, step: FlowStep): Promise<{ x: number; y: number } | undefined> {
+async function runStep(
+  page: Page,
+  step: FlowStep,
+  base: string,
+): Promise<{ x: number; y: number } | undefined> {
   switch (step.action) {
     case undefined:
     case 'hold':
       break;
     case 'goto':
-      await page.goto(step.url ?? '/', { waitUntil: 'domcontentloaded' });
+      await page.goto(resolveStepUrl(base, step.url), { waitUntil: 'domcontentloaded' });
       break;
     case 'click':
       return glideClick(page, requireSelector(step), step);
@@ -145,7 +158,7 @@ export async function runFlow(
         caption: step.caption,
       };
       marks.push(mark);
-      const target = await runStep(page, step);
+      const target = await runStep(page, step, base);
       if (target) {
         mark.target = { x: clamp01(target.x / viewport.width), y: clamp01(target.y / viewport.height) };
       }
