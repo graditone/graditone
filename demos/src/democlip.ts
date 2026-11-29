@@ -250,12 +250,14 @@ export async function postProcessWithDemoClip(
         [surfacePath, args] as [string, unknown[]],
       );
 
-    // 0. A run must start from a **clean clip**. DemoClip's storage is one tenant per
-    //    host and persists between runs, and `edit.annotate` *appends*: a clip left
-    //    behind by an earlier run keeps its own take and its own annotations, so the
-    //    next export carries both — every caption doubled, over a doubled length.
-    //    `projects.create` is the window's own **New**, and it makes that empty
-    //    project current.
+    // 0. Always start from a **clean clip**, the way the app's own **New** does.
+    //    DemoClip's tenant is one per host and persists between runs; importing a take
+    //    adds it *to the current clip* and `edit.annotate` appends, so a clip left
+    //    behind by an earlier run keeps its take and its captions — the next export
+    //    then carries both, every caption doubled, over a length that is the sum of
+    //    the two recordings. `#btn-new` is that New control: hidden while there is no
+    //    clip, so it is clicked through the DOM rather than through Playwright's
+    //    actionability, and its effect is verified rather than assumed.
     const inspect = (): Promise<{ takes: unknown[]; annotations: unknown[] }> =>
       page.evaluate(() => window.democlip!.describe()) as Promise<{
         takes: unknown[];
@@ -263,29 +265,35 @@ export async function postProcessWithDemoClip(
       }>;
 
     const held = await inspect();
-    // Always visible: if a clip is ever inherited again, this line says what it held.
-    console.log(
-      `  · DemoClip: clip before import — ${held.takes.length} take(s), ${held.annotations.length} annotation(s)`,
-    );
-    if (held.takes.length > 0 || held.annotations.length > 0) {
-      console.log(
-        `  · DemoClip: the tenant held a clip (${held.takes.length} take(s), ` +
-          `${held.annotations.length} annotation(s)) — starting a new one`,
+    const hadAClip = held.takes.length > 0 || held.annotations.length > 0;
+    const clicked = await page.evaluate(() => {
+      const newClip = document.getElementById('btn-new');
+      newClip?.click();
+      return Boolean(newClip);
+    });
+    if (!clicked) {
+      throw new Error(
+        'DemoClip has no New control (#btn-new), so a clean clip cannot be guaranteed.',
       );
-      const created = (await call('projects.create', `demo ${key ?? flow.id}`)) as {
-        ok?: boolean;
-        reason?: string;
-      };
-      if (created?.ok === false) {
-        throw new Error(`DemoClip would not start a new clip: ${created.reason ?? 'no reason given'}`);
-      }
-      const fresh = await inspect();
-      if (fresh.takes.length > 0 || fresh.annotations.length > 0) {
-        throw new Error(
-          'the new DemoClip clip is not empty, so the export would mix recordings and captions — ' +
-            'run the demo with a fresh DEMOCLIP_PROFILE (see demos/README.md).',
-        );
-      }
+    }
+
+    let empty = false;
+    for (let attempt = 0; attempt < 20 && !empty; attempt += 1) {
+      const now = await inspect();
+      empty = now.takes.length === 0 && now.annotations.length === 0;
+      if (!empty) await page.waitForTimeout(250);
+    }
+    console.log(
+      `  · DemoClip: started from a clean clip` +
+        (hadAClip
+          ? ` (it held ${held.takes.length} take(s), ${held.annotations.length} annotation(s))`
+          : ''),
+    );
+    if (!empty) {
+      throw new Error(
+        'DemoClip would not give a clean clip, so the export would mix recordings and captions — ' +
+          'run the demo with a fresh DEMOCLIP_PROFILE (see demos/README.md).',
+      );
     }
 
     // 1. Import the recording — the app's own Import input, no picker.
