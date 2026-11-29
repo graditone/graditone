@@ -51,7 +51,7 @@ declare global {
 
 /** As much of DemoClip's surface as we touch; the rest is reached by name. */
 interface DemoClipSurface {
-  describe(): { takes: unknown[] };
+  describe(): { takes: unknown[]; annotations: unknown[]; length: number };
   readonly [key: string]: unknown;
 }
 
@@ -249,6 +249,44 @@ export async function postProcessWithDemoClip(
         },
         [surfacePath, args] as [string, unknown[]],
       );
+
+    // 0. A run must start from a **clean clip**. DemoClip's storage is one tenant per
+    //    host and persists between runs, and `edit.annotate` *appends*: a clip left
+    //    behind by an earlier run keeps its own take and its own annotations, so the
+    //    next export carries both — every caption doubled, over a doubled length.
+    //    `projects.create` is the window's own **New**, and it makes that empty
+    //    project current.
+    const inspect = (): Promise<{ takes: unknown[]; annotations: unknown[] }> =>
+      page.evaluate(() => window.democlip!.describe()) as Promise<{
+        takes: unknown[];
+        annotations: unknown[];
+      }>;
+
+    const held = await inspect();
+    // Always visible: if a clip is ever inherited again, this line says what it held.
+    console.log(
+      `  · DemoClip: clip before import — ${held.takes.length} take(s), ${held.annotations.length} annotation(s)`,
+    );
+    if (held.takes.length > 0 || held.annotations.length > 0) {
+      console.log(
+        `  · DemoClip: the tenant held a clip (${held.takes.length} take(s), ` +
+          `${held.annotations.length} annotation(s)) — starting a new one`,
+      );
+      const created = (await call('projects.create', `demo ${key ?? flow.id}`)) as {
+        ok?: boolean;
+        reason?: string;
+      };
+      if (created?.ok === false) {
+        throw new Error(`DemoClip would not start a new clip: ${created.reason ?? 'no reason given'}`);
+      }
+      const fresh = await inspect();
+      if (fresh.takes.length > 0 || fresh.annotations.length > 0) {
+        throw new Error(
+          'the new DemoClip clip is not empty, so the export would mix recordings and captions — ' +
+            'run the demo with a fresh DEMOCLIP_PROFILE (see demos/README.md).',
+        );
+      }
+    }
 
     // 1. Import the recording — the app's own Import input, no picker.
     await page.locator('#file-input').setInputFiles(paths.muxed);
