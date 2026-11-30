@@ -439,34 +439,34 @@ export async function postProcessWithDemoClip(
 
     // 2. Brand it from the flow, the way a person would in the properties panel.
     //
-    //    The clip's **watermark** — the logo and the title over the whole picture — is not
-    //    drawn from the properties when the export starts: the app makes it in answer to the
-    //    property *changes*, one annotation at a time, and working out the logo means fetching
-    //    and decoding its picture first. A change made while that is still in hand makes the
-    //    app drop the earlier one (the newer run wins), so setting logo, title and colour
-    //    back-to-back loses the mark and often the line — fine for a person typing, not for
-    //    an agent. So each property is set on its own and the annotation it makes is waited
-    //    for before the next property moves.
+    //    The clip's **watermark** — the logo and the title over the whole picture — is placed
+    //    in answer to the **add to video** switch, not to the properties alone: the app gates
+    //    the whole watermark on it (`src/ui/clip/watermark.ts`), so setting the logo and the
+    //    title while the switch is off places nothing, and waiting for the mark then would
+    //    time out. The switch cannot be turned on first, either: it refuses to move until
+    //    there is a title, a description, a logo or a URL to put on the card. So the
+    //    properties go first, the switch follows, and the watermark is waited for **after**
+    //    the switch — the mark and the line are placed together then, and the export must not
+    //    start until they have been.
     //
-    //    The colour goes first: it paints new annotations, and the title line is made after
-    //    it, so the line is born in the right colour. Then the logo, then the title, whose
-    //    place follows the mark.
+    //    The colour goes first of all: it paints new annotations, and the title line is made
+    //    after it, so the line is born in the right colour. The app chains its own watermark
+    //    syncs, so a change queued behind another is not lost and the properties may be set
+    //    one after another.
     const logo = flow.democlip?.logo ?? branding.logo ?? '';
     const title = flow.title;
     const description = typeof flow.description === 'string' ? flow.description.trim() : '';
     const colour = flow.democlip?.annotationColour ?? branding.annotationColour;
     if (colour) await call('edit.setClipProperty', 'annotationColour', colour);
-    if (logo) {
-      await call('edit.setClipProperty', 'logo', logo);
-      await waitForClipAnnotation(page, 'watermark', 'logo');
-    }
-    if (title) {
-      await call('edit.setClipProperty', 'title', title);
-      await waitForClipAnnotation(page, 'watermark-title', 'title line');
-    }
+    if (logo) await call('edit.setClipProperty', 'logo', logo);
+    if (title) await call('edit.setClipProperty', 'title', title);
     if (description) await call('edit.setClipProperty', 'description', description);
     if ((flow.democlip?.titleCard ?? branding.titleCard) !== false) {
       await call('edit.setClipProperty', 'addToExport', 'true');
+      // The switch is what places the watermark, so this is where the mark and the line
+      // arrive; wait for them before the export reads the clip.
+      if (logo) await waitForClipAnnotation(page, 'watermark', 'logo');
+      if (title) await waitForClipAnnotation(page, 'watermark-title', 'title line');
     }
 
     // 3. Captions — placed as DemoClip text annotations, never burned into the
@@ -536,12 +536,12 @@ export async function postProcessWithDemoClip(
  * Wait until the clip wears the watermark annotation `id` — `watermark` for the logo's mark,
  * `watermark-title` for the line under it.
  *
- * The app builds the watermark from a property **change**, asynchronously: the logo is a file
- * it fetches, decodes and keeps before it can place the mark. A later change made while that
- * is still in hand supersedes the earlier one, so the next property may only move once the
- * annotation this one makes is on the clip. A mark that does not arrive is reported rather
- * than thrown — the export is still worth having, and a missing watermark is better said out
- * loud than an export lost.
+ * The app places the watermark asynchronously, and only once **add to video** is on: it
+ * fetches and decodes the logo's picture, then makes the mark and the line over the whole
+ * clip. The export must not start until both are on the clip, or the clip would be exported
+ * without its branding. A mark that does not arrive is reported rather than thrown — the
+ * export is still worth having, and a missing watermark is better said out loud than an
+ * export lost.
  */
 async function waitForClipAnnotation(
   page: Page,
