@@ -145,10 +145,16 @@ steps:
     hold: 14000
 ```
 
-Steps: `click`, `waitFor`, `waitForFunction`, `press`, `evaluate`, `goto`, and
-`caption`/`hold` modifiers. Clicks glide the (injected) pointer and ripple, so a
-tap reads on video. `pressMs` keeps the pointer down before release, for controls
-that repeat while held — the tempo ± buttons step by 5 BPM after a second.
+Steps: `click`, `clickAt`, `drag`, `fill`, `select`, `setInputFiles`, `waitFor`,
+`waitForFunction`, `press`, `evaluate`, `goto`, and `caption`/`hold` modifiers.
+Clicks glide the (injected) pointer and ripple, so a tap reads on video. `pressMs`
+keeps the pointer down before release, for controls that repeat while held — the
+tempo ± buttons step by 5 BPM after a second.
+
+`clickAt` presses a point in an element and `drag` runs from one point to another;
+both take `to`/`from` as `{ x, y }` fractions of the element's own box. `fill`
+takes `text`, `select` takes `value`, and `setInputFiles` takes `file` — a path
+relative to the project config, for importing a recording into an app.
 
 Captions are **not** drawn into the recording: each `caption` becomes a DemoClip
 **text annotation** over its step's stretch (bottom-centre, white), so the author

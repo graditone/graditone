@@ -53,11 +53,57 @@ export function resolveStepUrl(base: string, url: string | undefined): string {
   return new URL(url ?? '.', base).toString();
 }
 
+/** A point inside an element, from fractions of its own box. */
+async function pointIn(
+  page: Page,
+  selector: string,
+  at: { x: number; y: number } | undefined,
+): Promise<{ x: number; y: number }> {
+  const locator = page.locator(selector).first();
+  await locator.waitFor({ state: 'visible', timeout: 30_000 });
+  const box = await locator.boundingBox();
+  if (!box) throw new Error(`no box for ${selector}`);
+  const point = at ?? { x: 0.5, y: 0.5 };
+  return { x: box.x + point.x * box.width, y: box.y + point.y * box.height };
+}
+
+/** Glide to a point inside an element and click it; returns the point. */
+async function clickPoint(
+  page: Page,
+  selector: string,
+  at: { x: number; y: number } | undefined,
+  steps = 12,
+): Promise<{ x: number; y: number }> {
+  const point = await pointIn(page, selector, at);
+  await page.mouse.move(point.x, point.y, { steps });
+  await page.mouse.click(point.x, point.y);
+  return point;
+}
+
+/** Press inside an element and drag to another point inside it; returns where it ended. */
+async function dragBetween(
+  page: Page,
+  selector: string,
+  from: { x: number; y: number } | undefined,
+  to: { x: number; y: number } | undefined,
+  steps = 18,
+): Promise<{ x: number; y: number }> {
+  if (!from || !to) throw new Error(`a drag needs from and to (${selector})`);
+  const start = await pointIn(page, selector, from);
+  const end = await pointIn(page, selector, to);
+  await page.mouse.move(start.x, start.y, { steps: 8 });
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps });
+  await page.mouse.up();
+  return end;
+}
+
 /** Run one step's action; answers where a click landed, so its cue can point at it. */
 async function runStep(
   page: Page,
   step: FlowStep,
   base: string,
+  root: string,
 ): Promise<{ x: number; y: number } | undefined> {
   switch (step.action) {
     case undefined:
@@ -68,6 +114,22 @@ async function runStep(
       break;
     case 'click':
       return glideClick(page, requireSelector(step), step);
+    case 'clickAt':
+      return clickPoint(page, requireSelector(step), step.to, step.steps);
+    case 'drag':
+      return dragBetween(page, requireSelector(step), step.from, step.to, step.steps);
+    case 'fill':
+      await page.locator(requireSelector(step)).first().fill(step.text ?? '');
+      break;
+    case 'select':
+      await page.locator(requireSelector(step)).first().selectOption(step.value ?? '');
+      break;
+    case 'setInputFiles': {
+      if (!step.file) throw new Error('a setInputFiles step needs a file');
+      const file = path.isAbsolute(step.file) ? step.file : path.resolve(root, step.file);
+      await page.locator(requireSelector(step)).first().setInputFiles(file);
+      break;
+    }
     case 'waitFor':
       await page
         .locator(requireSelector(step))
@@ -110,6 +172,11 @@ export interface RunOptions {
    * over an English (or any other) UI.
    */
   locale?: string;
+  /**
+   * The project config's directory: what a step's `file` is relative to. Defaults to the
+   * working directory, which is where an absolute path in a flow does not need it.
+   */
+  root?: string;
   /** Called after each step, so a caller can show progress while the demo runs. */
   onStep?: (done: number, total: number, elapsedMs: number) => void;
 }
@@ -120,7 +187,7 @@ export interface RunOptions {
  */
 export async function runFlow(
   flow: Flow,
-  { base, out, headless = true, key, locale, onStep }: RunOptions,
+  { base, out, headless = true, key, locale, root = '.', onStep }: RunOptions,
 ): Promise<CaptureResult> {
   const viewport = flow.viewport ?? DEFAULT_VIEWPORT;
   // The artifact name the raw takes are saved under: the key for a variant (`<id>.es`),
@@ -172,7 +239,7 @@ export async function runFlow(
         caption: step.caption,
       };
       marks.push(mark);
-      const target = await runStep(page, step, base);
+      const target = await runStep(page, step, base, root);
       if (target) {
         mark.target = { x: clamp01(target.x / viewport.width), y: clamp01(target.y / viewport.height) };
       }

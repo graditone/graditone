@@ -12,8 +12,20 @@ import type { Video } from 'playwright';
 /** One step of a flow — the small DSL the runner executes. */
 export interface FlowStep {
   /** What to do. Omitted (or `hold`) just captions and waits. */
-  action?: 'goto' | 'click' | 'waitFor' | 'waitForFunction' | 'press' | 'evaluate' | 'hold';
-  /** CSS selector, for `click` / `waitFor`. */
+  action?:
+    | 'goto'
+    | 'click'
+    | 'clickAt'
+    | 'drag'
+    | 'fill'
+    | 'select'
+    | 'setInputFiles'
+    | 'waitFor'
+    | 'waitForFunction'
+    | 'press'
+    | 'evaluate'
+    | 'hold';
+  /** CSS selector, for `click` / `clickAt` / `drag` / `fill` / `select` / `setInputFiles` / `waitFor`. */
   selector?: string;
   /** URL, for `goto`. */
   url?: string;
@@ -21,6 +33,16 @@ export interface FlowStep {
   script?: string;
   /** Key, for `press`. */
   key?: string;
+  /** Text to put in a field, for `fill`. */
+  text?: string;
+  /** The value to choose, for `select`. */
+  value?: string;
+  /** A file to attach, for `setInputFiles`; relative to the project config's directory. */
+  file?: string;
+  /** Where a gesture starts within the element, as fractions, for `drag`. */
+  from?: { x: number; y: number };
+  /** Where a gesture ends within the element, as fractions, for `drag`; the point to press, for `clickAt`. */
+  to?: { x: number; y: number };
   /** Wait state, for `waitFor`. */
   state?: 'attached' | 'detached' | 'visible' | 'hidden';
   /** Timeout in milliseconds. */

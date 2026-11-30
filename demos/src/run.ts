@@ -215,6 +215,7 @@ async function main(): Promise<void> {
           headless: !process.env.DEMO_HEADFUL,
           key,
           locale: localeFor(discovered.lang),
+          root: config.dir,
           // One line, rewritten in place, and only when a person is watching: a pasted
           // log stays readable.
           onStep: (done, total, elapsedMs) => {
