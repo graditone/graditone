@@ -19,6 +19,21 @@ import type { ClipBranding } from './types.ts';
 /** What finishes a capture into a clip, after the recording is muxed. */
 export type Postprocess = 'democlip' | 'none';
 
+/**
+ * A marker that proves the app on the port is **this** app, not any server answering
+ * there. A run only checks it when a project declares one, but declaring one turns the
+ * commonest failure — another dev server (or the app on the other scheme) owning the
+ * port — from a confusing selector timeout into a sentence.
+ */
+export interface AppExpect {
+  /** A case-insensitive substring of the served page's `<title>`. */
+  title?: string;
+  /** A substring anywhere in the served HTML, for a page whose title is generic. */
+  contains?: string;
+  /** A CSS selector the **loaded** page must have (checked by `--check`, which has a browser). */
+  selector?: string;
+}
+
 /** A project's demo settings, as its config file writes them. */
 export interface DemoConfig {
   /** The app under test: where it answers, and how to start it when it does not. */
@@ -34,6 +49,8 @@ export interface DemoConfig {
     cwd?: string;
     /** Extra environment for `command`. */
     env?: Record<string, string>;
+    /** How to tell the app from anything else answering on the port. */
+    expect?: AppExpect;
   };
   /** Where the flow files live (`<id>.<lang>.yaml`), relative to the config. Default `flows`. */
   flowsDir?: string;
@@ -58,6 +75,8 @@ export interface ResolvedDemoConfig {
     command?: readonly string[];
     cwd: string;
     env: Record<string, string>;
+    /** How to tell the app from anything else answering on the port, or none. */
+    expect?: AppExpect;
   };
   flowsDir: string;
   outDir: string;
@@ -89,6 +108,8 @@ export function resolveConfig(raw: DemoConfig, dir: string): ResolvedDemoConfig 
   const command = raw.app.command?.map(String);
   if (command && command.length === 0) throw new Error('app.command is empty');
 
+  const expect = normaliseExpect(raw.app.expect);
+
   const postprocess = raw.postprocess ?? 'democlip';
   if (postprocess !== 'democlip' && postprocess !== 'none') {
     throw new Error(`postprocess must be "democlip" or "none" (got "${postprocess}")`);
@@ -100,6 +121,7 @@ export function resolveConfig(raw: DemoConfig, dir: string): ResolvedDemoConfig 
       command,
       cwd: path.resolve(dir, raw.app.cwd ?? '.'),
       env: { ...(raw.app.env ?? {}) },
+      ...(expect ? { expect } : {}),
     },
     flowsDir: path.resolve(dir, raw.flowsDir ?? 'flows'),
     outDir: path.resolve(dir, raw.outDir ?? 'out'),
@@ -107,6 +129,23 @@ export function resolveConfig(raw: DemoConfig, dir: string): ResolvedDemoConfig 
     branding: { ...(raw.branding ?? {}) },
     dir,
   };
+}
+
+/** A trimmed, non-empty string, or undefined for anything else (so a junk value is refused). */
+function str(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+/** Check a declared identity marker, or throw: an empty `app.expect` proves nothing. */
+function normaliseExpect(expect: AppExpect | undefined): AppExpect | undefined {
+  if (!expect) return undefined;
+  const title = str(expect.title);
+  const contains = str(expect.contains);
+  const selector = str(expect.selector);
+  if (!title && !contains && !selector) {
+    throw new Error('app.expect needs at least one of title, contains or selector');
+  }
+  return { ...(title ? { title } : {}), ...(contains ? { contains } : {}), ...(selector ? { selector } : {}) };
 }
 
 /**

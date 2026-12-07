@@ -19,6 +19,8 @@ npm run demo play-a-score -- --lang es    # the Spanish variant
 npm run demo play-a-score -- --lang all   # both variants of the demo
 npm run demo:all                       # every demo, English
 npm run demo:list                      # the catalog, grouped by category
+npm run demo -- --check                # can a run work? tools, the app, its audio
+npm run demo -- --dry play-a-score     # walk the steps against the app, record nothing
 ```
 
 `npm run demo <id>` is `node src/run.ts <id>`, a thin client that names

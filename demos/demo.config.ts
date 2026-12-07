@@ -14,6 +14,7 @@ export default {
     command: ['npm', 'run', 'dev', '--', '--port', '5174', '--strictPort'],
     cwd: '../frontend',
     env: { PLAYWRIGHT_TEST: '1' },
+    expect: { title: 'Graditone' },
   },
   flowsDir: 'flows',
   outDir: 'out',

@@ -79,3 +79,25 @@ test('a config file is read from its own directory', async () => {
 test('a config that is not there is a sentence, not a browser timeout', async () => {
   await assert.rejects(() => loadConfig('/nope/missing.config.ts'), /no demo config at/);
 });
+
+test('app.expect is trimmed, and an empty one is refused', () => {
+  const withExpect = resolveConfig(
+    { app: { url: 'http://localhost:3000', expect: { title: '  Demo  ', selector: ' #root ' } } },
+    DIR,
+  );
+  assert.deepEqual(withExpect.app.expect, { title: 'Demo', selector: '#root' });
+
+  assert.throws(
+    () => resolveConfig({ app: { url: 'http://localhost:3000', expect: {} } }, DIR),
+    /app.expect needs at least one/,
+  );
+  // A junk value is dropped rather than carried.
+  assert.throws(
+    () => resolveConfig({ app: { url: 'http://localhost:3000', expect: { title: 42 as never } } }, DIR),
+    /app.expect needs at least one/,
+  );
+});
+
+test('no app.expect resolves to none', () => {
+  assert.equal(resolveConfig({ app: { url: 'http://localhost:3000' } }, DIR).app.expect, undefined);
+});

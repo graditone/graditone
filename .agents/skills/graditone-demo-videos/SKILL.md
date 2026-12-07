@@ -26,8 +26,11 @@ skill is the runbook and the traps.
    `demos/flows/01-play-a-score.yaml` as a template. Either way, keep the `NN-`
    filename prefix for ordering; the flow's `id` is what `node src/run.ts <id>`
    takes.
-4. **Run.** For interactive work — the default — **hand off to the DemoClip
-   MCP** so the clip ends up in the window the person can see and stays there for
+4. **Check, then run.** First the cheap checks — `node src/run.ts --check` (tools, the
+   app's identity, its audio; it starts the app when nothing answers and stops it again)
+   and, for a flow you are changing, `node src/run.ts --dry <id>` (the steps against the
+   app, nothing recorded). Then, for interactive work — the default — **hand off to the
+   DemoClip MCP** so the clip ends up in the window the person can see and stays there for
    them to evolve by hand:
 
    ```bash

@@ -22,4 +22,8 @@ export * from './runner.ts';
 export * from './postprocess.ts';
 export * from './handoff.ts';
 export * from './democlip.ts';
+export * from './app-expect.ts';
+export * from './app-server.ts';
+export * from './preflight.ts';
+export * from './dry.ts';
 export { runCli } from './cli-main.ts';

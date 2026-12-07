@@ -10,8 +10,13 @@
  *   flowclip <id> --lang all         # both variants of the demo
  *   flowclip --all                   # every demo, English
  *   flowclip --list                  # list the catalog, grouped by category
+ *   flowclip --check                 # can a run work? tools, the app, its audio
+ *   flowclip --dry <id>              # walk the steps against the app, record nothing
  *   DEMO_HEADFUL=1 flowclip <id>     # watch it happen in a real window
  *   flowclip --handoff <id>          # capture only; write the DemoClip plan
+ *
+ * `--check` and `--dry` are the cheap preflights: a run otherwise proves itself only by
+ * spending the flow's own holds. `--check` never records and `--dry` records nothing.
  *
  * A **demo** is an English + Spanish pair of flows under
  * `flows/<category>/<id>.en.yaml` and `<id>.es.yaml`, so a run has to say which
@@ -28,8 +33,10 @@
  */
 
 import { mkdir, writeFile } from 'node:fs/promises';
-import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
+import { DevServer, isServerGone } from './app-server.ts';
+import { dryWalk } from './dry.ts';
+import { formatChecks, runPreflight, worstStatus } from './preflight.ts';
 import { runFlow } from './runner.ts';
 import { muxWithAudio, audioDelayMs, defaultPaths, probeDurationSec } from './postprocess.ts';
 import { postProcessWithDemoClip } from './democlip.ts';
@@ -41,88 +48,6 @@ import { loadConfig, type ResolvedDemoConfig } from './config.ts';
 import type { DiscoveredFlow } from './flows.ts';
 
 // Arguments are parsed in `./cli.ts`, so the parsing can be tested without a browser.
-
-async function reachable(url: string): Promise<boolean> {
-  try {
-    const res = await fetch(url, { method: 'HEAD' });
-    return res.status < 500;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The dev server a run drives. It starts one when nothing answers on the base URL — and,
- * because a batch outlives any one demo, checks again before each demo and starts a fresh
- * one if the server it found or started has gone (a stale process, a crash, another run
- * stopping the server it shared). Without that, one dead server fails every demo after it.
- */
-class DevServer {
-  private child: ChildProcess | null = null;
-  private readonly app: ResolvedDemoConfig['app'];
-
-  constructor(app: ResolvedDemoConfig['app']) {
-    this.app = app;
-  }
-
-  async ensure(): Promise<void> {
-    if (await reachable(this.app.url)) return;
-    if (!this.app.command?.length) {
-      throw new Error(
-        `nothing is answering at ${this.app.url}, and the config gives no app.command to start it`,
-      );
-    }
-    const restarting = this.child !== null;
-    this.child?.kill();
-    this.child = null;
-    console.log(
-      restarting
-        ? `· the app stopped answering; starting it again at ${this.app.url}…`
-        : `· starting the app at ${this.app.url}…`,
-    );
-    const [program, ...args] = this.app.command;
-    const child = spawn(program!, args, {
-      cwd: this.app.cwd,
-      env: { ...process.env, ...this.app.env },
-      stdio: 'ignore',
-    });
-    for (let i = 0; i < 160; i += 1) {
-      await new Promise((r) => setTimeout(r, 500));
-      if (await reachable(this.app.url)) {
-        this.child = child;
-        return;
-      }
-      if (child.exitCode !== null) break;
-    }
-    throw new Error(`the app did not come up at ${this.app.url}`);
-  }
-
-  /** Stop the server this run started. One it found already answering is left alone. */
-  stop(): void {
-    this.child?.kill();
-    this.child = null;
-  }
-
-  /**
-   * Start over after the server has gone: stop the child this run started, wait for the
-   * port to stop answering (a dying process may hold it for a moment), then ensure a
-   * fresh one. A server the run only found answering is left to come back on its own.
-   */
-  async restart(): Promise<void> {
-    this.child?.kill();
-    this.child = null;
-    for (let i = 0; i < 40 && (await reachable(this.app.url)); i += 1) {
-      await new Promise((r) => setTimeout(r, 250));
-    }
-    await this.ensure();
-  }
-}
-
-/** Whether an error is the app's server being gone, rather than a flow that did not match. */
-function isServerGone(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  return /ERR_CONNECTION_REFUSED|ECONNREFUSED/.test(message);
-}
 
 /**
  * Run a demo — once more if its browser could not reach the app. A long batch must not
@@ -158,6 +83,49 @@ function printCatalog(flows: DiscoveredFlow[]): void {
 }
 
 /**
+ * The dry walk: every selected variant's steps, driven once against the app, with
+ * nothing recorded. Stops a variant at its first failing step; the exit code is non-zero
+ * if any failed.
+ */
+async function drySelected(
+  selected: DiscoveredFlow[],
+  config: ResolvedDemoConfig,
+  base: string,
+): Promise<void> {
+  const server = new DevServer({ ...config.app, url: base });
+  let failed = false;
+  try {
+    for (const discovered of selected) {
+      await server.ensure();
+      const key = artifactKey(discovered);
+      const total = discovered.flow.steps.length;
+      const walk = await dryWalk(discovered.flow, {
+        base,
+        root: config.dir,
+        locale: localeFor(discovered.lang),
+        headless: !process.env.DEMO_HEADFUL,
+        onStep: (done) => {
+          if (process.stdout.isTTY) process.stdout.write(`\r  ${key}: ${done}/${total}`);
+        },
+      });
+      if (process.stdout.isTTY) process.stdout.write(`\r${' '.repeat(key.length + 16)}\r`);
+      if (walk.failedAt !== null) {
+        failed = true;
+        console.error(`✗ ${key} — step ${walk.failedAt + 1}/${total}: ${walk.reason}`);
+      } else {
+        const note = walk.pageErrors.length
+          ? ` — ${walk.pageErrors.length} page error(s): ${walk.pageErrors[0]}`
+          : '';
+        console.log(`✓ ${key} — ${walk.walked} step(s) walked, nothing recorded${note}`);
+      }
+    }
+  } finally {
+    server.stop();
+  }
+  if (failed) process.exitCode = 1;
+}
+
+/**
  * Run the CLI: pick the variant(s), make sure the app is served, capture, mux, and
  * finish. `defaultConfig` is the config a project that embeds flowclip names, used when
  * neither `--config` nor `DEMO_CONFIG` does.
@@ -175,6 +143,15 @@ export async function runCli(
   }
   const config = await loadConfig(configPath);
   const base = process.env.DEMO_BASE_URL || config.app.url;
+
+  // The preflight: say whether a run can work, before one is started.
+  if (flags.has('--check')) {
+    const checks = await runPreflight(config, base);
+    console.log(formatChecks(checks));
+    if (worstStatus(checks) === 'fail') process.exitCode = 1;
+    return;
+  }
+
   // Capture only and leave a plan for the DemoClip MCP: the agent applies it in
   // the visible window, which then stays open for the person to edit by hand.
   const handoff = flags.has('--handoff') || process.env.DEMO_HANDOFF === '1';
@@ -196,6 +173,12 @@ export async function runCli(
     const known = [...new Set(flows.map((f) => f.id))].join(', ');
     console.error(`no flow matched. Known demos: ${known}`);
     process.exitCode = 1;
+    return;
+  }
+
+  // The dry walk: drive the steps against the app and record nothing.
+  if (flags.has('--dry')) {
+    await drySelected(selected, config, base);
     return;
   }
 
