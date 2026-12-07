@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import type { DiscoveredFlow } from './flows.ts';
+import type { DiscoveredFlow } from 'flowclip';
 
 /** The shared, non-overridable brand (data-model.md §6). */
 export interface Branding {

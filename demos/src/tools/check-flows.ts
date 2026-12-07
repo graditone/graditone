@@ -11,9 +11,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkCatalog } from '../check.ts';
-import { discoverFlows } from '../flows.ts';
+import { discoverFlows, type DiscoveredFlow } from 'flowclip';
 import { loadTaxonomy } from '../taxonomy.ts';
-import type { DiscoveredFlow } from '../flows.ts';
 
 const DEMOS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const INDEX = path.join(DEMOS, 'catalog', 'elements.json');
@@ -47,7 +46,7 @@ async function ungrounded(flows: DiscoveredFlow[]): Promise<string[] | null> {
 }
 
 async function main(): Promise<void> {
-  const [taxonomy, flows] = await Promise.all([loadTaxonomy(), discoverFlows()]);
+  const [taxonomy, flows] = await Promise.all([loadTaxonomy(), discoverFlows(path.join(DEMOS, 'flows'))]);
   const demos = new Set(flows.map((f) => f.id));
   const categories = new Set(flows.map((f) => f.category));
 

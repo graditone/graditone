@@ -6,7 +6,9 @@
  * matrix and the milestone gates, and fails when the taxonomy drifts from the files
  * or a milestone named by `--expect` is not met (contracts/cli.md).
  */
-import { discoverFlows } from '../flows.ts';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { discoverFlows } from 'flowclip';
 import {
   coverageRows,
   demosPerCategory,
@@ -15,6 +17,8 @@ import {
   milestoneReport,
   reconcile,
 } from '../taxonomy.ts';
+
+const FLOWS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'flows');
 
 function expected(argv: string[]): string[] {
   const i = argv.indexOf('--expect');
@@ -25,7 +29,7 @@ function expected(argv: string[]): string[] {
 
 async function main(): Promise<void> {
   const expect = expected(process.argv.slice(2));
-  const [taxonomy, flows] = await Promise.all([loadTaxonomy(), discoverFlows()]);
+  const [taxonomy, flows] = await Promise.all([loadTaxonomy(), discoverFlows(FLOWS_DIR)]);
 
   const inventory = inventoryFromFlows(flows);
   const rows = coverageRows(taxonomy, inventory);

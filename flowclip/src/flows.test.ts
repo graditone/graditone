@@ -8,11 +8,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { artifactKey, discoverFlows, parseFlowFileName } from './flows.ts';
-
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const DEMOS = path.resolve(HERE, '..');
 
 /** A minimal, valid flow document. */
 function flowYaml(id: string, title = id): string {
@@ -89,13 +85,4 @@ test('a missing directory yields no flows rather than an error', async () => {
 test('the artifact key is the id for English and <id>.es for Spanish', () => {
   assert.equal(artifactKey({ id: 'play-a-score', lang: 'en' }), 'play-a-score');
   assert.equal(artifactKey({ id: 'play-a-score', lang: 'es' }), 'play-a-score.es');
-});
-
-test('the real catalog is discoverable', async () => {
-  const flows = await discoverFlows(path.join(DEMOS, 'flows'));
-  assert.ok(Array.isArray(flows));
-  for (const f of flows) {
-    assert.match(f.lang, /^(en|es)$/);
-    assert.ok(f.id.length > 0);
-  }
 });

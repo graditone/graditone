@@ -4,6 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   brandingViolations,
   budgetViolations,
@@ -13,10 +15,10 @@ import {
   parityViolations,
 } from './check.ts';
 import type { Budget, Branding } from './check.ts';
-import { discoverFlows } from './flows.ts';
-import type { DiscoveredFlow } from './flows.ts';
+import { discoverFlows, type DiscoveredFlow, type Flow } from 'flowclip';
 import { loadTaxonomy } from './taxonomy.ts';
-import type { Flow } from './types.ts';
+
+const FLOWS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'flows');
 
 const BRANDING: Branding = { logo: 'graditone', annotationColour: '#ff6c23', titleCard: true };
 const BUDGET: Budget = { maxClipMs: 60000, titleCardAllowanceMs: 2000, actionOverheadMs: 800 };
@@ -120,7 +122,7 @@ test('a clean catalog has no violations at all', () => {
 });
 
 test('the committed catalog is in parity, branded and inside the budget (FR-011/FR-012, SC-003/SC-004/SC-010)', async () => {
-  const [taxonomy, flows] = await Promise.all([loadTaxonomy(), discoverFlows()]);
+  const [taxonomy, flows] = await Promise.all([loadTaxonomy(), discoverFlows(FLOWS_DIR)]);
   const violations = checkCatalog(flows, { branding: taxonomy.branding, budget: taxonomy.budget });
   assert.deepEqual(
     violations,
@@ -132,7 +134,7 @@ test('the committed catalog is in parity, branded and inside the budget (FR-011/
 });
 
 test('every committed demo ships both language variants (FR-022)', async () => {
-  const flows = await discoverFlows();
+  const flows = await discoverFlows(FLOWS_DIR);
   const byId = new Map<string, string[]>();
   for (const f of flows) byId.set(f.id, [...(byId.get(f.id) ?? []), f.lang]);
   for (const [id, langs] of byId) {

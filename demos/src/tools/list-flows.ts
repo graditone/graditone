@@ -7,14 +7,14 @@
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discoverFlows } from '../flows.ts';
+import { discoverFlows } from 'flowclip';
 import { loadTaxonomy } from '../taxonomy.ts';
 
 const DEMOS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const relative = (p: string): string => path.relative(DEMOS, p);
 
 async function main(): Promise<void> {
-  const [taxonomy, flows] = await Promise.all([loadTaxonomy(), discoverFlows()]);
+  const [taxonomy, flows] = await Promise.all([loadTaxonomy(), discoverFlows(path.join(DEMOS, 'flows'))]);
 
   const byId = new Map<string, typeof flows>();
   for (const f of flows) byId.set(f.id, [...(byId.get(f.id) ?? []), f]);

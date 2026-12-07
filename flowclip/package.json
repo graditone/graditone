@@ -1,0 +1,28 @@
+{
+  "name": "flowclip",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Turn a described user flow (YAML) into a demo video: Playwright capture plus DemoClip finishing",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "flowclip": "./src/bin.ts"
+  },
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "playwright": "^1.64.1",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  }
+}

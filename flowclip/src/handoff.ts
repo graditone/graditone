@@ -175,7 +175,7 @@ export function handoffInstructions(plan: HandoffPlan, clip: string, planPath: s
     `      set_clip_property title / description / addToExport from the plan`,
     `      annotate("text", { span, text }) for each plan.captions entry` +
       (plan.annotations.length ? `, then each plan.annotations entry` : ''),
-    `      export_clip("mp4")  → rename the result to demos/out/${plan.id}.mp4`,
+    `      export_clip("mp4")  → rename the result to <outDir>/${plan.id}.mp4`,
   ];
   return lines.join('\n');
 }

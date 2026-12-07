@@ -427,7 +427,7 @@ export async function postProcessWithDemoClip(
     if (!empty) {
       throw new Error(
         'DemoClip would not give a clean clip, so the export would mix recordings and captions — ' +
-          'run the demo with a fresh DEMOCLIP_PROFILE (see demos/README.md).',
+          'run the demo with a fresh DEMOCLIP_PROFILE (see flowclip/README.md).',
       );
     }
 

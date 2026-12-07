@@ -3,12 +3,11 @@
  * contract): the category is the directory, the language is the filename suffix,
  * and the order is deterministic so listings and reports are stable.
  *
- * Every reader of `demos/flows/` goes through here — the runner, the authoring
+ * Every reader of a project's `flows/` goes through here — the runner, the authoring
  * step, the index build and the checks — so the layout rule lives in one place.
  */
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import type { Flow } from './types.ts';
 
@@ -49,13 +48,6 @@ export function artifactKey(v: { id: string; lang: Lang }): string {
   return v.lang === 'en' ? v.id : `${v.id}.es`;
 }
 
-/** The catalog directory: `demos/flows/`. */
-export const DEFAULT_FLOWS_DIR = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  'flows',
-);
-
 interface Entry {
   name: string;
   isDirectory(): boolean;
@@ -72,9 +64,10 @@ async function listDir(dir: string): Promise<Entry[]> {
 
 /**
  * Walk one level of category directories and return every flow file, ordered by
- * category, then id, then language (L10). A missing directory yields `[]`.
+ * category, then id, then language (L10). A missing directory yields `[]`. flowclip
+ * keeps no flows of its own, so the directory is always the project's.
  */
-export async function discoverFlows(flowsDir: string = DEFAULT_FLOWS_DIR): Promise<DiscoveredFlow[]> {
+export async function discoverFlows(flowsDir: string): Promise<DiscoveredFlow[]> {
   const out: DiscoveredFlow[] = [];
   const categories = (await listDir(flowsDir))
     .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
