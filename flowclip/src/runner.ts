@@ -10,7 +10,7 @@ import { installDemoChrome } from './pageChrome.ts';
 import { installAudioCapture } from './audioCapture.ts';
 import type { CaptureResult, CaptureTimeline, Flow, FlowStep, StepMark } from './types.ts';
 
-const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
+export const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
 
 interface GlideOptions {
   steps?: number;
@@ -99,7 +99,7 @@ async function dragBetween(
 }
 
 /** Run one step's action; answers where a click landed, so its cue can point at it. */
-async function runStep(
+export async function runStep(
   page: Page,
   step: FlowStep,
   base: string,

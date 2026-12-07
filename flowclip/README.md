@@ -29,6 +29,8 @@ flowclip <id> --lang es             # the Spanish variant
 flowclip <id> --lang all            # both variants of the demo
 flowclip --all                      # every demo, English
 flowclip --list                     # the catalog, grouped by category
+flowclip --check                    # can a run work? tools, the app, its audio
+flowclip --dry <id>                 # walk the steps against the app, record nothing
 flowclip --handoff <id>             # capture only; write the DemoClip plan
 DEMO_HEADFUL=1 flowclip <id>        # watch it happen in a real window
 DEMO_SKIP_DEMOCLIP=1 flowclip <id>  # capture only, no plan
@@ -41,6 +43,62 @@ flowclip keeps no flows of its own: a run needs a project config, named by
 `--config`, `DEMO_CONFIG`, or the `defaultConfig` a project that embeds flowclip
 passes (Graditone's `demos/src/run.ts` does, so `node src/run.ts <id>` there names
 no config).
+
+### The preflight
+
+A run only proves itself by spending the flow's own holds — tens of seconds — and
+then failing on, say, a moved selector or a missing ffmpeg. So two commands check
+first, and neither records:
+
+```bash
+flowclip --check                 # tools, the app, its audio — before a run
+flowclip --dry <id>              # drive the steps against the app, record nothing
+```
+
+`--check` runs, in order: **ffmpeg** on PATH; a **Playwright Chromium** build; the
+**DemoClip build** a finish would use (when `postprocess` is `democlip`); the
+**flows** directory; the **app** — started when nothing answers, then checked to be
+*the app* (see `app.expect`); and the machine's **Web Audio clock** (a frozen one
+means a silent clip). Each line is `ok`, `warn` or `fail`, and the exit code is
+non-zero on any `fail`:
+
+```
+✓ ffmpeg    ffmpeg version 8.1.2 …
+✓ browser   …/chromium-1255/chrome-mac-arm64/…
+✓ DemoClip  …/democlip-mcp/app
+✓ flows     38 flow file(s) under …/demos/flows
+✓ app       the app answers at http://127.0.0.1:5174 (<title> containing "Graditone")
+✓ audio     the Web Audio clock runs
+```
+
+`--dry` opens the app and drives every step through the **same** runner the capture
+uses (`runStep`), so a selector that has moved, or a `waitFor` that times out, is
+named in seconds rather than after a full capture. It skips the `hold`s (they are
+presentation, not a step's effect) and stops at the first failing step:
+
+```
+✓ demo-clip-workflow — 34 step(s) walked, nothing recorded
+✗ broken — step 2/3: locator.waitFor: Timeout 30000ms exceeded.
+```
+
+### `app.expect` — is it *our* app?
+
+The commonest failure is not a bad flow: it is another server — often the same app
+on the other scheme, https while the config polls http — owning the port, so the run
+drives the wrong page and dies on its first selector. A project declares what its app
+looks like, and both a run and `--check` refuse a server that does not match:
+
+```ts
+app: {
+  url: 'http://localhost:5174',
+  expect: { title: 'Graditone' },   // a <title> substring
+  // also: contains — a substring of the served HTML
+  // also: selector — a CSS selector the loaded page must have (checked by --check)
+}
+```
+
+Without an `expect`, an app that answers is used as-is (and `--check` says so as a
+warning). With one, the port trap becomes a sentence instead of a timeout.
 
 ## A project
 
@@ -55,6 +113,7 @@ export default {
     command: ['npm', 'run', 'dev:http'],   // started when nothing answers at url
     cwd: '..',
     env: { PLAYWRIGHT_TEST: '1' },         // optional
+    expect: { title: 'DemoClip' },          // how to tell the app from another server
   },
   flowsDir: 'flows',                        // default 'flows'
   outDir: 'out',                            // default 'out'

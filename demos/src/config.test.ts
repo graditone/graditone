@@ -15,6 +15,7 @@ test('Graditone’s config loads from the repo', async () => {
   const config = await loadConfig(CONFIG);
   assert.equal(config.app.url, 'http://localhost:5174');
   assert.deepEqual(config.app.command, ['npm', 'run', 'dev', '--', '--port', '5174', '--strictPort']);
+  assert.deepEqual(config.app.expect, { title: 'Graditone' });
   assert.equal(config.flowsDir, path.resolve(config.dir, 'flows'));
   assert.equal(config.outDir, path.resolve(config.dir, 'out'));
   assert.equal(config.postprocess, 'democlip');

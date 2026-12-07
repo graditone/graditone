@@ -84,7 +84,7 @@ const MIME: Record<string, string> = {
  * over a newer MCP release even after the MCP was restarted. `DEMOCLIP_APP` still names one
  * outright.
  */
-function findAppRoot(): string | null {
+export function findAppRoot(): string | null {
   if (process.env.DEMOCLIP_APP) return process.env.DEMOCLIP_APP;
   const candidates = [path.join(homedir(), 'devel', 'democlip', 'dist')];
   try {
