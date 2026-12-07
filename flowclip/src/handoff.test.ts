@@ -2,12 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ACTION_SOUND,
+  CAPTION_HEIGHT,
+  CAPTION_Y,
   DEFAULT_ANNOTATION_COLOUR,
   actionCueAnnotations,
   buildHandoffPlan,
   captionSpans,
   clamp01,
   handoffInstructions,
+  planCaptions,
+  planProperties,
 } from './handoff.ts';
 import type { Flow, StepMark } from './types.ts';
 
@@ -183,4 +187,52 @@ test('the plan carries the cues after the flow’s own annotations', () => {
   assert.equal(plan.annotations.length, 6);
   assert.equal(plan.annotations[0].kind, 'text');
   assert.equal(plan.annotations[1].kind, 'arrow');
+});
+
+// The plan is the one document both finishers apply — the in-harness finish and the
+// hand-off — so the property sets and the caption annotations are read from it.
+
+test('the properties are set in the plan’s order: colour, logo, words, then the switch', () => {
+  const plan = buildHandoffPlan(flow, [mark(1000, 'hello')], 4, undefined, {
+    logo: 'graditone',
+    annotationColour: DEFAULT_ANNOTATION_COLOUR,
+  });
+  assert.deepEqual(planProperties(plan), [
+    { property: 'annotationColour', value: DEFAULT_ANNOTATION_COLOUR },
+    { property: 'logo', value: 'graditone' },
+    { property: 'title', value: 'Play a Score' },
+    { property: 'description', value: 'Open it and listen.' },
+    { property: 'addToExport', value: 'true' },
+  ]);
+});
+
+test('an empty value is dropped — a plan names no logo, so none is set', () => {
+  const plan = buildHandoffPlan(flow, [], 4);
+  assert.deepEqual(planProperties(plan).map((p) => p.property), ['title', 'description', 'addToExport']);
+});
+
+test('a plan with nothing to put on a card sets nothing at all', () => {
+  const bare: Flow = { id: 'x', title: '', steps: [], democlip: { titleCard: false } };
+  assert.deepEqual(planProperties(buildHandoffPlan(bare, [], 4, undefined, {})), []);
+});
+
+test('the captions become text annotations over their stretches, bottom-centre', () => {
+  const plan = buildHandoffPlan(flow, [mark(1000, 'one'), mark(6000, 'two')], 10);
+  assert.deepEqual(planCaptions(plan), [
+    { kind: 'text', span: { s: 0.1, e: 0.6 }, text: 'one', y: CAPTION_Y, height: CAPTION_HEIGHT },
+    { kind: 'text', span: { s: 0.6, e: 1 }, text: 'two', y: CAPTION_Y, height: CAPTION_HEIGHT },
+  ]);
+});
+
+test('a plan with no captions places no caption annotation', () => {
+  assert.deepEqual(planCaptions(buildHandoffPlan(flow, [], 10)), []);
+});
+
+test('the hand-off instructions read the properties from the plan', () => {
+  const text = handoffInstructions(
+    buildHandoffPlan(flow, [], 4),
+    '/tmp/out/x.webm',
+    '/tmp/out/x.democlip-plan.json',
+  );
+  assert.match(text, /set_clip_property title \/ description \/ addToExport from the plan/);
 });

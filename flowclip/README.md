@@ -283,9 +283,12 @@ produces a silent video.
 ## DemoClip
 
 Post-processing imports the muxed recording into DemoClip, brands it from the
-flow (`title`, `description`, `logo`, `titleCard`) and exports the MP4. If no build
-is found the step is skipped with a note (capture still succeeds). Brand a clip
-entirely from the flow — do not edit the video by hand.
+flow (`title`, `description`, `logo`, `titleCard`) and exports the MP4. It finishes
+the clip from the **same plan** `--handoff` writes for the MCP — `buildHandoffPlan`,
+applied through `planProperties` and `planCaptions` — so the automated finish and a
+hand-off produce the same clip by construction, rather than by two implementations
+agreeing. If no build is found the step is skipped with a note (capture still
+succeeds). Brand a clip entirely from the flow — do not edit the video by hand.
 
 **One origin, one tenant per host.** DemoClip keeps its projects, profiles and
 recordings in the browser, and browser storage is keyed by the whole origin —

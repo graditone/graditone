@@ -162,17 +162,51 @@ export function buildHandoffPlan(
 }
 
 /**
+ * The clip properties a plan sets, in the order they must be **set**: the **annotation
+ * colour** first, so an annotation made after it is born in it; then the words; then the
+ * **add to video** switch, which is what places the clip's **watermark** and so must come
+ * after everything it draws. An empty value is dropped — a plan that names no logo sets
+ * none. The one definition both finishers follow, so the in-harness finish and the
+ * hand-off set a clip the same way.
+ */
+export function planProperties(plan: HandoffPlan): { property: string; value: string }[] {
+  const properties: { property: string; value: string }[] = [];
+  if (plan.annotationColour) properties.push({ property: 'annotationColour', value: plan.annotationColour });
+  if (plan.logo) properties.push({ property: 'logo', value: plan.logo });
+  if (plan.title) properties.push({ property: 'title', value: plan.title });
+  if (plan.description) properties.push({ property: 'description', value: plan.description });
+  if (plan.addToExport) properties.push({ property: 'addToExport', value: 'true' });
+  return properties;
+}
+
+/**
+ * The plan's captions as the text annotations the app makes: bottom-centre over the
+ * stretch each step owns, in the plan's own colour. Placed after `planProperties`, so
+ * they inherit the annotation colour.
+ */
+export function planCaptions(plan: HandoffPlan): FlowAnnotation[] {
+  return plan.captions.map((caption) => ({
+    kind: 'text',
+    span: caption.span,
+    text: caption.text,
+    y: CAPTION_Y,
+    height: CAPTION_HEIGHT,
+  }));
+}
+
+/**
  * What to print after a hand-off run: the clip, the plan, and the MCP steps that
  * apply one to the other. Paths are absolute so they can be pasted straight into
  * `import_take`/`export_clip`.
  */
 export function handoffInstructions(plan: HandoffPlan, clip: string, planPath: string): string {
+  const properties = planProperties(plan).map((p) => p.property).join(' / ');
   const lines = [
     `  → hand off to the DemoClip MCP (the window the person can see):`,
     `      clip:  ${clip}`,
     `      plan:  ${planPath}`,
     `      import_take("${clip}")`,
-    `      set_clip_property title / description / addToExport from the plan`,
+    `      set_clip_property ${properties} from the plan`,
     `      annotate("text", { span, text }) for each plan.captions entry` +
       (plan.annotations.length ? `, then each plan.annotations entry` : ''),
     `      export_clip("mp4")  → rename the result to <outDir>/${plan.id}.mp4`,
