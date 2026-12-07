@@ -6,10 +6,8 @@
  * Pure: it takes discovered flows and the taxonomy's branding/budget and returns
  * violation records, so the check and its tests share one implementation.
  */
-import type { DiscoveredFlow, Lang } from './flows.ts';
-import { LANGS } from './flows.ts';
+import { LANGS, type DiscoveredFlow, type Flow, type FlowStep, type Lang } from 'flowclip';
 import type { Budget, Branding } from './taxonomy.ts';
-import type { Flow, FlowStep } from './types.ts';
 
 export type { Budget, Branding } from './taxonomy.ts';
 

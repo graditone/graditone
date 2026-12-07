@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "Declarative user-flow demo video generator for Graditone (Playwright capture + DemoClip post-processing)",
+  "description": "Graditone's demo videos — a flowclip project: flows, the derived element catalog, and the app's capture config",
   "engines": {
     "node": ">=22.18"
   },
@@ -21,6 +21,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "flowclip": "file:../flowclip",
     "playwright": "^1.64.1",
     "yaml": "^2.8.1"
   },

@@ -2,18 +2,18 @@
  * What a demo project is: the app a flow drives, where its flows and outputs live, and how
  * its clips are finished.
  *
- * The harness is one folder of code; a **project** is a config file. Graditone's sits at
+ * flowclip is one package of code; a **project** is a config file. Graditone's sits at
  * `demos/demo.config.ts`, and every path in it is relative to that file — so another project
- * can keep its own config, flows and outputs beside its app and point the harness at them:
+ * can keep its own config, flows and outputs beside its app and point flowclip at them:
  *
- *     DEMO_CONFIG=~/devel/democlip/demos/demo.config.ts node src/run.ts <id>
+ *     DEMO_CONFIG=~/devel/democlip/demos/demo.config.ts flowclip <id>
  *
- * or `node src/run.ts --config <path> <id>`. The capture engine (`runner.ts`) and the muxing
+ * or `flowclip --config <path> <id>`. The capture engine (`runner.ts`) and the muxing
  * (`postprocess.ts`) do not read this file; only the CLI that arranges them does.
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import type { ClipBranding } from './types.ts';
 
 /** What finishes a capture into a clip, after the recording is muxed. */
@@ -67,13 +67,6 @@ export interface ResolvedDemoConfig {
   dir: string;
 }
 
-/** The config `node src/run.ts` uses when nothing else is named. */
-export const DEFAULT_CONFIG = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  'demo.config.ts',
-);
-
 /**
  * A project's config, checked and with its paths resolved from `dir` (the config file's
  * own directory). Throws with the field that is wrong, so a mistyped config is a sentence
@@ -117,21 +110,22 @@ export function resolveConfig(raw: DemoConfig, dir: string): ResolvedDemoConfig 
 }
 
 /**
- * Read a project's config — the one named, or `DEMO_CONFIG`, or the Graditone one — and
- * resolve it. The file may `export default` the object or `export const config`.
+ * Read a project's config and resolve it. The file may `export default` the object or
+ * `export const config`; its path is the caller's — a project names its own config, so
+ * flowclip never guesses one.
  */
-export async function loadConfig(explicit?: string): Promise<ResolvedDemoConfig> {
-  const file = path.resolve(explicit ?? process.env.DEMO_CONFIG ?? DEFAULT_CONFIG);
-  if (!existsSync(file)) {
+export async function loadConfig(file: string): Promise<ResolvedDemoConfig> {
+  const resolved = path.resolve(file);
+  if (!existsSync(resolved)) {
     throw new Error(
-      `no demo config at ${file} — write one, or name it with --config / DEMO_CONFIG`,
+      `no demo config at ${resolved} — write one, or name it with --config / DEMO_CONFIG`,
     );
   }
   let loaded: { default?: DemoConfig; config?: DemoConfig };
   try {
-    loaded = (await import(pathToFileURL(file).href)) as typeof loaded;
+    loaded = (await import(pathToFileURL(resolved).href)) as typeof loaded;
   } catch (error) {
-    throw new Error(`could not read the demo config ${file}: ${(error as Error).message}`);
+    throw new Error(`could not read the demo config ${resolved}: ${(error as Error).message}`);
   }
-  return resolveConfig(loaded.default ?? loaded.config ?? (loaded as unknown as DemoConfig), path.dirname(file));
+  return resolveConfig(loaded.default ?? loaded.config ?? (loaded as unknown as DemoConfig), path.dirname(resolved));
 }
