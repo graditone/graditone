@@ -35,12 +35,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeConstantFrameRate, probeDurationSec } from './postprocess.ts';
-import {
-  CAPTION_HEIGHT,
-  CAPTION_Y,
-  actionCueAnnotations,
-  captionSpans,
-} from './handoff.ts';
+import { buildHandoffPlan, planCaptions, planProperties } from './handoff.ts';
 import type { ClipBranding, Flow, FlowPaths, StepMark } from './types.ts';
 
 declare global {
@@ -385,14 +380,20 @@ export async function postProcessWithDemoClip(
         [surfacePath, args] as [string, unknown[]],
       );
 
-    // 0. Always start from a **clean clip**, the way the app's own **New** does.
-    //    DemoClip's tenant is one per host and persists between runs; importing a take
-    //    adds it *to the current clip* and `edit.annotate` appends, so a clip left
-    //    behind by an earlier run keeps its take and its captions — the next export
-    //    then carries both, every caption doubled, over a length that is the sum of
-    //    the two recordings. `#btn-new` is that New control: hidden while there is no
-    //    clip, so it is clicked through the DOM rather than through Playwright's
-    //    actionability, and its effect is verified rather than assumed.
+    // 0. Start from a **clean clip**, the way the app's own **New** does — but only when
+    //    there is something to clear. DemoClip's tenant is one per host and persists
+    //    between runs; importing a take adds it *to the current clip* and
+    //    `edit.annotate` appends, so a clip left behind by an earlier run keeps its take
+    //    and its captions — the next export then carries both, every caption doubled,
+    //    over a length that is the sum of the two recordings.
+    //
+    //    New is **not** pressed on an empty app: it still begins a session (finish the
+    //    open recording, start a fresh draft, apply the project's profile), and it does
+    //    that asynchronously — so an import that lands while that is in flight has its
+    //    clip reset underneath it and its phase taken back to `idle`, and the export is
+    //    refused. Nothing to clear means nothing to race. `#btn-new` is hidden while
+    //    there is no clip, so it is clicked through the DOM rather than through
+    //    Playwright's actionability, and its effect is verified rather than assumed.
     const inspect = (): Promise<{ takes: unknown[]; annotations: unknown[] }> =>
       page.evaluate(() => window.democlip!.describe()) as Promise<{
         takes: unknown[];
@@ -401,18 +402,20 @@ export async function postProcessWithDemoClip(
 
     const held = await inspect();
     const hadAClip = held.takes.length > 0 || held.annotations.length > 0;
-    const clicked = await page.evaluate(() => {
-      const newClip = document.getElementById('btn-new');
-      newClip?.click();
-      return Boolean(newClip);
-    });
-    if (!clicked) {
-      throw new Error(
-        'DemoClip has no New control (#btn-new), so a clean clip cannot be guaranteed.',
-      );
+    if (hadAClip) {
+      const clicked = await page.evaluate(() => {
+        const newClip = document.getElementById('btn-new');
+        newClip?.click();
+        return Boolean(newClip);
+      });
+      if (!clicked) {
+        throw new Error(
+          'DemoClip has no New control (#btn-new), so a clean clip cannot be guaranteed.',
+        );
+      }
     }
 
-    let empty = false;
+    let empty = !hadAClip;
     for (let attempt = 0; attempt < 20 && !empty; attempt += 1) {
       const now = await inspect();
       empty = now.takes.length === 0 && now.annotations.length === 0;
@@ -437,61 +440,45 @@ export async function postProcessWithDemoClip(
       timeout: 30_000,
     });
 
-    // 2. Brand it from the flow, the way a person would in the properties panel.
+    // 2. Finish it from the **plan** — the same document `--handoff` writes for the
+    //    DemoClip MCP — so the automated finish and the hand-off produce the same clip,
+    //    by construction rather than by two implementations agreeing. The clip's length
+    //    is read once, from the muxed file.
     //
-    //    The clip's **watermark** — the logo and the title over the whole picture — is placed
-    //    in answer to the **add to video** switch, not to the properties alone: the app gates
-    //    the whole watermark on it (`src/ui/clip/watermark.ts`), so setting the logo and the
-    //    title while the switch is off places nothing, and waiting for the mark then would
-    //    time out. The switch cannot be turned on first, either: it refuses to move until
-    //    there is a title, a description, a logo or a URL to put on the card. So the
-    //    properties go first, the switch follows, and the watermark is waited for **after**
-    //    the switch — the mark and the line are placed together then, and the export must not
-    //    start until they have been.
-    //
-    //    The colour goes first of all: it paints new annotations, and the title line is made
-    //    after it, so the line is born in the right colour. The app chains its own watermark
-    //    syncs, so a change queued behind another is not lost and the properties may be set
-    //    one after another.
-    const logo = flow.democlip?.logo ?? branding.logo ?? '';
-    const title = flow.title;
-    const description = typeof flow.description === 'string' ? flow.description.trim() : '';
-    const colour = flow.democlip?.annotationColour ?? branding.annotationColour;
-    if (colour) await call('edit.setClipProperty', 'annotationColour', colour);
-    if (logo) await call('edit.setClipProperty', 'logo', logo);
-    if (title) await call('edit.setClipProperty', 'title', title);
-    if (description) await call('edit.setClipProperty', 'description', description);
-    if ((flow.democlip?.titleCard ?? branding.titleCard) !== false) {
-      await call('edit.setClipProperty', 'addToExport', 'true');
-      // The switch is what places the watermark, so this is where the mark and the line
-      // arrive; wait for them before the export reads the clip.
-      if (logo) await waitForClipAnnotation(page, 'watermark', 'logo');
-      if (title) await waitForClipAnnotation(page, 'watermark-title', 'title line');
+    //    The properties go in the plan's own order (`planProperties`): the **colour**
+    //    first, so an annotation made after it is born in it; then the words; then the
+    //    **add to video** switch, which is what places the clip's **watermark**. The
+    //    watermark cannot be waited for before the switch — the app gates it on the
+    //    switch (`src/ui/clip/watermark.ts`) — and the switch refuses to move until there
+    //    is a title, a description, a logo or a URL, so it comes last and the mark and
+    //    the line are waited for after it. The export must not start until they have been.
+    //    The app chains its own watermark syncs, so a change queued behind another is not
+    //    lost and the properties may be set one after another.
+    const durationSec = await probeDurationSec(paths.muxed).catch(() => 0);
+    const plan = buildHandoffPlan(flow, marks, durationSec, key, branding);
+    for (const { property, value } of planProperties(plan)) {
+      await call('edit.setClipProperty', property, value);
+    }
+    if (plan.addToExport) {
+      if (plan.logo) await waitForClipAnnotation(page, 'watermark', 'logo');
+      if (plan.title) await waitForClipAnnotation(page, 'watermark-title', 'title line');
     }
 
-    // 3. Captions — placed as DemoClip text annotations, never burned into the
-    //    recording, so the author can adjust them in DemoClip. The clip's length is read
-    //    once, for the captions and for the action cues below.
-    const durationSec = await probeDurationSec(paths.muxed).catch(() => 0);
-    await addCaptions(call, durationSec, marks);
-
-    // 4. The flow's own annotations, and the action cues it asked for — an arrow at each
-    //    control and a sound when it lands (`democlip.actionCues`).
-    const annotations = [
-      ...(flow.democlip?.annotations ?? []),
-      ...actionCueAnnotations(flow, marks, durationSec),
-    ];
-    for (const annotation of annotations) {
+    // 3. The annotations — the captions over their steps, then the flow's own arrows and
+    //    sounds (an action cue: an arrow at each control and a `thud` as it lands). Placed
+    //    as DemoClip annotations, never burned into the recording, so the author can move,
+    //    reword or restyle them in DemoClip.
+    for (const annotation of [...planCaptions(plan), ...plan.annotations]) {
       await call('edit.annotate', annotation.kind, annotation);
     }
 
-    // 5. Export the finished MP4 with its annotations drawn in — that is the
+    // 4. Export the finished MP4 with its annotations drawn in — that is the
     //    clip to send out.
     const target = path.join(out, `${key ?? flow.id}.mp4`);
     await exportClip(page, call, 'mp4', 'drawn', [target]);
     console.log(`  ✓ DemoClip → ${path.basename(target)}`);
 
-    // 6. Also export the editable pair: the same clip with the annotations *carried*
+    // 5. Also export the editable pair: the same clip with the annotations *carried*
     //    in a `.democlip.json` sidecar beside a caption-free video. `import_take`
     //    reads the sidecar back, so the author can reopen the demo in DemoClip and
     //    move, reword or restyle the captions the flow declared. Set
@@ -507,7 +494,7 @@ export async function postProcessWithDemoClip(
     await context.close();
     context = undefined;
 
-    // 7. Leave the person somewhere to continue: a DemoClip window on the persistent
+    // 6. Leave the person somewhere to continue: a DemoClip window on the persistent
     //    profile, detached so it outlives this run. A throwaway profile is the one case
     //    where there is no window to leave the clip in — another one already holds the
     //    real profile, and this clip is not there.
@@ -633,31 +620,4 @@ async function saveDownloads(downloads: Download[], destinations: string[]): Pro
   const sidecarDest = destinations.find((dest) => dest.endsWith('.democlip.json'));
   await video.saveAs(videoDest);
   if (sidecar && sidecarDest) await sidecar.saveAs(sidecarDest);
-}
-
-/**
- * Place each caption as a DemoClip text annotation over the stretch its step owns, derived
- * from the recorded marks. The colour is the clip's own — set to the Graditone orange before
- * this runs, so captions are not the app's default red. The position is bottom-ish and
- * horizontally centred (DemoClip centres text by default). The span arithmetic lives in
- * `handoff.ts`, so this path and the MCP hand-off place captions identically.
- */
-async function addCaptions(
-  call: (surfacePath: string, ...args: unknown[]) => Promise<unknown>,
-  durationSec: number,
-  marks: StepMark[],
-): Promise<void> {
-  if (!(durationSec > 0)) {
-    console.warn('  ! DemoClip: could not read the clip duration; captions not placed');
-    return;
-  }
-
-  for (const caption of captionSpans(marks, durationSec)) {
-    await call('edit.annotate', 'text', {
-      span: caption.span,
-      text: caption.text,
-      y: CAPTION_Y,
-      height: CAPTION_HEIGHT,
-    });
-  }
 }
