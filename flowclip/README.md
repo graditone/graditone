@@ -100,6 +100,30 @@ app: {
 Without an `expect`, an app that answers is used as-is (and `--check` says so as a
 warning). With one, the port trap becomes a sentence instead of a timeout.
 
+## Building and publishing
+
+flowclip is written in TypeScript and run **directly** by Node when a project keeps it
+beside itself (`file:../flowclip`, as Graditone's `demos/` does) — no build. A
+**published** copy is different: Node refuses to strip types for files under
+`node_modules` (`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`), which is where an
+installed package lands. So the package ships **JavaScript**:
+
+```bash
+npm run build        # tsc -> dist/ (JS, .d.ts and maps)
+npm run test:dist    # build, then run the tests against the artifact a consumer installs
+npm publish          # `prepare` builds first
+```
+
+`tsconfig.build.json` emits to `dist/`, and `rewriteRelativeImportExtensions` turns the
+`./x.ts` specifiers the source uses into `./x.js`, which is what makes the emitted
+package loadable. `exports`, `main`, `types` and `bin` point at `dist`; `files` publishes
+only `dist`; and `prepare` builds before an install or a publish.
+
+A project linking flowclip locally resolves to that **built** package too (npm runs the
+`file:` dependency's `prepare` on install), so a change to flowclip's source needs
+`npm run build` before the project sees it — or `npm run build -- --watch` while working
+on it.
+
 ## A project
 
 Every path in a config is relative to the config file, so a project can keep its

@@ -1,20 +1,31 @@
 {
   "name": "flowclip",
-  "private": true,
-  "type": "module",
   "version": "0.1.0",
   "description": "Turn a described user flow (YAML) into a demo video: Playwright capture plus DemoClip finishing",
+  "type": "module",
+  "license": "MIT",
   "engines": {
     "node": ">=22.18"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "bin": {
-    "flowclip": "./src/bin.ts"
+    "flowclip": "./dist/bin.js"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
     "test": "node --test \"src/**/*.test.ts\"",
+    "test:dist": "npm run build && node --test dist.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

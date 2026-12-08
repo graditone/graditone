@@ -12,6 +12,7 @@ Read `../flowclip/README.md` for the pipeline and the full flow DSL.
 ## Run it
 
 ```bash
+(cd ../flowclip && npm install)   # installs flowclip and builds it (its `prepare`)
 cd demos
 npm install
 npm run demo play-a-score              # one demo, English (the default)
