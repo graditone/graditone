@@ -15,7 +15,7 @@
  * at another project with `--config <path>` or `DEMO_CONFIG`, exactly as flowclip does.
  */
 import { fileURLToPath } from 'node:url';
-import { runCli } from '@acs/flowclip';
+import { runCli } from '@alvarodelcastillo/flowclip';
 
 const defaultConfig = fileURLToPath(new URL('../demo.config.ts', import.meta.url));
 

@@ -15,7 +15,7 @@ import { stringify } from 'yaml';
 import { authorFromPlan } from '../generate/author.ts';
 import { slug } from '../generate/flow.ts';
 import { formatReport } from '../generate/report.ts';
-import { discoverFlows } from '@acs/flowclip';
+import { discoverFlows } from '@alvarodelcastillo/flowclip';
 import type { Plan } from '../generate/author.ts';
 import type { Catalog } from '../catalog/schema.ts';
 

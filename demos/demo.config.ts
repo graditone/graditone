@@ -6,7 +6,7 @@
  * the harness at it with `--config` or `DEMO_CONFIG`; every path here is relative to this
  * file.
  */
-import type { DemoConfig } from '@acs/flowclip';
+import type { DemoConfig } from '@alvarodelcastillo/flowclip';
 
 export default {
   app: {

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadConfig } from '@acs/flowclip';
+import { loadConfig } from '@alvarodelcastillo/flowclip';
 
 const CONFIG = fileURLToPath(new URL('../demo.config.ts', import.meta.url));
 

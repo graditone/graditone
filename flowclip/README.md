@@ -102,7 +102,7 @@ warning). With one, the port trap becomes a sentence instead of a timeout.
 
 ## Building and publishing
 
-The package is published as **`@acs/flowclip`** (the command it installs stays
+The package is published as **`@alvarodelcastillo/flowclip`** (the command it installs stays
 `flowclip`). It is written in TypeScript and run **directly** by Node when a project keeps
 it beside itself (`file:../flowclip`, as Graditone's `demos/` does) — no build. A
 **published** copy is different: Node refuses to strip types for files under

@@ -1,5 +1,5 @@
 {
-  "name": "@acs/flowclip",
+  "name": "@alvarodelcastillo/flowclip",
   "version": "0.1.0",
   "description": "Turn a described user flow (YAML) into a demo video: Playwright capture plus DemoClip finishing",
   "type": "module",

@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkCatalog } from '../check.ts';
-import { discoverFlows, type DiscoveredFlow } from '@acs/flowclip';
+import { discoverFlows, type DiscoveredFlow } from '@alvarodelcastillo/flowclip';
 import { loadTaxonomy } from '../taxonomy.ts';
 
 const DEMOS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
