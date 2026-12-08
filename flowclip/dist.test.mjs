@@ -4,7 +4,7 @@
 // it is kept out of `npm test` because that runs without a build.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildHandoffPlan, matchesExpect, runCli, worstStatus } from 'flowclip';
+import { buildHandoffPlan, matchesExpect, runCli, worstStatus } from '@democlip/flowclip';
 
 test('the published entry point exposes the public surface', () => {
   assert.equal(typeof runCli, 'function');

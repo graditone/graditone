@@ -102,8 +102,9 @@ warning). With one, the port trap becomes a sentence instead of a timeout.
 
 ## Building and publishing
 
-flowclip is written in TypeScript and run **directly** by Node when a project keeps it
-beside itself (`file:../flowclip`, as Graditone's `demos/` does) — no build. A
+The package is published as **`@democlip/flowclip`** (the command it installs stays
+`flowclip`). It is written in TypeScript and run **directly** by Node when a project keeps
+it beside itself (`file:../flowclip`, as Graditone's `demos/` does) — no build. A
 **published** copy is different: Node refuses to strip types for files under
 `node_modules` (`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`), which is where an
 installed package lands. So the package ships **JavaScript**:
