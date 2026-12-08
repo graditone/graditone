@@ -8,7 +8,7 @@
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discoverFlows } from '@alvarodelcastillo/flowclip';
+import { discoverFlows } from '@democlip/flowclip';
 import {
   coverageRows,
   demosPerCategory,

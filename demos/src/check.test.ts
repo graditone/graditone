@@ -15,7 +15,7 @@ import {
   parityViolations,
 } from './check.ts';
 import type { Budget, Branding } from './check.ts';
-import { discoverFlows, type DiscoveredFlow, type Flow } from '@alvarodelcastillo/flowclip';
+import { discoverFlows, type DiscoveredFlow, type Flow } from '@democlip/flowclip';
 import { loadTaxonomy } from './taxonomy.ts';
 
 const FLOWS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'flows');

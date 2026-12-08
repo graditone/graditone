@@ -9,7 +9,7 @@
  * the user-visible text differs (FR-022, FR-023). `assembleVariants` emits the pair
  * from a single plan, so parity holds by construction.
  */
-import type { Flow, FlowStep } from '@alvarodelcastillo/flowclip';
+import type { Flow, FlowStep } from '@democlip/flowclip';
 
 export type StepAction = 'goto' | 'click' | 'waitFor' | 'waitForFunction' | 'press' | 'evaluate' | 'hold';
 

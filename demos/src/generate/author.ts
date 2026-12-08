@@ -9,7 +9,7 @@ import { assembleVariants } from './flow.ts';
 import { buildReport } from './report.ts';
 import type { Goal, Locale, StepInput } from './flow.ts';
 import type { Catalog } from '../catalog/schema.ts';
-import type { Flow } from '@alvarodelcastillo/flowclip';
+import type { Flow } from '@democlip/flowclip';
 import type { GenerationReport, UnresolvedRef } from './report.ts';
 
 export interface PlanStep {

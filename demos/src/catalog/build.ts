@@ -11,7 +11,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { isUsable, makeEntryId, sortEntries } from './schema.ts';
 import type { Catalog, CatalogEntry, CatalogSource } from './schema.ts';
-import { discoverFlows } from '@alvarodelcastillo/flowclip';
+import { discoverFlows } from '@democlip/flowclip';
 
 export type I18n = Record<string, string>;
 
