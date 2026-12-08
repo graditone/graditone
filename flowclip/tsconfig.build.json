@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Emit the package a consumer installs: JavaScript (and declarations) a plain Node
+    // can run, because Node refuses to strip types for files under `node_modules`.
+    // `rewriteRelativeImportExtensions` writes the `.ts` specifiers the source uses as
+    // `.js`, which is what makes the emitted package loadable.
+    "noEmit": false,
+    "outDir": "dist",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}
