@@ -7,7 +7,7 @@
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discoverFlows } from 'flowclip';
+import { discoverFlows } from '@acs/flowclip';
 import { loadTaxonomy } from '../taxonomy.ts';
 
 const DEMOS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
