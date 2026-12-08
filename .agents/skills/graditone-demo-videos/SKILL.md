@@ -6,17 +6,17 @@ description: Use whenever creating, editing, running or reviewing a Graditone de
 # Making Graditone demo videos
 
 A demo video is a **flow** (`demos/flows/<id>.yaml`) run by the generic **flowclip**
-package beside it (`../flowclip/`). The flow file is the deliverable; the video is a
-build artifact under `demos/out/` (git-ignored). Read `../flowclip/README.md` for the
-pipeline and the full flow DSL, and `demos/README.md` for Graditone's project — this
-skill is the runbook and the traps.
+package — `@democlip/flowclip`, its own repository at `github.com/acs/flowclip`. The flow
+file is the deliverable; the video is a build artifact under `demos/out/` (git-ignored).
+Read that package's README for the pipeline and the full flow DSL, and `demos/README.md`
+for Graditone's project — this skill is the runbook and the traps.
 
 ## Runbook
 
 1. **Update** the worktree: `git fetch origin main` and merge if needed. There is
    no `upstream` remote in this repo — `origin` **is** `graditone/graditone`.
-2. **Install**: `npm ci` in `demos/` **and** in `frontend/`. Both are needed
-   (flowclip is TypeScript run directly by Node — no build step; the app must be served).
+2. **Install**: `npm ci` in `demos/` **and** in `frontend/`. The harness is the
+   `@democlip/flowclip` package, installed as a dependency; the app must be served.
    Node **22.18+**; need `ffmpeg` on `PATH`; Playwright browsers installed.
 3. **Get the flow.** The fast path is to **draft it from a goal** with the
    authoring workflow — see the **`graditone-demo-authoring`** skill
@@ -56,7 +56,7 @@ element and `drag` runs from one point to another (`to`/`from` as `{x,y}` fracti
 path relative to the project config. A flow's `democlip.actionCues: true`
 marks every action with an **arrow** at its control and a **`thud`** as it lands,
 taken from the recorded marks; a step may override it with `cue: true`/`cue: false` and
-name its own sound with `sound: whoosh`. See `../flowclip/README.md` for the canonical list;
+name its own sound with `sound: whoosh`. See the flowclip package's README for the canonical list;
 it is the source of truth for the DSL.
 
 Timing that reads well: caption + `hold` at the start, let each action land,
@@ -199,7 +199,7 @@ DemoClip **text annotation** over that step's stretch, derived from the recorded
 step marks. So the raw `.webm` has no captions and the exported `.mp4` does — and
 the author can move/reword/restyle them in DemoClip afterwards. The pipeline
 places them bottom-centre in **Graditone's orange** (the clip's `annotationColour`,
-`#ff6c23` by default, from `flowclip/src/handoff.ts`); `flow.democlip.annotations` still
+`#ff6c23` by default, from flowclip's `handoff.ts`); `flow.democlip.annotations` still
 carries any extra arrows/sounds/text the flow declares.
 
 The run also writes an **editable pair** in `out/edit/`: the clip with its
@@ -257,7 +257,7 @@ up and moves, rewords or restyles it. Do not close it or start a fresh clip.
 - On the MCP path: the clip was imported, branded and captioned from the plan,
   exported as `demos/out/<id>.mp4`, and the window is **left holding the clip**
   for the person to evolve.
-- `../flowclip/README.md` still matches the DSL if you added an attribute or action.
+- flowclip's README still matches the DSL if you added an attribute or action.
 - If the flow was generated: its report showed no unresolved steps (or each was
   closed), and `demos/plans/<id>.json` captures the goal for exact regeneration
   (`npm run flow:author -- plans/<id>.json`).

@@ -1,18 +1,18 @@
 # Graditone demos
 
-Graditone's **project** for [flowclip](../flowclip/README.md): the flows, the derived
-element catalog, and the capture config. flowclip is the generic harness — the flow
-DSL, the Playwright capture, the ffmpeg mux and the DemoClip finishing all live in
-`../flowclip/`; this folder is Graditone's own use of it.
+Graditone's **project** for [flowclip](https://github.com/acs/flowclip) — published as
+`@democlip/flowclip`: the flows, the derived element catalog, and the capture config.
+flowclip is the generic harness — the flow DSL, the Playwright capture, the ffmpeg mux and
+the DemoClip finishing — and this folder is Graditone's own use of it.
 
 A demo is a **flow** (`flows/<category>/<id>.<lang>.yaml`) run by flowclip. The flow
 file is the deliverable; the video is a build artifact under `out/` (git-ignored).
-Read `../flowclip/README.md` for the pipeline and the full flow DSL.
+Read the [flowclip README](https://github.com/acs/flowclip#readme) for the pipeline and
+the full flow DSL.
 
 ## Run it
 
 ```bash
-(cd ../flowclip && npm install)   # installs flowclip and builds it (its `prepare`)
 cd demos
 npm install
 npm run demo play-a-score              # one demo, English (the default)
