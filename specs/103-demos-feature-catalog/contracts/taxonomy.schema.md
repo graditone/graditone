@@ -23,6 +23,7 @@ categories:
     name: Getting Started
     dir: getting-started
     surface: landing
+    glossary: [product-platform, profiles-storage]
     description: Land in the app, choose a mode, make it yours.
 
 capabilities:
@@ -59,6 +60,7 @@ milestones:
 | `categories[].code` | Unique; a single letter. |
 | `categories[].dir` | Unique; kebab-case; **is** the `demos/flows/<dir>/` directory name (FR-005). |
 | `categories[].name`, `.surface`, `.description` | Non-empty strings (SC-001). |
+| `categories[].glossary` | One or more canonical domain-category `id`s from the root `GLOSSARY.md` (the source of truth for domain categories). A demo category is a user-journey grouping, so it usually maps to several. |
 | `capabilities[].code` | Unique (`<category-code>-<n>`); integer `n` unique within a category (FR-004). |
 | `capabilities[].category` | References a `categories[].code`. |
 | `capabilities[].deferred` | `true` only for a capability whose surface is absent (FR-024); default `false`. |

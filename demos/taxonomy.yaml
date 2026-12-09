@@ -6,6 +6,11 @@
 #
 # A demo `id` is a *demo* (an English + Spanish pair of files under
 # `demos/flows/<category dir>/<id>.en.yaml` and `<id>.es.yaml`).
+#
+# The demo categories are user-journey groupings, not the domain's own
+# categories. Each maps (via `glossary`) to one or more canonical domain
+# categories defined in the root GLOSSARY.md, which is the source of truth for
+# the domain categories. See specs/103-demos-feature-catalog/contracts/taxonomy.schema.md.
 
 version: 1
 
@@ -30,31 +35,37 @@ categories:
     name: Getting Started
     dir: getting-started
     surface: landing
+    glossary: [product-platform, profiles-storage]
     description: Land in the app, choose a mode, make it yours.
   - code: B
     name: Play
     dir: play
     surface: play-score plugin
+    glossary: [playback, notation, analysis]
     description: Load a score and listen, with full transport control.
   - code: C
     name: Train
     dir: train
     surface: train-view plugin
+    glossary: [practice]
     description: Guided note-reading exercises with scoring.
   - code: D
     name: Practice
     dir: practice
     surface: practice-view-plugin
+    glossary: [practice, playback]
     description: Note-by-note score practice with timing feedback.
   - code: E
     name: Score Library
     dir: library
     surface: load dialog (shared)
+    glossary: [import, profiles-storage]
     description: Get scores in and find them again.
   - code: F
     name: More Views & Extensibility
     dir: more-views
     surface: Guide / Virtual Keyboard / Settings
+    glossary: [plugins, profiles-storage]
     description: Docs, on-screen keyboard, third-party plugins.
 
 capabilities:

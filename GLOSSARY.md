@@ -5,8 +5,39 @@ words we use in code, specs, documentation and conversation. When a term below h
 a canonical type or field name, **use that name** — in identifiers, in prose, and
 in review comments alike.
 
-> **Status**: first version (v0.1.0). This is a living document. It is maintained as
+> **Status**: v0.2.0. This is a living document. It is maintained as
 > the product evolves — see [How to maintain this glossary](#how-to-maintain-this-glossary).
+
+## Canonical domain categories
+
+These 14 categories are the **canonical domain categories** of Graditone. Other
+documents map their own categories to them, so the categories stay consistent
+across the project:
+
+- [FEATURES.md](FEATURES.md) groups user-facing features by these categories.
+- [demos/taxonomy.yaml](demos/taxonomy.yaml) maps each demo category to one or
+  more of these.
+
+This file is the **source of truth**: to rename a category or add a new one, change
+it here first, then update the documents that reference it. Each category carries a
+stable `id` (below) and a machine-readable marker in its section.
+
+| id | Category | Section |
+|----|----------|---------|
+| `product-platform` | Product & platform | §1 |
+| `score-model` | Score domain model | §2 |
+| `time-value-objects` | Time & value objects | §3 |
+| `events` | Events | §4 |
+| `notation` | Notation & engraving | §5 |
+| `analysis` | Phrase & difficulty analysis | §6 |
+| `layout` | Layout & rendering | §7 |
+| `import` | MusicXML import & compilation | §8 |
+| `playback` | Playback | §9 |
+| `practice` | Practice & training | §10 |
+| `sessions-goals` | Sessions, goals & planning | §11 |
+| `plugins` | Plugins & extension | §12 |
+| `profiles-storage` | Users, profiles & storage | §13 |
+| `architecture` | Architecture & process | §14 |
 
 ## How to read an entry
 
@@ -20,6 +51,8 @@ Each entry gives the meaning we agree on, plus where it lives in code and specs.
 
 ## 1. Product & platform
 
+<!-- category: product-platform -->
+
 | Term | Meaning | Code / source |
 |------|---------|---------------|
 | **Graditone** | The product: a tablet-first practice app for interactive music scores. This is the name users see and the name in this glossary. | `frontend/index.html` (`<title>Graditone</title>`) |
@@ -32,6 +65,8 @@ Each entry gives the meaning we agree on, plus where it lives in code and specs.
 ---
 
 ## 2. Score domain model
+
+<!-- category: score-model -->
 
 The hierarchy is fixed and mirrored one-to-one in Rust (backend) and TypeScript
 (frontend). `Score` is the aggregate root: **all mutation flows through it.**
@@ -58,6 +93,8 @@ The hierarchy is fixed and mirrored one-to-one in Rust (backend) and TypeScript
 
 ## 3. Time & value objects
 
+<!-- category: time-value-objects -->
+
 | Term | Meaning | Code |
 |------|---------|------|
 | **PPQ** | Pulses Per Quarter note. Graditone fixes this at **960 PPQ**, the MIDI standard. Immutable: no runtime resolution changes. | — |
@@ -73,6 +110,8 @@ The hierarchy is fixed and mirrored one-to-one in Rust (backend) and TypeScript
 ---
 
 ## 4. Events
+
+<!-- category: events -->
 
 An **event** is something anchored at a tick. The domain splits events by
 **duration** and by **scope**. This is a core constitutional distinction.
@@ -95,6 +134,8 @@ An **event** is something anchored at a tick. The domain splits events by
 ---
 
 ## 5. Notation & engraving
+
+<!-- category: notation -->
 
 These are *notation features* the importer and layout engine understand. Most are
 display-only; the ones with playback effect are noted.
@@ -124,6 +165,8 @@ display-only; the ones with playback effect are noted.
 
 ## 6. Phrase & difficulty analysis
 
+<!-- category: analysis -->
+
 Derived, per-score analysis the backend computes after import.
 
 | Term | Meaning | Code |
@@ -141,6 +184,8 @@ Derived, per-score analysis the backend computes after import.
 ---
 
 ## 7. Layout & rendering
+
+<!-- category: layout -->
 
 The **layout engine** (Rust/WASM) is the **sole authority** over spatial geometry
 (Constitution Principle VI). The renderer only *draws* what the engine computed.
@@ -166,6 +211,8 @@ The **layout engine** (Rust/WASM) is the **sole authority** over spatial geometr
 
 ## 8. MusicXML import & compilation
 
+<!-- category: import -->
+
 | Term | Meaning | Code |
 |------|---------|------|
 | **MusicXML** | The industry-standard score-exchange format Graditone imports (`.xml`), optionally ZIP-compressed as `.mxl`. | — |
@@ -181,6 +228,8 @@ The **layout engine** (Rust/WASM) is the **sole authority** over spatial geometr
 ---
 
 ## 9. Playback
+
+<!-- category: playback -->
 
 | Term | Meaning | Code |
 |------|---------|------|
@@ -210,6 +259,8 @@ The **layout engine** (Rust/WASM) is the **sole authority** over spatial geometr
 ---
 
 ## 10. Practice & training
+
+<!-- category: practice -->
 
 The **Practice View** and **Train** plugins. A **practice session** here is one run
 through an exercise — distinct from a planned Session (§11).
@@ -253,6 +304,8 @@ through an exercise — distinct from a planned Session (§11).
 
 ## 11. Sessions, goals & planning
 
+<!-- category: sessions-goals -->
+
 The Sessions plugin (external). A **Session** here is a *planned practice block*,
 not a practice-engine session.
 
@@ -281,6 +334,8 @@ not a practice-engine session.
 
 ## 12. Plugins & extension
 
+<!-- category: plugins -->
+
 | Term | Meaning | Code |
 |------|---------|------|
 | **Plugin** | A self-contained view that registers with the host through the **Plugin API** and renders alongside the score. | `plugin.json` |
@@ -300,6 +355,8 @@ not a practice-engine session.
 
 ## 13. Users, profiles & storage
 
+<!-- category: profiles-storage -->
+
 | Term | Meaning | Code |
 |------|---------|------|
 | **Profile** | An isolated user identity on the device. All user state (scores, practices, sessions, goals, volume, plugin settings) is scoped to the active profile. | `Profile` |
@@ -315,6 +372,8 @@ not a practice-engine session.
 ---
 
 ## 14. Architecture & process
+
+<!-- category: architecture -->
 
 | Term | Meaning | Source |
 |------|---------|--------|
@@ -389,3 +448,4 @@ When this glossary and another document disagree, the **code** wins, then the
 | Version | Date | Change |
 |---------|------|--------|
 | 0.1.0 | 2026-12-09 | First version: music domain, analysis, layout, playback, practice, sessions/goals, plugins, profiles. |
+| 0.2.0 | 2026-12-09 | Add canonical domain-category ids as the source of truth; FEATURES.md and demos/taxonomy.yaml map to them. |

@@ -10,26 +10,26 @@ laptops, and phones.
 
 ## How this document is organised
 
-Features are grouped by **category**, aligned with the domain areas of the
-[glossary](GLOSSARY.md) so the two documents speak the same language. Where a
-category covers an existing user journey, it also maps to a category of the
+Features are grouped by **category**, aligned with the canonical domain categories
+of the [glossary](GLOSSARY.md) — the **source of truth** for those categories. Where
+a category covers an existing user journey, it also maps to a category of the
 [demo feature taxonomy](demos/taxonomy.yaml).
 
-| # | Category | Covers | Glossary | Demo taxonomy |
-|---|----------|--------|----------|---------------|
-| 1 | **Getting Started** | Landing, launcher, themes, first run | §1 Product & platform | A Getting Started |
-| 2 | **Score Library & Import** | Finding and loading scores | §8 Import · §13 Storage | E Score Library |
-| 3 | **Score Display & Notation** | Rendering the score | §2 Model · §5 Notation · §7 Layout | B Play · E Library |
-| 4 | **Score Analysis** | Phrases and difficulty | §6 Phrase & difficulty | B Play · D Practice |
-| 5 | **Playback** | Listening and transport | §9 Playback | B Play |
-| 6 | **Practice** | Score and free practice | §10 Practice & training | D Practice |
-| 7 | **Train** | Guided note-reading exercises | §10 Practice & training | C Train |
-| 8 | **Sessions & Goals** | Planning and tracking | §11 Sessions, goals & planning | F-5 (external plugin) |
-| 9 | **Plugins & Extensibility** | Built-in and third-party views | §12 Plugins & extension | F More Views & Extensibility |
-| 10 | **Profiles, Settings & Localisation** | Who you are and how it looks | §13 Users & profiles | A Getting Started |
-| 11 | **Platform & Offline** | PWA, install, devices | §1 Product · §13 Storage | A Getting Started |
-| 12 | **Technology & Architecture** | The engine underneath | §14 Architecture & process | — |
-| 13 | **Development & Demo Tooling** | Building and demoing | §14 Architecture & process | — |
+| # | Category | Covers | Glossary category(ies) | Demo taxonomy |
+|---|----------|--------|------------------------|---------------|
+| 1 | **Getting Started** | Landing, launcher, themes, first run | `product-platform` | A Getting Started |
+| 2 | **Score Library & Import** | Finding and loading scores | `import` · `profiles-storage` | E Score Library |
+| 3 | **Score Display & Notation** | Rendering the score | `score-model` · `notation` · `layout` | B Play · E Library |
+| 4 | **Score Analysis** | Phrases and difficulty | `analysis` | B Play · D Practice |
+| 5 | **Playback** | Listening and transport | `playback` | B Play |
+| 6 | **Practice** | Score and free practice | `practice` | D Practice |
+| 7 | **Train** | Guided note-reading exercises | `practice` | C Train |
+| 8 | **Sessions & Goals** | Planning and tracking | `sessions-goals` | F-5 (external plugin) |
+| 9 | **Plugins & Extensibility** | Built-in and third-party views | `plugins` | F More Views & Extensibility |
+| 10 | **Profiles, Settings & Localisation** | Who you are and how it looks | `profiles-storage` | A Getting Started |
+| 11 | **Platform & Offline** | PWA, install, devices | `product-platform` · `profiles-storage` | A Getting Started |
+| 12 | **Technology & Architecture** | The engine underneath | `architecture` | — |
+| 13 | **Development & Demo Tooling** | Building and demoing | `architecture` | — |
 
 > A capability's demo coverage is tracked in [`demos/taxonomy.yaml`](demos/taxonomy.yaml)
 > (`npm run coverage:report`), not here. This document is the human-readable feature

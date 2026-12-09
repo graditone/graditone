@@ -5,6 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -26,8 +27,8 @@ function fixture(): Taxonomy {
     branding: { logo: 'graditone', annotationColour: '#ff6c23', titleCard: true },
     budget: { maxClipMs: 60000, titleCardAllowanceMs: 2000, actionOverheadMs: 800 },
     categories: [
-      { code: 'A', name: 'Getting Started', dir: 'getting-started', surface: 'landing', description: 'a' },
-      { code: 'B', name: 'Play', dir: 'play', surface: 'play-score', description: 'b' },
+      { code: 'A', name: 'Getting Started', dir: 'getting-started', surface: 'landing', glossary: ['product-platform'], description: 'a' },
+      { code: 'B', name: 'Play', dir: 'play', surface: 'play-score', glossary: ['playback'], description: 'b' },
     ],
     capabilities: [
       { code: 'A-1', category: 'A', description: 'one', deferred: false, demos: ['demo-one'] },
@@ -131,4 +132,19 @@ test('a later milestone cannot be met while an earlier one is not (FR-018)', () 
   const broken = milestoneReport(taxonomy, oneCategory);
   assert.equal(broken.find((m) => m.id === 'M1')?.met, false);
   assert.equal(broken.find((m) => m.id === 'M2')?.met, false, 'M2 cannot pass while M1 fails');
+});
+
+test('every committed category maps to canonical glossary categories (GLOSSARY.md)', async () => {
+  const taxonomy = await loadTaxonomy(DEMOS);
+  const glossary = await readFile(path.resolve(DEMOS, '..', 'GLOSSARY.md'), 'utf8');
+  const ids = new Set(
+    [...glossary.matchAll(/<!--\s*category:\s*([a-z0-9-]+)\s*-->/g)].map((m) => m[1]),
+  );
+  assert.ok(ids.size >= 14, `the glossary declares ${ids.size} canonical categories (>= 14)`);
+  for (const category of taxonomy.categories) {
+    assert.ok(category.glossary.length > 0, `${category.code} declares a glossary mapping`);
+    for (const id of category.glossary) {
+      assert.ok(ids.has(id), `${category.code} references known glossary category "${id}"`);
+    }
+  }
 });
