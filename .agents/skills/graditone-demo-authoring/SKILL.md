@@ -80,7 +80,7 @@ guessed (see `specs/102-demo-flow-generation/`).
 - **Resolved or flagged, never guessed.** An unresolved step is useful
   information; a wrong selector costs a full capture.
 - **The flow format is fixed.** Emit only the existing step vocabulary and
-  attributes (`flowclip/src/types.ts`); never edit the runner or the video pipeline.
+  attributes (flowclip's `types.ts`); never edit the runner or the video pipeline.
 - **Caption and hold matter.** Every action a viewer should notice needs a
   `caption`, and a state change (playback, tempo) needs a `hold` long enough to
   see it. Insert a `waitForContent` before acting on anything the score engine

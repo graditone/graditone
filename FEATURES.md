@@ -1,92 +1,39 @@
-# Graditone
+# Graditone Features
 
 **Live App**: [https://graditone.com/](https://graditone.com/)
 
-A tablet-native app for interactive scores, designed for practice and performance.
+A tablet-first practice app for interactive music scores — play along, loop passages,
+train your sight-reading, and track practice over time. Works on tablets, desktops,
+laptops, and phones.
 
 ---
 
-## Current Features
+## How this document is organised
 
-### 🎼 Score Display
-- **High-fidelity notation** rendering with SMuFL music font (Bravura)
-- **Multiple clefs** support (Treble, Bass, Alto, Tenor)
-- **Time signature support** - Generic support for all standard time signatures (2/4, 3/4, 4/4, 6/8, 9/8, 12/8); correct measure boundaries, barlines, and time signature glyphs derived from MusicXML import
-- **Stacked staves view** for piano and multi-staff instruments
-- **Accurate pitch positioning** with ledger lines
-- **Chord symbols** display above the staff
-- **Proportional spacing** based on musical timing
-- **Tied notes** — Curved arcs (ties) connect same-pitch noteheads across same-measure, cross-barline, and multi-note chain scenarios; chords with partial ties show arcs only on the tied pitches
+Features are grouped by **category**, aligned with the domain areas of the
+[glossary](GLOSSARY.md) so the two documents speak the same language. Where a
+category covers an existing user journey, it also maps to a category of the
+[demo feature taxonomy](demos/taxonomy.yaml).
 
-### 🎵 Score Management
-- **MusicXML import** - Load industry-standard MusicXML files with resilient error handling
-  - **Overlapping note resolution** - Automatically distributes notes to multiple voices
-  - **Structural issue recovery** - Gracefully handles invalid notes (zero duration, malformed data)
-  - **Import warnings** - Detailed diagnostics (OverlapResolution, StructuralIssues, MissingElements, PartialImport)
-  - **Validated with real-world files** - Successfully imports Moonlight Sonata, Bach Preludes, Mozart Sonatas, Chopin Préludes
-- **Demo score** on first launch for immediate exploration
-- **Offline storage** - Scores persist locally using IndexedDB
-- **My Scores** - Uploaded MusicXML files are saved to IndexedDB and appear in a "My Scores" section inside the score picker; scores survive page reloads; duplicate file names are auto-suffixed; each entry has a × delete button with a 5-second undo window
-- **Scales library** - 48 preloaded scale scores (24 major + 24 natural minor, octaves 4 & 5) in circle of fifths order, accessible via a collapsible "Scales" group in the load score dialog
-- **View-only mode** - Focus on reading and performance (editing removed)
+| # | Category | Covers | Glossary | Demo taxonomy |
+|---|----------|--------|----------|---------------|
+| 1 | **Getting Started** | Landing, launcher, themes, first run | §1 Product & platform | A Getting Started |
+| 2 | **Score Library & Import** | Finding and loading scores | §8 Import · §13 Storage | E Score Library |
+| 3 | **Score Display & Notation** | Rendering the score | §2 Model · §5 Notation · §7 Layout | B Play · E Library |
+| 4 | **Score Analysis** | Phrases and difficulty | §6 Phrase & difficulty | B Play · D Practice |
+| 5 | **Playback** | Listening and transport | §9 Playback | B Play |
+| 6 | **Practice** | Score and free practice | §10 Practice & training | D Practice |
+| 7 | **Train** | Guided note-reading exercises | §10 Practice & training | C Train |
+| 8 | **Sessions & Goals** | Planning and tracking | §11 Sessions, goals & planning | F-5 (external plugin) |
+| 9 | **Plugins & Extensibility** | Built-in and third-party views | §12 Plugins & extension | F More Views & Extensibility |
+| 10 | **Profiles, Settings & Localisation** | Who you are and how it looks | §13 Users & profiles | A Getting Started |
+| 11 | **Platform & Offline** | PWA, install, devices | §1 Product · §13 Storage | A Getting Started |
+| 12 | **Technology & Architecture** | The engine underneath | §14 Architecture & process | — |
+| 13 | **Development & Demo Tooling** | Building and demoing | §14 Architecture & process | — |
 
-### ▶️ Performance Features
-- **Audio playback** with Web Audio API
-- **Auto-scroll** during playback
-- **Note highlighting** - Visual feedback showing current position
-- **Tempo control** - Adjust playback speed for practice from 10% to 200% with 1% precision (Feature 083)
-- **Score-defined tempo** - Playback starts at the tempo marked in the score (e.g. 60 BPM for Chopin Nocturne) instead of a fixed 120 BPM default; snap-to-score-tempo action resets both BPM and multiplier to the score's marked tempo
-- **Repeat/navigation** - Jump to any point in the score
-- **Tied note playback** - Tied notes sound as a single sustained note with combined duration, no re-attack at tie boundaries; chords with partial ties sustain only the tied pitch
-- **Dynamic volume** (Feature 063) - MusicXML dynamics (pp–ff, crescendo/diminuendo) parsed in the backend and applied as per-note velocity; square-root gain curve for perceptually even loudness; MIDI CC7 (channel volume) and CC11 (expression) supported for live keyboard input; master volume slider (0–100%) with persistence via localStorage; Tone.Limiter (-1 dB) prevents clipping
-- **Optimized playback rendering** - Zero audio glitches on mobile devices
-  - **Incremental highlight updates** - CSS class toggling via rAF, no SVG DOM rebuild
-  - **O(log n) note lookup** - Binary search index for real-time highlight computation
-  - **Device-adaptive frame rate** - 30 Hz mobile / 60 Hz desktop with frame budget monitoring
-  - **Efficient tick broadcasting** - Ref-based tick source, minimal React re-renders
-
-### 📱 Tablet-Optimized PWA
-- **Offline-first** - Works without internet connection
-- **Installable** - Add to home screen on tablets
-- **Touch-friendly** - Optimized for tablet interaction
-- **Portrait/landscape** support
-- **Responsive layout** adapts to screen size
-
-### ⚙️ Technology
-- **WASM-powered** - Rust music engine compiled to WebAssembly
-- **Precision timing** - 960 PPQ (Pulses Per Quarter note) resolution
-- **Domain-driven design** - Clean architecture with hexagonal pattern
-- **Test-first development** - 596+ tests ensuring quality
-
-### 🎹 Plugin Architecture
-- **Extensible plugin system** - Add new interactive views via the Plugin API v4
-- **Virtual Keyboard** built-in plugin - Play notes directly in the browser
-  - **Shared reusable module** (Feature 104) - one keyboard implementation (`context.components.VirtualKeyboard`, Plugin API v10) embedded by plugin views; the standalone keyboard view and the Play plugin both compose it, and `ScorePlayerState.activeNotePitches` lets a view light keys in step with score playback
-- **Train** built-in plugin (v2) - Piano training exercise with scoring
-  - **Pitch detection** - Microphone input via Web Audio API (shared stream)
-  - **MIDI input** - Hardware MIDI keyboard support
-  - **Scheduled playback** - `offsetMs` scheduling for exercise note sequences
-  - **Exercise scoring** - Pitch accuracy and timing analysis
-  - **Phase state machine** - Countdown → Playing → Results workflow
-  - **Score preset** (Feature 034) - Practice from any loaded score; clef and octave determined automatically from score data; "Change score" button; cached pitches preserved across preset switches
-  - **Complexity levels** (Feature 001) - One-click Low / Mid / High presets configure the exercise automatically: Low = C major scale, 8 notes, Treble, 40 BPM; Mid = random, 16 notes, Treble, 80 BPM; High = random, 20 notes, Bass, 100 BPM; selection persists across sessions via localStorage; Advanced parameters can still be adjusted manually (clears the level badge)
-  - **Note-duration checking** (Feature 042) - Score-preset sessions enforce written note durations; a whole/half note must be held for ≥90% of its notated duration before the session advances; releasing early records an `early-release` result; a progress bar is shown while holding notes longer than a quarter note; early-release outcomes score at 0.5× credit; quarter notes and shorter advance immediately as before
-  - **Measure-boundary chord validation** (Feature 098) - A long chord (e.g., a whole-note chord filling a 4/4 measure) is validated as correct the moment its required hold is reached, including when it is released at the next measure's downbeat while the following chord is pressed; releases above the threshold are never "released too early", while genuine early releases remain detected and penalised. A modest release margin of up to 20% of the duration (capped at 1500 ms) lets players begin repositioning their fingers for the next chord without losing a correct validation
-  - **Tied note handling** (Feature 051) - Tied note groups are treated as a single practice event; continuation notes are skipped so the user only presses a key once per independently-attacked note
-- **Importable plugins** - Third-party plugins distributed as ZIP packages
-- **Practice View plugin** - Freeform score annotation and practice view; covered by e2e smoke tests
-  - **Timing deviation in State column** (Feature 095) - In the final report's per-note table, out-of-time notes show their signed timing deviation in the State column (e.g., `+120 ms`, `-80 ms`, `0 ms`) instead of a qualitative label; the ⏱️ icon is retained and Correct/Wrong labels are unchanged
-  - **Live timing feedback overlay** (Feature 096) - During practice, playing a note out of time flashes a large theme-styled `±ms` overlay (e.g., `+120 ms`) that fades in/out quickly (~1s);it updates in place on rapid misses, never stacks, and is non-blocking. In-time/wrong notes andreplay do not trigger it.
-  - **Strict tempo mode** (Feature 101) - With the metronome on, Score Practice enforces the tempo: the `Strict tempo` badge escalates from neutral to warning to danger as consecutive misses accumulate, and the out-of-time flash shows the exact deviation from the beat. Three consecutive misses stop the session — the metronome stops, and the results window explains it: a tempo banner lists the three failing notes (late/early onset or a released-too-early hold), marks them in the per-note table and chart, and offers Repractice/Save/Session actions. Saved tempo partials remember why they stopped; Free Practice is never strict.
-- **External plugin e2e** - Documented approach for adding Playwright smoke tests to any plugin in `plugins-external/`; see `docs/e2e-external-plugins.md`
-
----
-
-## Browser Requirements
-
-- **Chrome/Edge**: Version 57+
-- **Safari**: Version 11+
-- **Target devices**: iPad, Surface, Android tablets
+> A capability's demo coverage is tracked in [`demos/taxonomy.yaml`](demos/taxonomy.yaml)
+> (`npm run coverage:report`), not here. This document is the human-readable feature
+> reference.
 
 ---
 
@@ -94,235 +41,366 @@ A tablet-native app for interactive scores, designed for practice and performanc
 
 **Try it now**: [https://graditone.com/](https://graditone.com/)
 
-1. **Launch the app** - Opens with a demo score
-2. **Import your score** - Click "Import Score" to load MusicXML files
-3. **Play and explore** - Use playback controls to listen and follow along
-4. **Install** - Add to your home screen for app-like experience
+1. **Launch the app** — opens with a demo score
+2. **Import your score** — use "Import Score" to load a MusicXML file
+3. **Play and explore** — use playback controls to listen and follow along
+4. **Install** — add to your home screen for an app-like experience
 
 ---
 
-## Development
+## 1. Getting Started
 
-See [README.md](README.md) for development setup and architecture details.
+- **Landing screen & plugin launcher** — the entry point listing the app's core
+  modes (Play, Train, Practice, Guide) plus the score library and settings.
+- **Demo score** — opens on first launch for immediate exploration; a fresh profile
+  starts here.
+- **Ten warm landing themes** (Feature 039) — a persistent navbar switcher cycles
+  ten WCAG 2.1 AA-compliant colour-and-typography variants, deep-linkable via URL
+  hash (`/#ember`, `/#saffron`, …).
 
----
+  | # | Name | Heading font | Feel | # | Name | Heading font | Feel |
+  |---|------|-------------|------|---|------|-------------|------|
+  | 1 | Ember | Space Grotesk Bold | Deep orange, earthy | 6 | Honey | Inter Bold | Bright amber yellow |
+  | 2 | Saffron | IBM Plex Sans Bold | Golden amber | 7 | Coral | Space Grotesk Bold | Vivid orange-red |
+  | 3 | Sienna | Inter SemiBold | Warm brown, calm | 8 | Marigold | IBM Plex Sans SemiBold | Golden orange |
+  | 4 | Terracotta | Space Grotesk SemiBold | Clay red, grounded | 9 | Blush | Inter Bold | Pink-rose |
+  | 5 | Paprika | IBM Plex Sans Bold | Crimson rose | 10 | Rust | Space Grotesk Bold | Dark rust brown |
 
-## Play Score Plugin (Core Plugin — Feature 033)
+  Self-hosted fonts (Inter, IBM Plex Sans, Space Grotesk — 4 weights each) ship in
+  `public/fonts/`, are PWA/offline-ready, and each theme's `noteColor1/2/3` palette
+  feeds the landing animation.
 
-The **Play Score** plugin is a built-in full-screen plugin that lets users load, browse, and play back musical scores using Plugin API v3.
+- **Help & Guide** — a built-in documentation view (the 📖 Guide) with a single
+  scrollable reference covering every feature; see [§9 Plugins](#9-plugins--extensibility).
 
-### Capabilities
-
-- **Score catalogue**: Browse and open any of the 6 bundled pre-loaded scores with a single tap
-- **File loading**: Import `.mxl`, `.xml`, or `.musicxml` files directly from the device
-- **Playback controls**: Play, Pause, Stop, and a live elapsed-time display (`mm:ss`)
-- **Canvas tap**: Tap the score to toggle play/pause without the toolbar
-- **Note seeking**: Short-tap a note to seek playback to that tick
-- **Pin & loop**: Long-press a note to set a loop start pin; long-press a second note to create a loop region; long-press inside the loop to clear it
-- **Return to start**: Dedicated button seeks to tick 0 (or to the pinned loop start if set)
-- **Tempo control**: Slider adjusts playback speed from 10% to 200% in 1% increments; BPM floor ensures minimum playback is always ≥10 BPM; ±3% snap zone at 100%; snap-to-score-tempo resets to the score's marked BPM (Feature 083)
-- **WASM loading state**: All controls are disabled while the audio engine initialises
-- **Audio teardown**: All audio stops automatically when the plugin is closed or the page navigates away (SC-005)
-- **Virtual keyboard (Feature 104)**: A keyboard toggle in the toolbar — immediately left of the profile icon — shows a shared on-screen piano that acts as a follow-along display: the keys for the notes currently sounding light up in step with playback (the score engine keeps producing the audio), and the keyboard stays playable by hand without disturbing playback. The keyboard is **auto-sized to the piece's pitch range** (via `context.scorePlayer.getScorePitchRange()`), so most scores fit the screen without scrolling, and it is defined once (`context.components.VirtualKeyboard`) and reused by other views.
-
----
-
-**Version**: 1.0 (Read-Only Viewer)  
-**Updated**: February 2026
+**Specs**: `specs/039-landing-page-redesign/`, `specs/001-docs-plugin/`
 
 ---
 
-## Landing Page Redesign — Feature 039
+## 2. Score Library & Import
 
-10 warm-colour themed design variants for the landing screen, accessible via a persistent navbar switcher. Each variant applies a distinct WCAG 2.1 AA-compliant colour palette and typography pairing from three self-hosted font families.
-
-### Design Variants
-
-| # | Name | Heading Font | Feel |
-|---|------|-------------|------|
-| 1 | **Ember** | Space Grotesk Bold | Deep orange, earthy |
-| 2 | **Saffron** | IBM Plex Sans Bold | Golden amber |
-| 3 | **Sienna** | Inter SemiBold | Warm brown, calm |
-| 4 | **Terracotta** | Space Grotesk SemiBold | Clay red, grounded |
-| 5 | **Paprika** | IBM Plex Sans Bold | Crimson rose |
-| 6 | **Honey** | Inter Bold | Bright amber yellow |
-| 7 | **Coral** | Space Grotesk Bold | Vivid orange-red |
-| 8 | **Marigold** | IBM Plex Sans SemiBold | Golden orange |
-| 9 | **Blush** | Inter Bold | Pink-rose |
-| 10 | **Rust** | Space Grotesk Bold | Dark rust brown |
-
-### Capabilities
-
-- **DesignNavbar**: Persistent horizontally-scrollable tab strip listing all 10 variants; sticky at top; keyboard navigable (Tab + Enter/Space)
-- **CSS custom property theming**: 15 tokens per theme scoped to `.landing-screen.theme-*` — no global pollution
-- **Deep linking**: URL hash routing (`/#ember`, `/#saffron`, etc.) — no router dependency; browser back/forward supported
-- **Self-hosted fonts**: Inter, IBM Plex Sans, Space Grotesk (4 weights each, ~730 KB total) in `public/fonts/`; `font-display: swap`; offline/PWA-ready
-- **Animated note colours**: Each theme's `noteColor1/2/3` palette feeds the Feature 001 Lissajous animation
-- **Accessibility**: WCAG 2.1 AA contrast on all 10 palettes; ARIA roles (`tablist`/`tab`/`aria-selected`); visible focus rings
-
-**Spec**: `specs/039-landing-page-redesign/`  
-**Updated**: March 2026
+- **Preloaded scores** — a bundled catalogue ready to open with one tap, plus the
+  demo score.
+- **MusicXML import** — load standard `.mxl` / `.xml` / `.musicxml` files with
+  resilient error handling:
+  - **Overlapping-note resolution** — distributes notes automatically into multiple
+    voices.
+  - **Structural-issue recovery** — tolerates invalid notes (zero duration,
+    malformed data) instead of failing the import.
+  - **Import warnings** — detailed diagnostics categorised as `OverlapResolution`,
+    `StructuralIssues`, `MissingElements`, `PartialImport`; partial imports load
+    what they can.
+  - **Validated with real-world files** — Moonlight Sonata, Bach Preludes, Mozart
+    Sonatas, Chopin Préludes.
+- **Load dialog** — collapsible, grouped sources (demo, preloaded, My Scores,
+  Scales) so many scores stay navigable.
+- **My Scores** — imported files persist locally (IndexedDB) and appear in a
+  "My Scores" section of the score picker; they survive reloads; duplicate file
+  names are auto-suffixed; each entry has a × delete with a 5-second undo.
+- **Scales library** — 48 preloaded scale scores (24 major + 24 natural minor,
+  octaves 4 & 5) in circle-of-fifths order, in a collapsible "Scales" group.
+- **Offline persistence** — scores remain available across reloads without a
+  network connection.
 
 ---
 
-## Help & Documentation — Feature 001-docs-plugin
+## 3. Score Display & Notation
 
-Built-in documentation plugin (📖 Guide) that appears as the rightmost entry in the top nav bar and provides a single scrollable reference page for all Graditone features.
-
-### Sections
-
-| # | Heading | Content summary |
-|---|---------|----------------|
-| 1 | What is Graditone? | App overview, offline capability |
-| 2 | Playing a Score | Tap/long-press gestures, loop regions, tempo slider |
-| 3 | Practice Mode | MIDI-driven step practice workflow |
-| 4 | Train | Complexity levels, Flow/Step modes, exercise presets, MIDI/mic input |
-| 5 | Loading a Score | MusicXML export from notation software, preloaded demo scores, browser persistence |
-
-### Capabilities
-
-- **Nav bar entry**: `type: common`, `order: 99` — always rightmost in the top nav bar
-- **Host back button**: `view: window` + `pluginApiVersion: 1` — host renders “← Back” automatically
-- **Fully static**: no fetch, no state, fully offline-capable
-- **Theme-aware**: all CSS uses `--color-*` custom property tokens; inherits every landing theme automatically
-- **Responsive**: readable on 375 px–1366 px screen widths without truncation
-
-**Spec**: `specs/001-docs-plugin/`  
-**Updated**: March 2026
-
----
-
-## Session Scheduling — Feature 066
-
-Extends the Sessions Plugin with a **scheduled** session state, allowing users to plan future practice sessions alongside the existing active/closed lifecycle.
-
-### Capabilities
-
-- **Unified date picker**: The "Start Session" flow includes a date picker defaulting to today; selecting today starts an active session immediately (existing behavior preserved); selecting a future date creates a scheduled session
-- **Scheduled status**: New `scheduled` state for sessions — visually distinct with a blue badge and left border accent; sorted by target date (nearest first) between active and closed sessions
-- **Activation**: A dedicated "Activate" button transitions a scheduled session to active; disabled with tooltip when another session is already active; at most one active session at any time
-- **Closed session finality**: Closed sessions cannot be reactivated — the activate button is only rendered for scheduled sessions
-- **Task pre-planning**: Scheduled sessions support task definitions at creation time via TaskBuilder, enabling users to plan what to practice and when
-- **Backward compatibility**: Existing sessions without a target date continue to work without migration; `targetDate` is an optional field (`undefined` for legacy sessions)
-- **Eviction safety**: The MAX_SESSIONS cap evicts only the oldest closed sessions; scheduled sessions are preserved during eviction
-
-**Spec**: `specs/066-session-scheduling/`  
-**Updated**: March 2026
+- **High-fidelity notation** — SMuFL music font (Bravura) with correct glyph
+  placement.
+- **Multiple clefs** — Treble, Bass, Alto, Tenor.
+- **Time signatures** — all standard signatures (2/4, 3/4, 4/4, 6/8, 9/8, 12/8),
+  with correct measure boundaries, barlines, and glyphs derived from import.
+- **Key signatures** and **accidentals**, preserving the original **enharmonic
+  spelling** (D♯ vs E♭) and showing explicit/courtesy accidentals.
+- **Stacked staves view** — piano and other multi-staff instruments drawn as a
+  staff group.
+- **Accurate pitch positioning** with **ledger lines**.
+- **Chord symbols** displayed above the staff.
+- **Proportional spacing** based on musical timing.
+- **Ties, slurs, and beams** — ties connect same-pitch noteheads across measures
+  and chains (partial ties show arcs only on tied pitches); slurs curve over
+  phrases; beams group short notes.
+- **Ottava brackets** (8va/8vb/15ma) for display transposition.
+- **Phrase overlay** — optional colour bands marking detected phrases (see §4).
+- **View-only** — a read-and-play experience; score editing is deliberately out of
+  scope.
+- **Dark mode for the score** — customisable colours via the renderer config.
+- **Smooth scrolling on long scores** — viewport virtualization renders only
+  visible systems; 1000+ notes at 60 fps.
 
 ---
 
-## Core Plugins i18n — Feature 075
+## 4. Score Analysis
 
-Completes internationalization (i18n) for all 5 internal builtin plugins: **Play Score**, **Train**, **Practice View**, **Virtual Keyboard**, and **Guide**.
+Derived automatically after import and used by playback, practice, and goals.
 
-### Capabilities
-
-- **100% translated UI strings**: All user-visible text in builtin plugins has been migrated from hardcoded English to locale catalog keys — aria-labels, button labels, section headings, status messages, grade messages, and tooltips
-- **Locale catalog expanded**: `en.json` and `es.json` each extended from 117 to 314 keys — 197 new keys across namespaces `play_score.*`, `train.*`, `practice.*`, and `vkeyboard.*`
-- **Plugin nav names**: `plugin.name.sessions-plugin` and `plugin.name.virtual-keyboard` keys added so plugin navigation entries translate correctly alongside existing builtin names
-- **Locale parity enforced**: Existing parity regression test now validates 314 keys in perfect sync between EN and ES
-- **Scale names**: `train.scales.*` keys provide translated scale names (C Major → Do Mayor, etc.) for the train configuration sidebar
-- **Grade messages**: All five performance grade tiers (Perfect/Excellent/Good/Keep going/Keep practicing) fully translated in both train and practice result overlays
-- **Tests updated**: All plugin unit tests updated with `LocaleProvider` wrapper; catalog-completeness test updated to reflect new key count
-
-**Spec**: `specs/075-core-plugins-i18n/`  
-**Updated**: June 2025
-
+- **Phrase detection** (Feature 062) — identifies musical phrases per instrument,
+  aligned to measure boundaries, from slur chains (primary), rest boundaries
+  (secondary), and 4-measure fallback grouping; split at repeat/volta and
+  time/key-signature boundaries.
+- **Difficulty rating** (Feature 055) — an Easy / Medium / Hard classification
+  computed from **note density** and **polyphony**, per score or per region.
+- **Phrase navigation** — show, step through, and reproduce phrases during playback.
 
 ---
 
-## Tempo Slider Precision & Metronome Deferred Start — Feature 083
+## 5. Playback
 
-Extends tempo control precision for both Play Score and Practice View, and adds a smart metronome "armed" mode for practice sessions.
+- **Audio playback** — Web Audio via Tone.js (Salamander piano samples, with a
+  synth fallback).
+- **Transport controls** (Feature 033) — Play, Pause, Stop, and a live elapsed-time
+  display (`mm:ss`); all controls are disabled while the audio engine initialises,
+  and audio tears down when the view closes.
+- **Canvas tap** — tap the score to toggle play/pause without the toolbar.
+- **Note highlighting** — a visual cursor tracks the notes currently sounding.
+- **Auto-scroll** — follows the playback position; manual scrolling takes over
+  until the next note.
+- **Seek & navigation** — short-tap a note to seek to its tick; jump to a measure;
+  a dedicated return-to-start button seeks to tick 0 (or to the pinned loop start).
+- **Pin & loop** — long-press a note to pin a loop start; long-press a second note
+  to create a loop region; long-press inside the loop to clear it. Playback repeats
+  within the region.
+- **Tempo control** (Feature 083) — a slider from **10% to 200% in 1% steps**, with a
+  **BPM floor** so playback never drops below 10 BPM (a tooltip explains the
+  effective minimum), a **±3% snap zone** at 100% with a tick mark, and a
+  **snap-to-score-tempo** action.
+- **Score-defined tempo** — playback starts at the tempo marked in the score (e.g.
+  60 BPM for the Chopin Nocturne) rather than a fixed 120 BPM.
+- **Tied-note playback** (Feature 051) — tied notes sound as one sustained note with
+  the combined duration (no re-attack); partial-tie chords sustain only the tied
+  pitch.
+- **Dynamic volume** (Feature 063) — MusicXML dynamics (pp–ff, crescendo/diminuendo)
+  are parsed into per-note velocity with a perceptually even (square-root) gain
+  curve; MIDI CC7/CC11 supported for live input; a persisted master volume slider;
+  a limiter prevents clipping.
+- **Multi-instrument playback** (Feature 088) — each part gets its own audio channel
+  with mute and volume; **one-hand playback** (Feature 084) can play only the
+  right or left staff; a non-piano **accompaniment** part can play alongside.
+- **On-screen keyboard follows playback** (Feature 104) — the shared virtual keyboard
+  lights the keys currently sounding while the engine keeps producing the audio; it
+  stays playable by hand and auto-sizes to the piece's pitch range.
+- **Optimised rendering** — zero audio glitches on mobile: incremental highlight via
+  `requestAnimationFrame` (no DOM rebuild), O(log n) note lookup, device-adaptive
+  frame rate (30 Hz mobile / 60 Hz desktop), and a ref-based tick source.
 
-### Capabilities
-
-- **Extended tempo range**: Slider minimum lowered from 50% to **10%** (was 0.5× → now 0.1×); maximum remains 200% (2.0×)
-- **1% step granularity**: Slider step reduced from 5% to **1%** (step=0.01) for fine-grained speed control
-- **BPM floor protection**: When the score's original tempo is slow, the slider minimum rises proportionally so playback never drops below **10 BPM** (e.g. 40 BPM score → min slider = 25%)
-- **Recalibrated 100% snap zone**: Snap-to-100% triggers within **±3 steps** (±3pp) of 1.0×, tightened from ±5pp for more precise control at normal speed
-- **Tick mark at 100%**: The 100% position is marked via `<datalist>` for browser snap UI hints
-- **BPM floor tooltip**: When the effective minimum is above 10% due to the BPM floor, the slider shows a tooltip explaining "Min. speed limited to 10 BPM"
-- **Metronome armed state** (Practice View only): Toggling the metronome button while practice is in "waiting" mode arms it — the metronome does **not** start immediately; instead it waits for the first MIDI note attack and starts in sync with the player's first note
-- **Armed visual indicator**: The metronome button shows a pulsing amber glow while armed (`--armed` CSS modifier)
-- **Auto-disarm on stop**: If the user stops practice before playing any note, the armed state is cleared automatically
-- **Unified metronome lifecycle API** (Feature 097): The metronome's lifecycle (arm / deferred first-note start / stop / re-arm) now lives in a single shared engine + plugin API (`arm`/`disarm`/`startFromDeferred` on `context.metronome`, `MetronomeState.armed`), and the Practice plugin drives it through one `useMetronomeLifecycle` hook — score practice and free practice use identical logic, with no per-plugin armed-state duplication
-
-**Spec**: `specs/083-tempo-metronome-practice/`  
-**Updated**: July 2025
-
----
-
-## One-Goal 40% Session Time Cap — Feature 087
-
-Prevents a single goal from monopolising all practice time when multiple active goals exist. When a second (or subsequent) goal is created, the session planner redistributes pending tasks from all active goals using a **40% per-goal cap** per session.
-
-### Capabilities
-
-- **Per-goal time cap**: Each goal may contribute at most 40% of `availableTime` (3600 s) per session — i.e. ≤ 1440 s — when multiple goals are active
-- **Greedy round-robin distribution**: `distributeMultiGoalTasks()` fills sessions using per-goal FIFO phrase queues, iterating goals until nothing more fits
-- **Best-effort first group**: A goal's first phrase group in any session is always admitted even if it exceeds the 40% budget (avoids starving large phrase groups)
-- **Zero-duration tasks are free**: Tasks without `estimatedDurationSecs` contribute 0 s toward the goal budget and may be placed freely
-- **Single-goal bypass**: When only one goal is active, distribution delegates unchanged to `distributeTasks()` (no cap applied)
-- **Unlimited mode preserved**: Setting `availableTime = 0` still packs all tasks in one session regardless of goal count
-- **Excess deferral, no dropping**: Phrase groups that don't fit in session N roll to session N+1; no tasks are ever discarded
-- **Multi-goal session metadata**: `Session.goalIds` and `SessionIndexEntry.goalIds` record which goals contributed tasks to each session
-- **Redistribution on new goal**: Adding a goal triggers deletion of all existing sessions for other active goals and recreates them with the capped distribution
-- **GoalPhraseGroup reconstruction**: `reconstructPhraseGroupsFromTasks()` rebuilds phrase groups from flat `SessionTask[]` for redistribution
-
-**Spec**: `specs/087-one-goal-40pct-cap/`  
-**Updated**: July 2025
-
----
-
-## Demo Flow Authoring from a Goal — Feature 102
-
-Draft a demo video's flow file from a plain-language goal in seconds, grounded on
-the application's own accessibility annotations instead of a hand-maintained
-selector catalogue. The task also annotates the demo-relevant controls, which
-improves their screen-reader semantics.
-
-### Capabilities
-
-- **Derived element index**: a generated index of the demo-relevant controls, built from the app's `role` + accessible name + `data-testid` (plus the e2e specs and existing flows); never hand-edited, git-ignored under `demos/catalog/`
-- **Fast lookup** (`npm run catalog:find`): resolves one phrase to a real control, or flags it as missing/ambiguous with candidate controls — a step is never given a guessed selector
-- **Flow authoring** (`npm run flow:author`): assembles a runnable `demos/flows/<id>.yaml` (existing step vocabulary) from a goal + ordered steps, and prints a generation report (time, resolved/unresolved steps, targets, gaps)
-- **No capture during authoring**: the video pipeline is unchanged and runs only when the author invokes it as a separate command
-- **Annotated controls**: plugin launcher, score rows, the play-score toolbar and the shared tempo widget expose correct ARIA roles, accessible names and stable test handles, guarded by an automated coverage check
-
-**Spec**: `specs/102-demo-flow-generation/`  
-**Updated**: November 2026
+**Specs**: `specs/033-play-score-plugin/`, `specs/083-tempo-metronome-practice/`,
+`specs/063-midi-volume-control/`, `specs/088-piano-violin-playback/`,
+`specs/084-one-hand-playback/`, `specs/104-play-virtual-keyboard/`
 
 ---
 
-## Demo Feature Catalog — Feature 103
+## 6. Practice
 
-A catalogued set of short (< 1 min) demo videos covering Graditone's features: a
-six-category taxonomy, a bilingual flow file per demo, and milestones gated by the
-number of demos produced.
+The Practice View plugin: note-by-note practice with real-time pitch and timing
+feedback.
 
-### Capabilities
+- **Score Practice** — play the highlighted notes of a loaded score one at a time;
+  the engine knows the expected notes and grades accuracy and timing.
+- **Free Practice** (Feature 092) — play without a score; the app detects and
+  records what you play. Never strict.
+- **Score preset** (Feature 034) — practice from any loaded score; clef and octave
+  are derived automatically, with a "Change score" action and cached notes.
+- **Note-duration holds** (Feature 042) — score sessions enforce written durations:
+  a long note must be held for ≥90% of its duration before advancing; releasing
+  early records an `early-release` (scored at 0.5×); a progress bar shows the hold.
+- **Measure-boundary chord validation** (Feature 098) — a long chord is validated the
+  moment its required hold is reached, including release at the next downbeat, with
+  a small release margin (≤20%, capped at 1500 ms) so players can reposition.
+- **Tied-note handling** (Feature 051) — a tie group is one practice event; only the
+  independently-attacked note needs a key press.
+- **Metronome** (Feature 083) — toggling it in the waiting state **arms** it: it
+  waits and starts in sync with your **first note** (pulsing amber indicator; auto-
+  disarms if you stop). The lifecycle (arm / deferred start / stop / re-arm) lives in
+  one shared engine (Feature 097).
+- **Strict tempo mode** (Feature 101) — with the metronome on, Score Practice judges
+  every note against a tempo grid: a `Strict tempo` badge escalates green→amber→red,
+  out-of-time notes flash the exact deviation, and **three consecutive misses stop
+  the session**, with a results banner listing the three failing notes.
+- **Live timing feedback** (Feature 096) — an out-of-time note flashes a large `±ms`
+  overlay (~1s) that updates in place and never blocks input.
+- **Results report** (Feature 095) — a per-note table shows signed timing deviation
+  (`+120 ms`, `-80 ms`, …) alongside Correct/Wrong, with a timing chart.
+- **Saved practice & replay** — save complete or partial practices, repractice
+  immediately, or replay a frozen performance record.
+- **Loop a section** and adjust **tempo** inside practice.
+- **Inputs** — MIDI keyboard and microphone pitch detection (a shared stream;
+  events carry pitch metadata only).
+- **Accompaniment** (Feature 089) — a non-piano part plays alongside your practice.
 
-- **Features taxonomy** — six categories (Getting Started, Play, Train, Practice,
-  Score Library, More Views & Extensibility) with 54 capabilities (Sessions & Goals
-  catalogued as deferred; its plugin is external)
-- **Committed catalog** — `demos/taxonomy.yaml` is both the human-readable
-  taxonomy and the machine-readable traceability matrix; `npm run coverage:report`
-  reconciles it against the flows on disk and evaluates the milestones
-- **One directory per category, one file per language** — a demo is
-  `demos/flows/<category>/<id>.en.yaml` + `<id>.es.yaml`, sharing the id and the
-  steps and differing only in their text
-- **Shared branding** — every clip wears the Graditone logo and the Graditone-orange
-  annotations, inherited from the project defaults and not overridable
-- **Sub-minute guarantee** — a static budget check (step holds plus the title card
-  and a per-action allowance) keeps every demo under 60 s
-- **`npm run catalog:check`** — fails on a broken pair, a branding override, an
-  over-budget flow or a duplicate id
-- **`npm run flows:list`** — the whole catalog grouped by category, producing no video
-- **Bilingual authoring** — `npm run flow:author` turns one plan into both language
-  variants of a demo, in its category directory
-- **Milestone gates** — M1 = 3 demos per category (18 demos / 36 files); M2 = every
-  non-deferred capability covered
+**Specs**: `specs/031-practice-view-plugin/`, `specs/037-practice-view-plugin/`,
+`specs/042-practice-note-duration/`, `specs/092-free-practice-option/`,
+`specs/101-strict-tempo-mode/`, `specs/104-*`
 
-**Spec**: `specs/103-demos-feature-catalog/`  
-**Updated**: November 2026
+---
+
+## 7. Train
+
+The Train plugin: guided note-reading exercises with scoring.
+
+- **Exercise** — an on-screen keyboard session over a generated note sequence.
+- **Exercise presets** (Feature 034) — **Random**, **C-major scale**, or **Score**
+  (from any loaded score).
+- **Complexity levels** (Feature 001) — one-click **Low / Mid / High** presets; e.g.
+  Low = C-major scale, 8 notes, Treble, 40 BPM; High = random, 20 notes, Bass,
+  100 BPM. The choice persists, and advanced parameters remain editable (clearing the
+  level badge).
+- **Step mode vs Flow mode** — advance note by note, or play continuously.
+- **Inputs** — on-screen keyboard, microphone pitch detection, or MIDI keyboard.
+- **Lifecycle** — a **Countdown → Playing → Results** phase state machine.
+- **Scoring** — pitch accuracy and timing, with grade messages (Perfect, Excellent,
+  Good, Keep going, Keep practicing).
+- **Note durations & holds** (Feature 042) — written durations enforced for score
+  presets; **tied notes** (Feature 051) count once.
+- **Replay & Retry.**
+
+**Specs**: `specs/034-practice-from-score/`, `specs/001-practice-complexity-levels/`,
+`specs/042-practice-note-duration/`
+
+---
+
+## 8. Sessions & Goals
+
+Provided by the **Sessions** plugin (distributed externally from this checkout).
+
+- **Sessions** (Feature 060) — a named, ordered block of practice work; status flows
+  `scheduled → active → closed` (at most one active at a time).
+- **Scheduled sessions** (Feature 066) — plan a session for a future date from the
+  unified date picker; activate it later; scheduled sessions survive eviction.
+- **Session tasks** (Feature 061) — define what to practice: a score region, staff,
+  loop count, tempo, and a pass mark; tasks move `todo → in-progress → done`, or
+  `failed` and retried in a new round.
+- **Goals** (Feature 067) — a target to learn a score phrase; a goal owns its tasks
+  and the sessions that schedule them, and completes when all its tasks are done.
+- **Task distribution** (Feature 070) — the planner packs a goal's phrase groups into
+  sessions under a time budget (`availableTime`), estimating duration and difficulty
+  per task.
+- **Balanced multi-goal planning** (Feature 087) — with several active goals, each
+  contributes at most **40%** of a session's time; excess phrases roll forward to the
+  next session and are never dropped.
+
+**Specs**: `specs/060-sessions-plugin/`, `specs/066-session-scheduling/`,
+`specs/061-session-task-definition/`, `specs/067-practice-goals-tab/`,
+`specs/070-session-task-distribution/`, `specs/087-one-goal-40pct-cap/`
+
+---
+
+## 9. Plugins & Extensibility
+
+- **Extensible plugin system** — new interactive views register through the versioned
+  **Plugin API** (currently v11) and render alongside the score.
+- **Built-in plugins**:
+  - **Play Score** (Feature 033) — load, browse, and play back scores (see §5).
+  - **Train** (v2) — guided exercises with scoring (see §7).
+  - **Practice View** — note-by-note practice (see §6).
+  - **Virtual Keyboard** (Feature 104) — a shared on-screen piano defined once
+    (`context.components.VirtualKeyboard`) and reused by plugin views.
+  - **Guide** — the built-in documentation view (Feature 001-docs-plugin): a fully
+    static, theme-aware scrollable reference, always rightmost in the nav bar.
+- **Importable plugins** — third-party plugins distributed as **ZIP** packages and
+  enabled/disabled from the Plugin Manager.
+- **Shared host components** — `StaffViewer`, `ScoreRenderer`,
+  `VirtualKeyboard`, and `ScoreSelector` are provided by the host so plugin views
+  need no layout maths (Constitution Principle VI).
+- **Plugin theming** — a plugin inherits the active theme through `--color-*` design
+  tokens, so it matches every landing variant.
+- **External-plugin e2e** — a documented approach for adding Playwright smoke tests
+  to plugins in `plugins-external/`; see
+  [`docs/e2e-external-plugins.md`](docs/e2e-external-plugins.md).
+
+**Specs**: `specs/030-plugin-architecture/`, `specs/048-plugin-manager-dialog/`,
+`specs/104-play-virtual-keyboard/`. See [PLUGINS.md](PLUGINS.md) for the API.
+
+---
+
+## 10. Profiles, Settings & Localisation
+
+- **User profiles** (Feature 080) — multiple isolated profiles on one device; the
+  active profile is shown at the rightmost toolbar position on every page and stays
+  in sync across tabs. All user state (scores, practices, sessions, goals, volume,
+  plugin settings) is scoped to the active profile.
+- **Interface language** (Features 073, 075) — English and Spanish across the whole
+  UI, including all built-in plugins; locale parity between `en.json` and `es.json`
+  is enforced by a regression test.
+- **Display settings** — dark mode and master volume.
+- **Tempo persistence** — the chosen playback tempo is remembered per score.
+
+**Specs**: `specs/080-user-profile-support/`, `specs/073-landing-page-i18n/`,
+`specs/075-core-plugins-i18n/`
+
+---
+
+## 11. Platform & Offline
+
+- **Progressive Web App** — offline-first, installable ("add to home screen"), and
+  auto-updating on reload.
+- **Offline storage** — scores and user data persist locally via IndexedDB; a service
+  worker caches assets and the WASM engine.
+- **Android app** — distributed on Google Play as a Trusted Web Activity (TWA)
+  wrapping the PWA (Android 9.0+).
+- **Tablet-first, touch-friendly** — minimum 44×44 touch targets, gesture-friendly
+  controls, portrait/landscape support, responsive layout across phone–desktop.
+- **Cross-platform** — iOS Safari, Chrome, Edge.
+
+**Browser requirements**: Chrome/Edge 57+, Safari 11+. Target devices: iPad,
+Surface, Android tablets.
+
+> **Platform note**: MIDI input is unavailable on iOS Safari (browser limitation);
+> all other features work across supported platforms.
+
+---
+
+## 12. Technology & Architecture
+
+- **Rust/WASM music engine** — the domain and layout engine compile to WebAssembly
+  and run in-browser; a REST API and CLI adapters exist for server-side use.
+- **Precision timing** — 960 PPQ integer arithmetic throughout; no floating-point
+  timing.
+- **Domain-Driven Design** — an explicit music domain model with
+  `Score → Instrument → Staff → Voice → Note/Rest` (see the [glossary](GLOSSARY.md)).
+- **Hexagonal architecture** — the domain is independent of frameworks and storage;
+  WASM, REST, and CLI are adapters.
+- **Layout Engine Authority** — the Rust/WASM layout engine is the *sole* authority
+  over spatial geometry; the renderer draws and may scale but never computes logical
+  coordinates.
+- **Performance** — 120 KB WASM (gzipped), 36 KB layout JSON for a 100-measure score,
+  <16 ms frame time; binary-search viewport queries and glyph-run batching.
+- **Test-first development** — behaviour is covered by unit, integration, contract,
+  and E2E tests (hundreds passing), enforced by `npm test` and pre-commit hooks.
+
+See [docs/architecture.md](docs/architecture.md) and the
+[constitution](.specify/memory/constitution.md).
+
+---
+
+## 13. Development & Demo Tooling
+
+Developer-facing tooling that also improves the product (accessibility annotations).
+
+- **Demo flow authoring** (Feature 102) — draft a demo video's flow file from a
+  plain-language goal, grounded on the app's own accessibility annotations rather
+  than a hand-maintained selector catalogue: a generated element index
+  (`npm run catalog:find`), flow generation (`npm run flow:author`), and improved
+  ARIA roles/names/test handles on demo-relevant controls (guarded by a coverage
+  check).
+- **Demo feature catalog** (Feature 103) — a committed, bilingual (< 1 min) demo
+  catalogue driven by [`demos/taxonomy.yaml`](demos/taxonomy.yaml): a six-category
+  taxonomy, one English/Spanish flow file per demo, a sub-minute budget check
+  (`npm run catalog:check`), and milestone gates. See [demos/README.md](demos/README.md).
+
+**Specs**: `specs/102-demo-flow-generation/`, `specs/103-demos-feature-catalog/`
+
+---
+
+## See Also
+
+- [GLOSSARY.md](GLOSSARY.md) — the ubiquitous language behind these features
+- [PLUGINS.md](PLUGINS.md) — Plugin API and built-in plugins
+- [demos/taxonomy.yaml](demos/taxonomy.yaml) — the demo coverage matrix
+- [docs/architecture.md](docs/architecture.md) — system architecture
+- [README.md](README.md) — project overview and quick start
+
+---
+
+**Version**: 1.0 (viewer + practice + training + sessions)  
+**Updated**: December 2026
