@@ -31,6 +31,8 @@ export interface TaxonomyCategory {
   name: string;
   dir: string;
   surface: string;
+  /** Canonical domain-category `id`s from the root `GLOSSARY.md` (the source of truth). */
+  glossary: string[];
   description: string;
 }
 

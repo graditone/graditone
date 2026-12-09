@@ -40,6 +40,12 @@ traceability matrix) plus the flows under `flows/<category>/`. Every demo ships
 so the whole set reads as one series. Each variant records with the browser locale
 pinned to its language (`en-GB` for English, `es-ES` for Spanish).
 
+The demo categories are user-journey groupings. Each one also maps — via its
+`glossary` list — to the canonical domain categories in the root
+[`GLOSSARY.md`](../GLOSSARY.md), which is the **source of truth** for the domain
+categories. A test (`src/taxonomy.test.ts`) fails if a category references a
+glossary category that no longer exists.
+
 `taxonomy.yaml` and a set of tools build and check the catalog. Each tool is a node
 script:
 
