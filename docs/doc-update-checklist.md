@@ -48,7 +48,14 @@ Run through this checklist as the final step of the [speckit workflow](../specs/
 
 - [ ] Update [docs/plugin-system.md](plugin-system.md) with new plugin entry or API changes
 
-### 6. Verify Mermaid Diagrams
+### 6. Update the Glossary
+
+**Condition**: Feature introduces, renames, or refines a domain concept
+
+- [ ] Add or update the term in [GLOSSARY.md](../GLOSSARY.md) (Constitution §Documentation Currency requires ubiquitous-language updates)
+- [ ] Keep the code type/field name canonical, and qualify any term reused across contexts
+
+### 7. Verify Mermaid Diagrams
 
 **Condition**: Any documentation change includes Mermaid diagrams
 
@@ -56,7 +63,7 @@ Run through this checklist as the final step of the [speckit workflow](../specs/
 - [ ] Open each changed markdown file on GitHub and verify the Mermaid diagram renders correctly
 - [ ] Ensure diagrams stay under 30 nodes for reliable rendering
 
-### 7. Verify Cross-References
+### 8. Verify Cross-References
 
 **Condition**: Feature is fully complete and merged
 

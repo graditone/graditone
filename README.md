@@ -284,6 +284,7 @@ This project follows seven core principles:
 
 ## Documentation
 
+- **Glossary**: [GLOSSARY.md](GLOSSARY.md) — the ubiquitous language of the Graditone/Musicore domain
 - **Features**: [FEATURES.md](FEATURES.md)
 - **Plugins**: [PLUGINS.md](PLUGINS.md)
 - **Architecture**: [docs/architecture.md](docs/architecture.md) — system overview with Mermaid diagrams
