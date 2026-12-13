@@ -10,6 +10,7 @@ use std::collections::HashMap;
 use crate::domain::events::dynamics::{
     DynamicLevel, DynamicMarking, GradualDirection, GradualDynamic,
 };
+use crate::domain::events::pedal::{PedalKind, PedalMarking, PedalSpan, PedalType};
 use crate::domain::repeat::{RepeatBarline, RepeatBarlineType, VoltaBracket, VoltaEndType};
 use crate::domain::score::OctaveShiftRegion;
 use crate::domain::value_objects::Tick;
@@ -65,7 +66,8 @@ pub(super) fn detect_pickup_ticks(parts: &[PartData], ticks_per_measure: u32) ->
             MeasureElement::Attributes(_)
             | MeasureElement::OctaveShift(_)
             | MeasureElement::Dynamics(_)
-            | MeasureElement::Wedge(_) => {}
+            | MeasureElement::Wedge(_)
+            | MeasureElement::Pedal(_) => {}
         }
     }
 
@@ -129,7 +131,8 @@ pub(super) fn compute_measure_end_ticks(parts: &[PartData]) -> Vec<u32> {
                 MeasureElement::Attributes(_)
                 | MeasureElement::OctaveShift(_)
                 | MeasureElement::Dynamics(_)
-                | MeasureElement::Wedge(_) => {}
+                | MeasureElement::Wedge(_)
+                | MeasureElement::Pedal(_) => {}
             }
         }
 
@@ -301,7 +304,9 @@ pub(super) fn collect_octave_shift_regions(
                         open.insert(staff_index, (timing.current_tick, os.clone()));
                     }
                 }
-                MeasureElement::Dynamics(_) | MeasureElement::Wedge(_) => {}
+                MeasureElement::Dynamics(_)
+                | MeasureElement::Wedge(_)
+                | MeasureElement::Pedal(_) => {}
             }
         }
     }
@@ -466,5 +471,145 @@ pub(super) fn collect_gradual_dynamics(
 
     // Sort by start_tick ascending (contract requirement)
     result.sort_by_key(|gd| gd.start_tick);
+    result
+}
+
+/// Collects pedal instructions from parsed measures, converting
+/// `MeasureElement::Pedal` into domain `PedalMarking` entities with resolved ticks.
+///
+/// The pedal kind (sustain/sostenuto/soft) is carried through so the layout can
+/// skip types that are not drawn (FR-011). Unrecognised `type` values are dropped.
+pub(super) fn collect_pedal_markings(
+    measures: &[MeasureData],
+    ticks_per_measure: u32,
+    pickup_ticks: u32,
+    measure_end_ticks: &[u32],
+) -> Vec<PedalMarking> {
+    let mut result = Vec::new();
+    let mut timing = TimingContext::new();
+
+    for (i, measure) in measures.iter().enumerate() {
+        let measure_start =
+            actual_measure_start(i, measure_end_ticks, pickup_ticks, ticks_per_measure);
+        timing.current_tick = measure_start;
+
+        if let Some(attrs) = &measure.attributes {
+            if let Some(divisions) = attrs.divisions {
+                timing.set_divisions(divisions);
+            }
+        }
+
+        for element in &measure.elements {
+            match element {
+                MeasureElement::Note(note_data) => {
+                    if !note_data.is_chord {
+                        let _ = timing.advance_by_duration(note_data.duration);
+                    }
+                }
+                MeasureElement::Rest(rest_data) => {
+                    let _ = timing.advance_by_duration(rest_data.duration);
+                }
+                MeasureElement::Backup(dur) => {
+                    if let Ok(ticks) = Fraction::from_musicxml(*dur, timing.divisions)
+                        .to_ticks()
+                        .map(|t| t as u32)
+                    {
+                        timing.current_tick = timing.current_tick.saturating_sub(ticks);
+                    }
+                }
+                MeasureElement::Forward(dur) => {
+                    let _ = timing.advance_by_duration(*dur);
+                }
+                MeasureElement::Attributes(attrs) => {
+                    if let Some(divisions) = attrs.divisions {
+                        timing.set_divisions(divisions);
+                    }
+                }
+                MeasureElement::Pedal(pd) => {
+                    if let Some(kind) = PedalKind::from_musicxml(&pd.kind) {
+                        result.push(PedalMarking::new(
+                            kind,
+                            PedalType::from_musicxml(&pd.pedal_type),
+                            Tick::new(timing.current_tick),
+                            pd.staff.clamp(1, 255) as u8,
+                            pd.number,
+                        ));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    // Sort by (staff, tick) ascending for deterministic span resolution.
+    result.sort_by_key(|pm| (pm.staff, pm.tick));
+    result
+}
+
+/// Resolves pedal press→release spans from parsed pedal instructions.
+///
+/// Matches `Start`/`Stop` pairs by `number` within each staff. A `change` closes
+/// the open span and opens a new one at the same tick (retake). A `continue` is a
+/// no-op (keeps the current span open). A stray `Stop` with no open span is
+/// ignored. Spans still open at the end of the score are emitted as unclosed
+/// (`stop_tick = None`).
+pub(super) fn collect_pedal_spans(
+    measures: &[MeasureData],
+    ticks_per_measure: u32,
+    pickup_ticks: u32,
+    measure_end_ticks: &[u32],
+) -> Vec<PedalSpan> {
+    let markings =
+        collect_pedal_markings(measures, ticks_per_measure, pickup_ticks, measure_end_ticks);
+
+    let mut result = Vec::new();
+    // Open spans keyed by (staff, number) -> (pedal type, start tick)
+    let mut open: HashMap<(u8, u8), (PedalType, u32)> = HashMap::new();
+
+    for pm in &markings {
+        let key = (pm.staff, pm.number);
+        match pm.kind {
+            PedalKind::Start => {
+                open.entry(key).or_insert((pm.pedal_type, pm.tick.value()));
+            }
+            PedalKind::Stop => {
+                if let Some((ptype, start)) = open.remove(&key) {
+                    if pm.tick.value() > start {
+                        result.push(PedalSpan::new(
+                            ptype,
+                            Tick::new(start),
+                            Some(pm.tick.value()),
+                            pm.staff,
+                            pm.number,
+                        ));
+                    }
+                }
+            }
+            PedalKind::Change => {
+                if let Some((ptype, start)) = open.remove(&key) {
+                    if pm.tick.value() > start {
+                        result.push(PedalSpan::new(
+                            ptype,
+                            Tick::new(start),
+                            Some(pm.tick.value()),
+                            pm.staff,
+                            pm.number,
+                        ));
+                    }
+                }
+                // Re-press at the same tick (retake)
+                open.insert(key, (pm.pedal_type, pm.tick.value()));
+            }
+            PedalKind::Continue => {}
+        }
+    }
+
+    // Emit still-open spans as unclosed.
+    for ((staff, number), (ptype, start)) in open {
+        result.push(PedalSpan::new(ptype, Tick::new(start), None, staff, number));
+    }
+
+    // Sort by (staff, start_tick, number) for determinism.
+    result.sort_by_key(|ps| (ps.staff, ps.start_tick, ps.number));
     result
 }

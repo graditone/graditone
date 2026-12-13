@@ -6,6 +6,7 @@ use crate::domain::{
     events::{
         dynamics::{DynamicMarking, GradualDynamic},
         global::GlobalStructuralEvent,
+        pedal::{PedalMarking, PedalSpan},
         staff::StaffStructuralEvent,
     },
     instrument::Instrument,
@@ -83,7 +84,8 @@ impl From<&Instrument> for InstrumentDto {
 /// v10: difficulty_rating added to ScoreDto (055-score-difficulty-density)
 /// v11: phrases added to ScoreDto (062-score-phrase-detection)
 /// v12: dynamics and gradual_dynamics added to ScoreDto (063-midi-volume-control)
-pub const SCORE_SCHEMA_VERSION: u32 = 12;
+/// v13: pedal_markings + pedal_spans added to ScoreDto (105-pedal-notation)
+pub const SCORE_SCHEMA_VERSION: u32 = 13;
 
 /// DTO for difficulty rating serialization (Feature 055)
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -166,6 +168,12 @@ pub struct ScoreDto {
     /// Gradual dynamics (crescendo/diminuendo) from MusicXML (Feature 063)
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub gradual_dynamics: Vec<GradualDynamic>,
+    /// Raw pedal instructions extracted from MusicXML (Feature 105)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pedal_markings: Vec<PedalMarking>,
+    /// Resolved pedal press→release ranges (Feature 105)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pedal_spans: Vec<PedalSpan>,
 }
 
 impl From<&Score> for ScoreDto {
@@ -187,6 +195,8 @@ impl From<&Score> for ScoreDto {
             phrases: score.phrases.iter().map(PhraseRegionDto::from).collect(),
             dynamics: score.dynamics.clone(),
             gradual_dynamics: score.gradual_dynamics.clone(),
+            pedal_markings: score.pedal_markings.clone(),
+            pedal_spans: score.pedal_spans.clone(),
         }
     }
 }
@@ -261,6 +271,8 @@ impl ScoreDto {
             phrases,
             dynamics: self.dynamics.clone(),
             gradual_dynamics: self.gradual_dynamics.clone(),
+            pedal_markings: self.pedal_markings.clone(),
+            pedal_spans: self.pedal_spans.clone(),
         }
     }
 }

@@ -237,3 +237,90 @@ describe('RenderingPipeline — hairpin rendering', () => {
     expect(topLine!.getAttribute('stroke-width')).toBe('1.5');
   });
 });
+
+describe('RenderingPipeline — pedal segments', () => {
+  /** T015: A PedalSegment renders one line plus start and end notches */
+  it('renders a pedal line with start and end notches', () => {
+    const staff = makeStaff({
+      pedal_segments: [
+        {
+          x_start: 100,
+          x_end: 400,
+          y: 210,
+          start_notch: true,
+          end_notch: true,
+          continues_left: false,
+          continues_right: false,
+        },
+      ],
+    });
+
+    const svg = renderAndGetSVG(makeLayout(staff));
+
+    const pedalLines = Array.from(svg.querySelectorAll('line.pedal-line'));
+    expect(pedalLines.length).toBe(1);
+    expect(pedalLines[0].getAttribute('x1')).toBe('100');
+    expect(pedalLines[0].getAttribute('x2')).toBe('400');
+    expect(pedalLines[0].getAttribute('y1')).toBe('210');
+    expect(pedalLines[0].getAttribute('stroke-width')).toBe('1.5');
+
+    // Modern line: a press mark descending from the line at the start...
+    const startNotches = Array.from(svg.querySelectorAll('line.pedal-notch-start'));
+    expect(startNotches.length).toBe(1);
+    expect(startNotches[0].getAttribute('y2')).toBe((210 + 30).toString());
+
+    // ...and a release mark ascending from the line at the end.
+    const endNotches = Array.from(svg.querySelectorAll('line.pedal-notch-end'));
+    expect(endNotches.length).toBe(1);
+    expect(endNotches[0].getAttribute('y2')).toBe((210 - 30).toString());
+
+    // No Ped. label in the modern line notation.
+    expect(svg.querySelectorAll('text.pedal-label').length).toBe(0);
+  });
+
+  /** T023: continuation segments draw no notch at the break; a retake pair draws both */
+  it('suppresses the notch at a continuation and keeps both on a retake pair', () => {
+    const staff = makeStaff({
+      pedal_segments: [
+        // Continuation from the previous system: no start notch, release here.
+        {
+          x_start: 100,
+          x_end: 400,
+          y: 210,
+          start_notch: false,
+          end_notch: true,
+          continues_left: true,
+          continues_right: false,
+        },
+        // Retake re-press: a fresh press mark then a release mark.
+        {
+          x_start: 400,
+          x_end: 700,
+          y: 210,
+          start_notch: true,
+          end_notch: true,
+          continues_left: false,
+          continues_right: false,
+        },
+      ],
+    });
+
+    const svg = renderAndGetSVG(makeLayout(staff));
+
+    expect(Array.from(svg.querySelectorAll('line.pedal-line')).length).toBe(2);
+    // Only the real press draws a press mark; both segments draw the release mark.
+    expect(Array.from(svg.querySelectorAll('line.pedal-notch-start')).length).toBe(1);
+    expect(Array.from(svg.querySelectorAll('line.pedal-notch-end')).length).toBe(2);
+    // No Ped. label in the modern line notation.
+    expect(Array.from(svg.querySelectorAll('text.pedal-label')).length).toBe(0);
+  });
+
+  /** Regression: a staff with no pedal_segments renders no pedal elements */
+  it('renders no pedal elements when pedal_segments is absent', () => {
+    const staff = makeStaff();
+    const svg = renderAndGetSVG(makeLayout(staff));
+    expect(svg.querySelectorAll('line.pedal-line').length).toBe(0);
+    expect(svg.querySelectorAll('line.pedal-notch-start').length).toBe(0);
+    expect(svg.querySelectorAll('line.pedal-notch-end').length).toBe(0);
+  });
+});

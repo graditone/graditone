@@ -115,7 +115,8 @@ pub(super) fn collect_notes(
                 MeasureElement::Attributes(_)
                 | MeasureElement::OctaveShift(_)
                 | MeasureElement::Dynamics(_)
-                | MeasureElement::Wedge(_) => {}
+                | MeasureElement::Wedge(_)
+                | MeasureElement::Pedal(_) => {}
             }
         }
     }
@@ -177,7 +178,8 @@ pub(super) fn convert_voice(measures: &[MeasureData]) -> Result<Voice, ImportErr
                 MeasureElement::Attributes(_)
                 | MeasureElement::OctaveShift(_)
                 | MeasureElement::Dynamics(_)
-                | MeasureElement::Wedge(_) => {}
+                | MeasureElement::Wedge(_)
+                | MeasureElement::Pedal(_) => {}
             }
         }
     }
@@ -287,7 +289,8 @@ pub(super) fn collect_notes_for_staff(
                 MeasureElement::Attributes(_)
                 | MeasureElement::OctaveShift(_)
                 | MeasureElement::Dynamics(_)
-                | MeasureElement::Wedge(_) => {}
+                | MeasureElement::Wedge(_)
+                | MeasureElement::Pedal(_) => {}
             }
         }
 
@@ -373,7 +376,8 @@ pub(super) fn convert_voice_for_staff(
                 MeasureElement::Attributes(_)
                 | MeasureElement::OctaveShift(_)
                 | MeasureElement::Dynamics(_)
-                | MeasureElement::Wedge(_) => {}
+                | MeasureElement::Wedge(_)
+                | MeasureElement::Pedal(_) => {}
             }
         }
 

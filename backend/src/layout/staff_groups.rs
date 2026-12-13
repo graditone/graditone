@@ -172,6 +172,7 @@ mod tests {
             fingering_glyphs: vec![],
             dynamic_glyphs: vec![],
             hairpin_layouts: vec![],
+            pedal_segments: vec![],
         };
 
         let staff_1 = Staff {
@@ -186,6 +187,7 @@ mod tests {
             fingering_glyphs: vec![],
             dynamic_glyphs: vec![],
             hairpin_layouts: vec![],
+            pedal_segments: vec![],
         };
 
         let staves = vec![staff_0, staff_1];
@@ -245,6 +247,7 @@ mod tests {
             fingering_glyphs: vec![],
             dynamic_glyphs: vec![],
             hairpin_layouts: vec![],
+            pedal_segments: vec![],
         };
 
         let staff_1 = Staff {
@@ -259,6 +262,7 @@ mod tests {
             fingering_glyphs: vec![],
             dynamic_glyphs: vec![],
             hairpin_layouts: vec![],
+            pedal_segments: vec![],
         };
 
         let staves = vec![staff_0, staff_1];

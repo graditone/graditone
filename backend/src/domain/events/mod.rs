@@ -3,6 +3,7 @@ pub mod dynamics;
 pub mod global;
 pub mod key_signature;
 pub mod note;
+pub mod pedal;
 pub mod rest;
 pub mod staff;
 pub mod tempo;

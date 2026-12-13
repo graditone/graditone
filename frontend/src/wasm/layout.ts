@@ -173,6 +173,8 @@ export interface Staff {
   dynamic_glyphs?: DynamicGlyph[];
   /** Positioned hairpin crescendo/diminuendo segments */
   hairpin_layouts?: HairpinLayout[];
+  /** Positioned pedal-line segments below the staff (Feature 105) */
+  pedal_segments?: PedalSegment[];
 }
 
 /**
@@ -252,6 +254,27 @@ export interface HairpinLayout {
   /** True = this segment is a right-side continuation from a previous system */
   continues_left: boolean;
   /** True = this hairpin continues onto the next system; right end is open */
+  continues_right: boolean;
+}
+
+/**
+ * A pre-computed pedal-line segment emitted by the Rust layout engine.
+ * The frontend MUST NOT modify these coordinates (Principle VI).
+ */
+export interface PedalSegment {
+  /** Left endpoint x coordinate (logical units) */
+  x_start: number;
+  /** Right endpoint x coordinate (logical units); always > x_start */
+  x_end: number;
+  /** Pedal-line y coordinate (logical units) */
+  y: number;
+  /** True = draw a press mark (a stroke descending from the line) at x_start */
+  start_notch: boolean;
+  /** True = draw a release mark (a stroke ascending from the line) at x_end */
+  end_notch: boolean;
+  /** True = continuation segment from the previous system (left end at margin) */
+  continues_left: boolean;
+  /** True = span continues onto the next system (right end at system end) */
   continues_right: boolean;
 }
 

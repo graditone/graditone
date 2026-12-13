@@ -295,7 +295,8 @@ pub(super) fn add_clef_changes_from_measures(
                 }
                 MeasureElement::OctaveShift(_)
                 | MeasureElement::Dynamics(_)
-                | MeasureElement::Wedge(_) => {}
+                | MeasureElement::Wedge(_)
+                | MeasureElement::Pedal(_) => {}
             }
         }
     }

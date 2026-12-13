@@ -4,6 +4,7 @@ use crate::domain::{
     events::{
         dynamics::{DynamicMarking, GradualDynamic},
         global::GlobalStructuralEvent,
+        pedal::{PedalMarking, PedalSpan},
         tempo::TempoEvent,
         time_signature::TimeSignatureEvent,
     },
@@ -63,6 +64,12 @@ pub struct Score {
     /// Gradual dynamics (crescendo/diminuendo) from MusicXML (Feature 063)
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub gradual_dynamics: Vec<GradualDynamic>,
+    /// Raw pedal instructions extracted from MusicXML (Feature 105)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pedal_markings: Vec<PedalMarking>,
+    /// Resolved pedal press→release ranges (Feature 105)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pedal_spans: Vec<PedalSpan>,
 }
 
 impl Score {
@@ -81,6 +88,8 @@ impl Score {
             phrases: Vec::new(),
             dynamics: Vec::new(),
             gradual_dynamics: Vec::new(),
+            pedal_markings: Vec::new(),
+            pedal_spans: Vec::new(),
         };
 
         // Add default tempo (120 BPM) at tick 0

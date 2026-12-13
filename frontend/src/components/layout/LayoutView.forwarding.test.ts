@@ -196,3 +196,35 @@ describe('convertScoreToLayoutFormat — note field forwarding', () => {
     expect(outputNote).toHaveProperty('slur_above', false);
   });
 });
+
+describe('convertScoreToLayoutFormat — pedal forwarding (Feature 105)', () => {
+  /**
+   * Same whitelist class of bug, at score level: pedal data parsed by Rust and
+   * present on the TS Score must be spread into the layout-engine input, or the
+   * WASM layout engine never sees it and no pedal notation is drawn.
+   */
+  it('forwards pedal_spans and pedal_markings to the layout engine', () => {
+    const score: Score = {
+      ...wrapNotes([]),
+      pedal_markings: [
+        { kind: 'Start', pedal_type: 'Sustain', tick: 0, staff: 2, number: 1 },
+      ],
+      pedal_spans: [
+        { pedal_type: 'Sustain', start_tick: 0, stop_tick: 3840, staff: 2, number: 1 },
+      ],
+    };
+
+    const result = convertScoreToLayoutFormat(score);
+
+    expect(result.pedal_spans).toEqual([
+      { pedal_type: 'Sustain', start_tick: 0, stop_tick: 3840, staff: 2, number: 1 },
+    ]);
+    expect(result.pedal_markings).toHaveLength(1);
+  });
+
+  it('omits pedal fields when the score has none', () => {
+    const result = convertScoreToLayoutFormat(wrapNotes([]));
+    expect(result).not.toHaveProperty('pedal_spans');
+    expect(result).not.toHaveProperty('pedal_markings');
+  });
+});
