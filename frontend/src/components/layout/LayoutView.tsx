@@ -64,6 +64,9 @@ interface ConvertedScore {
   octave_shift_regions?: unknown[];
   pickup_ticks: number;
   measure_end_ticks?: number[];
+  /** Pedal spans forwarded to the layout engine (Feature 105) */
+  pedal_markings?: unknown[];
+  pedal_spans?: unknown[];
 }
 
 interface LayoutViewProps {
@@ -269,6 +272,13 @@ export function convertScoreToLayoutFormat(score: Score): ConvertedScore {
     // Forward dynamic markings and hairpins to layout engine (Feature 072)
     ...(score.dynamics && score.dynamics.length > 0 ? { dynamics: score.dynamics } : {}),
     ...(score.gradual_dynamics && score.gradual_dynamics.length > 0 ? { gradual_dynamics: score.gradual_dynamics } : {}),
+    // Forward pedal notation to layout engine (Feature 105)
+    ...(score.pedal_markings && score.pedal_markings.length > 0
+      ? { pedal_markings: score.pedal_markings }
+      : {}),
+    ...(score.pedal_spans && score.pedal_spans.length > 0
+      ? { pedal_spans: score.pedal_spans }
+      : {}),
   };
 }
 

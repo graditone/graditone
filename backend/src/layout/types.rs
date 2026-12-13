@@ -191,6 +191,9 @@ pub struct Staff {
     /// Positioned hairpin crescendo/diminuendo segments below the staff
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hairpin_layouts: Vec<HairpinLayout>,
+    /// Positioned pedal-line segments below the staff (Feature 105)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pedal_segments: Vec<PedalSegment>,
 }
 
 /// Short horizontal line for notes outside the 5-line staff range
@@ -286,6 +289,30 @@ pub struct HairpinLayout {
     /// True = this segment is a system-continuation (left end stays open)
     pub continues_left: bool,
     /// True = hairpin continues onto next system (right end stays open)
+    pub continues_right: bool,
+}
+
+/// A pre-computed pedal-line segment. The layout engine always emits
+/// per-system segments; a span crossing a line break produces two entries,
+/// and a retake produces two adjacent entries sharing a boundary.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PedalSegment {
+    /// Left endpoint x coordinate (logical units)
+    #[serde(serialize_with = "round_f32")]
+    pub x_start: f32,
+    /// Right endpoint x coordinate (logical units); always > x_start
+    #[serde(serialize_with = "round_f32")]
+    pub x_end: f32,
+    /// Pedal-line y coordinate (logical units)
+    #[serde(serialize_with = "round_f32")]
+    pub y: f32,
+    /// True = draw a press mark (a stroke descending from the line) at x_start
+    pub start_notch: bool,
+    /// True = draw a release mark (a stroke ascending from the line) at x_end
+    pub end_notch: bool,
+    /// True = this segment is a continuation from the previous system
+    pub continues_left: bool,
+    /// True = the span continues onto the next system (right end at system end)
     pub continues_right: bool,
 }
 

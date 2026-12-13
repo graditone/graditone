@@ -227,6 +227,19 @@ pub struct WedgeData {
     pub staff: usize,
 }
 
+/// Parsed pedal data from `<direction-type><pedal>` element (Feature 105)
+#[derive(Debug, Clone, PartialEq)]
+pub struct PedalData {
+    /// MusicXML `type` attribute: "start", "stop", "change", or "continue"
+    pub kind: String,
+    /// Pedal kind: "" (default/sustain), "sustain", "sostenuto", or "soft"
+    pub pedal_type: String,
+    /// Pedal number for matching start/stop pairs (default 1)
+    pub number: u8,
+    /// Staff number (1-indexed)
+    pub staff: usize,
+}
+
 /// Element within a measure (note, rest, or other)
 #[derive(Debug, Clone)]
 pub enum MeasureElement {
@@ -238,6 +251,7 @@ pub enum MeasureElement {
     OctaveShift(OctaveShiftData), // Octave transposition bracket start/stop
     Dynamics(DynamicsData),       // Dynamic marking (pp, mf, ff, etc.) — Feature 063
     Wedge(WedgeData),             // Crescendo/diminuendo wedge start/stop — Feature 063
+    Pedal(PedalData),             // Pedal press/release/change/continue — Feature 105
 }
 
 /// The role this note plays in a tie relationship.

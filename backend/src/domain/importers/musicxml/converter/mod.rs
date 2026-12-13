@@ -17,6 +17,7 @@ mod voice;
 use crate::domain::events::dynamics::{DynamicMarking, GradualDirection, GradualDynamic};
 use crate::domain::events::global::GlobalStructuralEvent;
 use crate::domain::events::note::Note;
+use crate::domain::events::pedal::{PedalMarking, PedalSpan};
 use crate::domain::events::rest::RestEvent;
 use crate::domain::events::tempo::TempoEvent;
 use crate::domain::events::time_signature::TimeSignatureEvent;
@@ -332,6 +333,33 @@ impl MusicXMLConverter {
             })
             .unwrap_or_default();
 
+        // Collect pedal instructions and resolved spans from the first part (Feature 105)
+        let pedal_markings = doc
+            .parts
+            .first()
+            .map(|first_part| {
+                Self::collect_pedal_markings(
+                    &first_part.measures,
+                    ticks_per_measure,
+                    pickup_ticks,
+                    &measure_end_ticks,
+                )
+            })
+            .unwrap_or_default();
+
+        let pedal_spans = doc
+            .parts
+            .first()
+            .map(|first_part| {
+                Self::collect_pedal_spans(
+                    &first_part.measures,
+                    ticks_per_measure,
+                    pickup_ticks,
+                    &measure_end_ticks,
+                )
+            })
+            .unwrap_or_default();
+
         // Convert each part to an Instrument
         for part_data in doc.parts {
             let part_id = part_data.id.clone();
@@ -354,6 +382,8 @@ impl MusicXMLConverter {
         score.octave_shift_regions = octave_shift_regions;
         score.dynamics = dynamics;
         score.gradual_dynamics = gradual_dynamics;
+        score.pedal_markings = pedal_markings;
+        score.pedal_spans = pedal_spans;
 
         score.pickup_ticks = pickup_ticks;
         score.measure_end_ticks = measure_end_ticks;
@@ -442,6 +472,31 @@ impl MusicXMLConverter {
             pickup_ticks,
             measure_end_ticks,
         )
+    }
+
+    /// Collects raw pedal instructions — delegates to structure sub-module (Feature 105)
+    fn collect_pedal_markings(
+        measures: &[MeasureData],
+        ticks_per_measure: u32,
+        pickup_ticks: u32,
+        measure_end_ticks: &[u32],
+    ) -> Vec<PedalMarking> {
+        structure::collect_pedal_markings(
+            measures,
+            ticks_per_measure,
+            pickup_ticks,
+            measure_end_ticks,
+        )
+    }
+
+    /// Resolves pedal spans — delegates to structure sub-module (Feature 105)
+    fn collect_pedal_spans(
+        measures: &[MeasureData],
+        ticks_per_measure: u32,
+        pickup_ticks: u32,
+        measure_end_ticks: &[u32],
+    ) -> Vec<PedalSpan> {
+        structure::collect_pedal_spans(measures, ticks_per_measure, pickup_ticks, measure_end_ticks)
     }
 
     /// Assigns velocity to every note in the score based on collected dynamics

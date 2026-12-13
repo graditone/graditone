@@ -109,8 +109,29 @@ pub(super) fn parse_barline_content<B: BufRead>(
     })
 }
 
+/// Parses `<pedal>` attributes (`type`, `number`).
+///
+/// The pedal kind (sustain/sostenuto/soft) is the element's text content, not an
+/// attribute; `line` and `sign` are ignored (FR-013 normalises to line style).
+fn pedal_attributes(e: &quick_xml::events::BytesStart) -> (String, u8) {
+    let mut kind = String::new();
+    let mut number: u8 = 1;
+    for attr in e.attributes().flatten() {
+        match attr.key.as_ref() {
+            b"type" => kind = String::from_utf8_lossy(&attr.value).to_string(),
+            b"number" => {
+                if let Ok(s) = std::str::from_utf8(&attr.value) {
+                    number = s.parse().unwrap_or(1);
+                }
+            }
+            _ => {}
+        }
+    }
+    (kind, number)
+}
+
 /// Parses a `<direction>` element, extracting `<octave-shift>`, `<dynamics>`,
-/// `<wedge>`, `<sound>` (tempo + dynamics), and `<metronome>` children.
+/// `<wedge>`, `<pedal>`, `<sound>` (tempo + dynamics), and `<metronome>` children.
 pub(super) fn parse_direction<B: BufRead>(
     reader: &mut Reader<B>,
     measure: &mut MeasureData,
@@ -120,6 +141,7 @@ pub(super) fn parse_direction<B: BufRead>(
     let mut octave_shift: Option<OctaveShiftData> = None;
     let mut dynamics_marking: Option<DynamicsData> = None;
     let mut wedge_data: Option<WedgeData> = None;
+    let mut pedal_data: Option<PedalData> = None;
     let mut in_metronome = false;
     let mut in_dynamics = false;
 
@@ -146,6 +168,32 @@ pub(super) fn parse_direction<B: BufRead>(
                 // T011: <dynamics> is a Start element wrapping a child like <p/>, <ff/>, etc.
                 b"dynamics" => {
                     in_dynamics = true;
+                }
+                // Feature 105: <pedal type="...">sustain|sostenuto|soft</pedal>
+                b"pedal" => {
+                    let (kind, number) = pedal_attributes(&e);
+                    if !kind.is_empty() {
+                        // Read the element's text content (the pedal kind), if any.
+                        let mut pedal_name = String::new();
+                        loop {
+                            match reader.read_event_into(&mut buf) {
+                                Ok(Event::Text(t)) => {
+                                    pedal_name =
+                                        t.unescape().unwrap_or_default().trim().to_string();
+                                }
+                                Ok(Event::End(ee)) if ee.name().as_ref() == b"pedal" => break,
+                                Ok(Event::Eof) => break,
+                                Err(_) => break,
+                                _ => {}
+                            }
+                        }
+                        pedal_data = Some(PedalData {
+                            kind,
+                            pedal_type: pedal_name,
+                            number,
+                            staff: 1, // placeholder, updated with staff below
+                        });
+                    }
                 }
                 _ => {
                     // T011: Inside <dynamics>, child element names are the marking (p, pp, ff, etc.)
@@ -230,6 +278,18 @@ pub(super) fn parse_direction<B: BufRead>(
                         });
                     }
                 }
+                // Feature 105: self-closing <pedal type="start" line="yes"/> (default sustain)
+                b"pedal" => {
+                    let (kind, number) = pedal_attributes(&e);
+                    if !kind.is_empty() {
+                        pedal_data = Some(PedalData {
+                            kind,
+                            pedal_type: String::new(),
+                            number,
+                            staff: 1, // placeholder, updated with staff below
+                        });
+                    }
+                }
                 _ => {
                     // T011: Inside <dynamics>, child element can also be self-closing
                     if in_dynamics {
@@ -276,6 +336,12 @@ pub(super) fn parse_direction<B: BufRead>(
     if let Some(mut wd) = wedge_data {
         wd.staff = staff;
         measure.elements.push(MeasureElement::Wedge(wd));
+    }
+
+    // Feature 105: Push pedal element with resolved staff
+    if let Some(mut pd) = pedal_data {
+        pd.staff = staff;
+        measure.elements.push(MeasureElement::Pedal(pd));
     }
 
     Ok(())

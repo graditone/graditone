@@ -529,7 +529,65 @@ export class RenderingPipeline {
     // Dynamic markings and hairpins
     this.renderDynamics(staff, staffElement, config);
 
+    // Pedal notation (continuous line + press/release notches)
+    this.renderPedal(staff, staffElement, config, options);
+
     return staffElement;
+  }
+
+  private renderPedal(
+    staff: Staff,
+    staffElement: SVGGElement,
+    config: RenderConfig,
+    options?: RenderOptions,
+  ): void {
+    const segments = staff.pedal_segments ?? [];
+    if (segments.length === 0) return;
+
+    const unitsPerSpace = options?.unitsPerSpace ?? 20;
+    const notchHeight = 1.5 * unitsPerSpace;
+
+    for (const seg of segments) {
+      // The pedal line
+      const line = createSVGElement('line');
+      line.setAttribute('x1', seg.x_start.toString());
+      line.setAttribute('y1', seg.y.toString());
+      line.setAttribute('x2', seg.x_end.toString());
+      line.setAttribute('y2', seg.y.toString());
+      line.setAttribute('stroke', config.staffLineColor);
+      line.setAttribute('stroke-width', '1.5');
+      line.setAttribute('fill', 'none');
+      line.classList.add('pedal-line');
+      staffElement.appendChild(line);
+
+      // Press mark (pedal down): a stroke descending from the line at the start
+      if (seg.start_notch) {
+        const notch = createSVGElement('line');
+        notch.setAttribute('x1', seg.x_start.toString());
+        notch.setAttribute('y1', seg.y.toString());
+        notch.setAttribute('x2', seg.x_start.toString());
+        notch.setAttribute('y2', (seg.y + notchHeight).toString());
+        notch.setAttribute('stroke', config.staffLineColor);
+        notch.setAttribute('stroke-width', '1.5');
+        notch.setAttribute('fill', 'none');
+        notch.classList.add('pedal-notch', 'pedal-notch-start');
+        staffElement.appendChild(notch);
+      }
+
+      // Release mark (pedal up): a stroke ascending from the line at the end
+      if (seg.end_notch) {
+        const notch = createSVGElement('line');
+        notch.setAttribute('x1', seg.x_end.toString());
+        notch.setAttribute('y1', seg.y.toString());
+        notch.setAttribute('x2', seg.x_end.toString());
+        notch.setAttribute('y2', (seg.y - notchHeight).toString());
+        notch.setAttribute('stroke', config.staffLineColor);
+        notch.setAttribute('stroke-width', '1.5');
+        notch.setAttribute('fill', 'none');
+        notch.classList.add('pedal-notch', 'pedal-notch-end');
+        staffElement.appendChild(notch);
+      }
+    }
   }
 
   private renderDynamics(staff: Staff, staffElement: SVGGElement, config: RenderConfig): void {

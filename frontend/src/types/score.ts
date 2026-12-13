@@ -49,6 +49,31 @@ export interface GradualDynamic {
   staff: number; // 1-based
 }
 
+/** Pedal instruction kind (Feature 105) */
+export type PedalKind = "Start" | "Stop" | "Change" | "Continue";
+
+/** Physical pedal addressed by an instruction (Feature 105) */
+export type PedalType = "Sustain" | "Sostenuto" | "Soft";
+
+/** A single pedal instruction at a score position (Feature 105) */
+export interface PedalMarking {
+  kind: PedalKind;
+  pedal_type: PedalType;
+  tick: Tick;
+  staff: number; // 1-based
+  number: number;
+}
+
+/** A resolved press→release pedal range on a staff (Feature 105) */
+export interface PedalSpan {
+  pedal_type: PedalType;
+  start_tick: Tick;
+  /** Tick where the pedal is released; null = unclosed (no matching release) */
+  stop_tick: Tick | null;
+  staff: number; // 1-based
+  number: number;
+}
+
 /** Tick represents a time position at 960 PPQ (Pulses Per Quarter note) */
 export type Tick = number;
 
@@ -224,6 +249,12 @@ export interface Score {
 
   /** Gradual dynamics (crescendo/diminuendo) from MusicXML (Feature 063) */
   gradual_dynamics?: GradualDynamic[];
+
+  /** Raw pedal instructions extracted from MusicXML (Feature 105) */
+  pedal_markings?: PedalMarking[];
+
+  /** Resolved pedal press→release ranges (Feature 105) */
+  pedal_spans?: PedalSpan[];
 }
 
 /** An octave-shift region (8va/8vb) for display pitch transposition */

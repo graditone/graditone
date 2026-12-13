@@ -22,6 +22,7 @@ pub(crate) mod barlines;
 pub(crate) mod dynamics;
 pub(crate) mod extraction;
 pub(crate) mod note_layout;
+pub(crate) mod pedal;
 pub(crate) mod staff_groups;
 pub(crate) mod structural;
 
@@ -33,8 +34,9 @@ pub use extraction::NoteData;
 pub use types::{
     BarLine, BarLineSegment, BarLineType, BoundingBox, BracketGlyph, BracketType, Color,
     DynamicGlyph, GlobalLayout, Glyph, GlyphRun, HairpinDirection, HairpinLayout, LayoutConfig,
-    LedgerLine, MeasureNumber, NameLabel, OttavaBracketLayout, Point, RepeatDotPosition,
-    SourceReference, Staff, StaffGroup, StaffLine, System, TickRange, VoltaBracketLayout,
+    LedgerLine, MeasureNumber, NameLabel, OttavaBracketLayout, PedalSegment, Point,
+    RepeatDotPosition, SourceReference, Staff, StaffGroup, StaffLine, System, TickRange,
+    VoltaBracketLayout,
 };
 
 use extraction::{
@@ -625,7 +627,40 @@ pub fn compute_layout(score: &serde_json::Value, config: &LayoutConfig) -> Globa
                     unified_left_margin,
                 );
 
-                // Create staff with batched glyphs and structural glyphs
+                // Lowest y occupied by below-staff content on this staff/system, so
+                // the pedal line clears low notes, fingerprints and dynamics (FR-007).
+                let mut below_staff_floor_y = staff_vertical_offset + 4.0 * config.units_per_space;
+                for l in &ann.ledger_lines {
+                    below_staff_floor_y =
+                        below_staff_floor_y.max(l.y_position + 0.5 * config.units_per_space);
+                }
+                for f in &ann.fingering_glyphs {
+                    if !f.above {
+                        below_staff_floor_y =
+                            below_staff_floor_y.max(f.y + 0.75 * config.units_per_space);
+                    }
+                }
+                for g in &dyn_result.dynamic_glyphs {
+                    below_staff_floor_y =
+                        below_staff_floor_y.max(g.y + 0.75 * config.units_per_space);
+                }
+                for h in &dyn_result.hairpin_layouts {
+                    below_staff_floor_y = below_staff_floor_y.max(h.y_center + 0.5 * h.opening);
+                }
+
+                // Render pedal notation (Ped. label at each press + release tick)
+                let pedal_segments = pedal::render_pedal(
+                    score,
+                    (staff_index as u8) + 1, // 1-based staff number
+                    system.tick_range.start_tick,
+                    system.tick_range.end_tick,
+                    config.units_per_space,
+                    &note_positions,
+                    system.bounding_box.width,
+                    unified_left_margin,
+                    below_staff_floor_y,
+                );
+
                 let staff = Staff {
                     staff_lines,
                     glyph_runs,
@@ -638,6 +673,7 @@ pub fn compute_layout(score: &serde_json::Value, config: &LayoutConfig) -> Globa
                     fingering_glyphs: ann.fingering_glyphs,
                     dynamic_glyphs: dyn_result.dynamic_glyphs,
                     hairpin_layouts: dyn_result.hairpin_layouts,
+                    pedal_segments,
                 };
 
                 staves.push(staff);
